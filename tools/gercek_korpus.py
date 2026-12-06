@@ -181,7 +181,7 @@ def bul(o):
             s = max(uygun, key=lambda a: (min(a[0], 50), -a[1]))
             return s[2], None, s[3]
         if paket:
-            return paket[0], rf"(?i)s0?{o['sezon']}[ ._-]*e0?{o['bolum']}(?!\d).*\.(mkv|mp4|avi)$", paket[1]
+            return paket[0], rf"(?i)s0?{o['sezon']}[ ._-]*e0?{o['bolum']}\b.*\.(mkv|mp4|avi)$", paket[1]
         return None
     # film: YTS (imdb) → apibay (ad + yıl)
     if o.get("imdb"):

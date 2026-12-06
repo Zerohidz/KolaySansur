@@ -1,0 +1,47 @@
+[
+ {
+  "work": "~/Videos/gercek/breaking_bad_s01e01/is",
+  "range": [2517, 2637],
+  "label": "BB E01 1:45 Walt kalca tam beden (duzeltildi)"
+ },
+ {
+  "work": "~/Videos/gercek/breaking_bad_s01e01/is",
+  "range": [72684, 72804],
+  "label": "BB E01 44:44 col Jesse temiz (duzeltildi)"
+ },
+ {
+  "work": "~/Videos/gercek/breaking_bad_s01e01/is",
+  "range": [72737, 72857],
+  "label": "BB E01 44:46 col Jesse temiz (duzeltildi)"
+ },
+ {
+  "work": "~/Videos/gercek/breaking_bad_s01e01/is",
+  "range": [30570, 30690],
+  "label": "BB E01 21:17 oto yikama disref atlamaz (duzeltildi)"
+ },
+ {
+  "work": "~/Videos/gercek/breaking_bad_s01e02/is",
+  "range": [12960, 13080],
+  "label": "BB E02 9:00 Skyler / sinif"
+ },
+ {
+  "work": "out/gercek/theboys_s01e01",
+  "range": [7600, 7720],
+  "label": "The Boys E01 5:17 yakinlasma siniri"
+ },
+ {
+  "work": "out/gercek/spartacus_s01e01/klip_186",
+  "range": [100, 220],
+  "label": "Spartacus E01 gladyator egitimi (erkek bant)"
+ },
+ {
+  "work": "out/gercek/mentalist_klip",
+  "range": [1200, 1320],
+  "label": "The Mentalist 0:50 giyinik kontrol"
+ },
+ {
+  "work": "out/gercek/hotd_s01e01/klip_780",
+  "range": [1320, 1440],
+  "label": "HotD E01 13:52 atlama siniri"
+ }
+]

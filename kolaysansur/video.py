@@ -87,7 +87,7 @@ DEVAM_TOL_SN = float(__import__("os").environ.get("KS_DEVAM_TOL_SN", "1e9"))   #
 DEVAM_SUR = __import__("os").environ.get("KS_DEVAM_SUR", "1") == "1"
 _dy = __import__("os").environ.get("KS_DEVAM_CAPA_YETER", "0.90")   # A/B 30 Kas: +SUR kaçan 2402→2343 (About Time sergi −57), uzak +34 (Amadeus flört)
 DEVAM_CAPA_YETER: float | None = float(_dy) if _dy else None
-DEVAM_TOL = int(__import__("os").environ.get("KS_DEVAM_TOL", "1"))
+DEVAM_TOL = int(__import__("os").environ.get("KS_DEVAM_TOL", "2"))
 SOZLU = __import__("os").environ.get("KS_SOZLU", "1") == "1"   # sözlü içerik süzgeci (A/B 1 Ara: kaçan −19, uzak +6 → KABUL; sozlu.json yoksa etkisiz)
 SOZLU_HAFIF = __import__("os").environ.get("KS_SOZLU_HAFIF", "0") == "1"
 VLM_OPUS: float | None = float(__import__("os").environ.get("KS_VLM_OPUS", "0.5"))   # vlm.json öpüşme eşiği. A/B 2026-11-27: GoT 4/6→5/6, kaçan 19→10, fazla +3 (şölen öpüşmesi); 0.3 yalnız +Ned-Catelyn sarılma
@@ -143,7 +143,7 @@ OPUS_ART: float | None = float(_oa) if _oa else None   # A/B
 OPUS_ART_GUCLU = 0.9
 # Göreli iç çamaşırı eşiği: güçlü yatak/öpüşme çekiminin ±YATAK_ART_SN içinde ic ≥ IC_ART (BR2049 92:00 Mariette
 # sevişme sonrası giyiniyor: ic 0.21/0.26, sahne atlanıyor ama ardı kaçıyor). A/B; boş: kapalı
-_ia = __import__("os").environ.get("KS_IC_ART", "")
+_ia = __import__("os").environ.get("KS_IC_ART", "0.2")
 IC_ART: float | None = float(_ia) if _ia else None
 IC_ART_KADIN = __import__("os").environ.get("KS_IC_ART_KADIN", "0") == "1"   # yalnız kadın görülen çekimde (RED 30 Kas: gerçek kadın çekimlerini düşürüp erkekleri bırakıyor)
 IC_ART_ZINCIR = __import__("os").environ.get("KS_IC_ART_ZINCIR", "0") == "1"   # ic_ard çekimi sekans/karma tohumu olsun mu
@@ -864,15 +864,41 @@ def _ortu_tamamla(analysis: dict, flagged: dict, masks_, fill: dict) -> dict:
     return out
 
 
-def disref_suz(araliklar: list, haric: list, sozlu: bool | None = None) -> list:
+DISREF_KISA_SUZ = __import__("os").environ.get("KS_DISREF_KISA", "1") == "1"
+
+
+def disref_suz(araliklar: list, haric: list, sozlu: bool | None = None,
+               sig=None, vlm: dict | None = None, shots: list | None = None, fps: float = 24.0,
+               pad: float = 1.0) -> list:
     """VideoSkip aralıklarından atlanacak olanlar. Düşenler:
-    - kullanıcı istisnasıyla örtüşenler (WORK/disref_haric.json [[bas_sn, son_sn, "neden"], ...]; BB 21:17 Walt'ın kasık
-      hareketi, VideoSkip "sex 2", 3 Ara kararı "atlanmasın"),
+    - kullanıcı istisnasıyla örtüşenler (WORK/disref_haric.json [[bas_sn, son_sn, "neden"], ...]),
     - yalnız sözlü işaretler ("sex 2 (verbal)"): görüntüde bir şey yok, sözlü içerik kendi hattında (sozlu.py, yalnız
-      saf_erotik atlanır). BB 32:43 Walt/Jesse bahçe diyaloğu 101 sn atlanıyordu (v13 29:09). KS_DISREF_SOZLU=1 eski davranış."""
+      saf_erotik atlanır). BB 32:43 Walt/Jesse bahçe diyaloğu 101 sn atlanıyordu (v13 29:09). KS_DISREF_SOZLU=1 eski davranış.
+    - kısa (ham ≤ 5 sn) ve notunda çıplaklık/öpüşme/sex 3 olmayan aralıklarda tara.npz ve vlm.json ikisi de sinyalsizse
+      (< 0.05): giyinik şaka/jest yanlış pozitifleri (BB 21:17 kasık hareketi, 2.4 sn, tara 0.012, vlm 0.005)."""
+    import re
     sozlu = DISREF_SOZLU if sozlu is None else sozlu
-    return [(a, b, k) for a, b, k in araliklar
-            if not any(a < h[1] and b > h[0] for h in haric) and (sozlu or "verbal" not in str(k).lower())]
+    out = []
+    for a, b, k in araliklar:
+        if any(a < h[1] and b > h[0] for h in haric):
+            continue
+        if not sozlu and "verbal" in str(k).lower():
+            continue
+        if DISREF_KISA_SUZ and (b - a - 2 * pad) <= 5.0 and not re.search(
+                r"nud|naked|topless|breast|penis|genital|sex\s*3|kiss", str(k), re.I):
+            s_max = float(sig[max(0, int(a)):min(len(sig), int(b) + 1)].max()) if sig is not None and len(sig) else 1.0
+            v_max = 0.0
+            if vlm and shots:
+                for i, (f0, f1) in enumerate(shots):
+                    if f1 / fps >= a and f0 / fps <= b:
+                        r = vlm.get(str(i), {})
+                        if isinstance(r, dict):
+                            v_max = max(v_max, r.get("opus", 0), r.get("yatak", 0), r.get("ic", 0),
+                                        r.get("ic_gor", 0), r.get("kulup", 0))
+            if s_max < 0.05 and (not vlm or v_max < 0.05):
+                continue
+        out.append((a, b, k))
+    return out
 
 
 def _ortu_onbellek(analysis: dict, flagged: dict, work: Path, fill: dict) -> dict:
@@ -1595,7 +1621,11 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
         from .gercek import disref as _disref
         dr_, disref_bilgi = _disref.araliklar(work, analysis.get("source"))
         hp_ = Path(work) / "disref_haric.json"
-        for a_s, b_s, k_ in disref_suz(dr_, json.loads(hp_.read_text()) if hp_.exists() else []):
+        tp_, vp_ = Path(work) / "tara.npz", Path(work) / "vlm.json"
+        sig_ = _disref.sinyal(tp_) if tp_.exists() else None
+        vlm_ = json.loads(vp_.read_text()) if vp_.exists() else None
+        for a_s, b_s, k_ in disref_suz(dr_, json.loads(hp_.read_text()) if hp_.exists() else [],
+                                       sig=sig_, vlm=vlm_, shots=analysis.get("shots"), fps=fps, pad=_disref.PAD):
             scenes.append({
                 "shot": None, "start_frame": int(a_s * fps), "end_frame": int(b_s * fps),
                 "start": round(a_s, 3), "end": round(b_s, 3), "action": "skip", "mute": False,

@@ -828,7 +828,9 @@ class Serit:
             # bant almaz: kullanıcı v13 1:10/1:25 "Jesse'yi karartıyor, pantolonu var" — 51/65 topless_male 0.13 gürültüsüyle
             # ten_iz olup Walt'ın iç çamaşırı çekiminden zincirle tam bedene gidiyordu
             for t, tr in analysis["tracks"].items():
-                if vlm and vlm.get(str(tr["shot"]), {}).get("ic_gor", 0) >= IC_GOR_ESIK > 0:
+                iz_ig = (vlm or {}).get("_ic_gor_iz", {}).get(t) if IC_GOR_IZ_ESIK > 0 else None
+                if vlm and vlm.get(str(tr["shot"]), {}).get("ic_gor", 0) >= IC_GOR_ESIK > 0 and (
+                        not iz_ig or max(iz_ig) >= IC_GOR_IZ_ESIK):
                     continue    # giyinirken görünen iç çamaşırı (BB 466 kabinde kot + elde boxer): VLM kanıtı imzadan güçlü
                 pv_ = (vlm or {}).get("_pantolon_iz", {}).get(t) if PANTOLON_VLM > 0 else None
                 vlm_pant = (bool(pv_) and len(pv_) >= 3
@@ -1086,7 +1088,13 @@ class Serit:
                     cv2.dilate(m.astype(np.uint8), np.ones((kh, kw), np.uint8)).astype(bool)
                 # Bel altı tamamı: oturan kişide uyluk kameraya uzanıyor, poz şeridi uylukta bitiyordu (BB 0:31 sürücü)
                 ust_ = int(np.where(sm.any(axis=1))[0].min())
-                sm[ust_:] |= m[ust_:]
+                if (t in self.tam_yedek and kp[13:17, 2].max() <= UYLUK_DIZ_ZAYIF
+                        and (ust_ - int(ys_.min())) > 0.40 * max(int(ys_.max() - ys_.min()), 1)):
+                    # Eğilen/yakın plan son çare izi (BB 1:18 Walt): dizler yokken alt kenara sıkışan kısmi şerit
+                    # tam_yedek'i engelleyip kalça/gövde üstünü açık bırakmasın
+                    sm |= self._bassiz(m.copy(), chars, t, src)
+                else:
+                    sm[ust_:] |= m[ust_:]
             if sm.any():
                 self._serit_son[t] = (src, int(self.shot[src]), sm)
             else:

@@ -26,6 +26,19 @@ def test_disref_kullanici_istisnasi():
     assert disref_suz([(1282.5, 1290.0, "x")], haric, sozlu=False) == [(1282.5, 1290.0, "x")]
 
 
+def test_disref_kisa_sinyalsiz():
+    sig = np.zeros(100, np.float32)
+    sig[50:55] = 0.6
+    vlm = {"0": {"opus": 0.0, "yatak": 0.0, "ic": 0.0, "ic_gor": 0.0, "kulup": 0.0}}
+    shots = [(0, 480), (481, 1440)]
+    # 2.4 sn ham + notta çıplaklık yok + tara/vlm sinyalsiz → düşer
+    dr = [(10.0, 14.4, "1764:sex 2"), (50.0, 54.4, "1764:sex 2"), (20.0, 24.4, "1764:sex 2 (nudity)")]
+    assert disref_suz(dr, [], sozlu=False, sig=sig, vlm=vlm, shots=shots, fps=24.0, pad=1.0) == [
+        (50.0, 54.4, "1764:sex 2"),
+        (20.0, 24.4, "1764:sex 2 (nudity)"),
+    ]
+
+
 def test_kaydir():
     m = np.zeros((6, 8), bool)
     m[2:4, 3:5] = True
