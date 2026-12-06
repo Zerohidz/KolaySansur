@@ -33,6 +33,9 @@ def _prep(img: Image.Image) -> np.ndarray:
 
 
 BATCH = 4   # kova 1/4: HotD 1080p 8 GB doluyordu (gpu.run_bucketed)
+# Süre toplu boyla doğrusal (RTX 5060: 1/2/3/4 → 15/30/46/62 ms): 2 kırpımı 4'e doldurmak yarısını boşa harcıyordu.
+# Sabit dört boy: arena bloğu sınırlı kalır, çıktı örnek başına aynı.
+BUCKETS = (1, 2, 3, 4)
 
 
 class JoyTag:
@@ -48,7 +51,7 @@ class JoyTag:
             return []
         # Parça parça: kalabalık karede (The Boys açılışı) tek toplu çağrı dikkat katmanında 8 GB'yi aşıyordu
         logits = np.concatenate([gpu.run_bucketed(self.sess, None, "input", np.stack([_prep(i) for i in imgs[k:k + BATCH]]),
-                                                  (1, BATCH))[0]
+                                                  BUCKETS)[0]
                                  for k in range(0, len(imgs), BATCH)])[:, : len(self.tags)]
         p = 1.0 / (1.0 + np.exp(-logits))
         out = []

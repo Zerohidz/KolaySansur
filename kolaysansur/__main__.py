@@ -29,6 +29,8 @@ def main() -> None:
     a.add_argument("video")
     a.add_argument("-w", "--work", required=True, help="Analiz klasörü")
     a.add_argument("--sample-every", type=int, default=6, help="Kaç karede bir etiketleme (varsayılan 6)")
+    a.add_argument("--anahtar", choices=("auto", "acik", "kapali"), default="auto",
+                   help="Anahtar kare + yayma (segmentasyon yalnız anahtar karelerde; auto: KS_ANAHTAR, yoksa kapalı)")
     a.add_argument("--mod", choices=("anime", "gercek"), default="anime",
                    help="anime (varsayılan) ya da gercek: canlı çekim film/dizi modelleri")
 
@@ -42,6 +44,8 @@ def main() -> None:
     r.add_argument("--yaymasiz", action="store_true", help="Maske yaymayı (Cutie, GPU) kapat: daha hızlı, daha çok titreme")
     r.add_argument("--avret", choices=("auto", "acik", "kapali"), default="auto",
                    help="Göbek-diz şeridi (gerçek mod): auto = kadin/kati seviyelerinde açık")
+    r.add_argument("--kodlayici", choices=("x264", "nvenc"), default="x264",
+                   help="Video kodlayıcı: x264 (CPU, varsayılan) ya da nvenc (NVIDIA donanımı, hızlı)")
 
     i = sub.add_parser("image", help="Tek görseli analiz et ve sansürle")
     i.add_argument("image")
@@ -55,7 +59,8 @@ def main() -> None:
         from .mod import backend
         from .video import analyze_video, ensure_ffmpeg
         ensure_ffmpeg()
-        analyze_video(args.video, args.work, backend(args.mod).analyzer(), sample_every=args.sample_every)
+        analyze_video(args.video, args.work, backend(args.mod).analyzer(), sample_every=args.sample_every,
+                      keyframe={"auto": None, "acik": True, "kapali": False}[args.anahtar])
         if getattr(backend(args.mod), "VLM", False):
             # Analiz modelleri (GPU oturumları) burada serbest; VLM CPU'da ayrı llama-server süreciyle (gercek/vlm.py)
             import gc
@@ -96,7 +101,7 @@ def main() -> None:
         ensure_ffmpeg()
         only = [tuple(map(int, x.split("-"))) for x in args.only.split(",")] if args.only else None
         render_video(args.work, args.level, args.out, propagate=not args.yaymasiz, only=only, hardsub=args.altyazi,
-                     avret={"auto": None, "acik": True, "kapali": False}[args.avret])
+                     avret={"auto": None, "acik": True, "kapali": False}[args.avret], encoder=args.kodlayici)
 
     elif args.cmd == "image":
         import cv2

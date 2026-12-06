@@ -28,6 +28,7 @@ import numpy as np
 
 from . import mod as _mod
 
+from . import keyframe as _kf
 from .analyze import Analyzer, Character
 from .decide import (FEMALE_SPECIFIC, LEG_EVIDENCE, LEG_EVIDENCE_MIN, KISS_STRONG, character_reasons, mixed_crop,
                      size_shaped, gender, is_person, pair_signal, scene_action, scene_reasons)
@@ -207,8 +208,9 @@ def _small(img: np.ndarray) -> np.ndarray:
 
 
 def _iou(a: np.ndarray, b: np.ndarray) -> float:
-    inter = np.logical_and(a, b).sum()
-    return float(inter / (np.logical_or(a, b).sum() + 1e-6))
+    # count_nonzero: bool.sum() ile aynı sayı, ~10 kat hızlı (iz eşleştirme her karede tüm izlerle)
+    inter = np.count_nonzero(a & b)
+    return float(inter / (np.count_nonzero(a | b) + 1e-6))
 
 
 def _color_hist(img: np.ndarray) -> np.ndarray:
@@ -292,15 +294,84 @@ def _progress(label: str, done: int, total: int, t0: float, extra: str = "") -> 
 _CUT_P = 0.5     # TransNetV2 kesme olasılığı eşiği (orijinal predictions_to_scenes)
 
 
-def _segment_stream(cap, analyzer: Analyzer, mw: int, mh: int, depth: int = 6, cuts=None):
+def _segment_stream(cap, analyzer: Analyzer, mw: int, mh: int, depth: int = 6, cuts=None, keyframe: bool = False):
     """Kare okuma + sahne kesimi + segmentasyonu ayrı iş parçacığında yürütür: ana döngü bir karenin
     karakterlerini etiketlerken (GPU) sıradaki kareler segmentlenir. Sonuç sırası ve içeriği seri
-    çalışmayla aynıdır. Yield: (img, new_shot, dup, chars, smalls, weak)."""
-    q: queue.Queue = queue.Queue(maxsize=depth)
+    çalışmayla aynıdır. Yield: (img, new_shot, dup, chars, smalls, weak, is_key).
+
+    keyframe=True (gerçek zamanlı Faz 3, kolaysansur/keyframe.py): segmentasyon + kafa tespiti yalnız anahtar karelerde;
+    aradaki kareler iki uçtan güvenli yönlü doldurulur (karakterin mask'ı None, küçük maskesi _small'da; tam boy maske
+    gerektiğinde _full_mask ile). Çekim kesmesinde kesmeden önceki son kare de anahtar kare olur: doldurma kesmeyi aşmaz.
+    Doldurulan karede zayıf aday yok."""
+    q: queue.Queue = queue.Queue(maxsize=depth + (2 * _kf.K_MAX if keyframe else 0))
     stop = threading.Event()
+    no_weak = None
+
+    def seg_key(img):
+        chars, weak = analyzer.segment_ex(img)
+        if weak is not None:
+            weak.heads = getattr(analyzer, "last_heads", [])
+        smalls = [cv2.resize(c.mask.astype(np.uint8), (mw, mh), interpolation=cv2.INTER_NEAREST)
+                  .astype(bool) for c in chars]
+        return chars, weak, smalls
 
     def work():
+        nonlocal no_weak
         prev_small, uniq_small, have_unique = None, None, False
+        sel = _kf.Selector()
+        gm: dict = {}             # kare → önceki farklı kareye göre genel kayma (maske pikseli), anahtar kare doldurması
+        prev_g = None
+        buf: list = []            # son anahtar kareden sonraki kareler: (n, img) ya da (n, None) = kopya
+        last_key = None           # (kare no, [keyframe.Inst])
+        sx = sy = None
+
+        def as_inst(chars, smalls):
+            return [_kf.Inst(sm, np.array([c.box[0] * sx, c.box[1] * sy, c.box[2] * sx, c.box[3] * sy], np.float32),
+                             c.score, [np.array([hb[0] * sx, hb[1] * sy, hb[2] * sx, hb[3] * sy], np.float32)
+                                       for hb in c.heads]) for c, sm in zip(chars, smalls)]
+
+        def emit_key(n, img, new_shot):
+            """n anahtar kare: aradaki tampon kareleri doldurup sırayla, sonra anahtar kareyi kuyruğa koyar."""
+            nonlocal last_key, buf, no_weak
+            chars, weak, smalls = seg_key(img)
+            if no_weak is None and weak is not None:
+                no_weak = type(weak)(np.zeros((0, 4)), np.zeros(0), [])
+            pend, buf = buf, []
+            pl = None
+            if pend:
+                pl = _kf.plan(last_key[1], as_inst(chars, smalls)) if last_key is not None and not new_shot else None
+                k0 = last_key[0] if last_key is not None else n
+                for t, im in pend:
+                    if im is None:
+                        q.put((None, False, True, None, None, None, False))
+                        continue
+                    cs, ss = [], []
+                    if pl is not None:
+                        a_ = (t - k0) / max(n - k0, 1)
+                        ga = sum((gm[k_][1] for k_ in range(k0 + 1, t + 1) if k_ in gm), np.zeros(2))
+                        gb = sum((gm[k_][1] for k_ in range(t + 1, n + 1) if k_ in gm), np.zeros(2))
+                        for inst, kind, i_, j_ in _kf.fill(pl, a_, ga, gb):
+                            b = inst.box
+                            ch = Character(box=[float(b[0] / sx), float(b[1] / sy), float(b[2] / sx), float(b[3] / sy)],
+                                           score=float(inst.score), mask=None,
+                                           heads=[[float(h[0] / sx), float(h[1] / sy), float(h[2] / sx), float(h[3] / sy)]
+                                                  for h in inst.heads])
+                            ch._small = inst.mask
+                            ch._core = inst.core     # sınıflama kırpımı için (genişletilmemiş)
+                            ch._pair = (i_, j_)      # iz kimliği anahtar kare eşleşmesinden (analyze_video)
+                            cs.append(ch)
+                            # İz eşleştirmesi (IoU) çekirdek maskeyle: genişletilmiş birleşim komşu kişilerle örtüşüp
+                            # farklı kişileri aynı ize bağlıyordu. Karartma maskesi (diske yazılan) ch._small.
+                            ss.append(inst.core if inst.core is not None and inst.core.any() else inst.mask)
+                    q.put((im, False, False, cs, ss, no_weak, False))
+            if pend and pl is not None:
+                bmap = {j_: i_ for i_, j_, *_ in pl.pairs}
+                for j_, ch in enumerate(chars):
+                    ch._pair = (bmap.get(j_), j_)
+            q.put((img, new_shot, False, chars, smalls, weak, True))
+            last_key = (n, as_inst(chars, smalls))
+            for k_ in [k_ for k_ in gm if k_ < n]:
+                del gm[k_]
         # Gerçek mod: göreli kesme (gercek/backend.py CUT_*); anime eşiği aynı paletli karşılıklı çekimleri kaçırıyordu
         be_ = getattr(analyzer, "backend", None)
         cut_rel = getattr(be_, "CUT_RATIO", None)
@@ -312,6 +383,8 @@ def _segment_stream(cap, analyzer: Analyzer, mw: int, mh: int, depth: int = 6, c
                 if not ok:
                     break
                 n += 1
+                if sx is None:
+                    sx, sy = mw / img.shape[1], mh / img.shape[0]
                 small = _small(img)
                 diff = 255.0 if prev_small is None else float(np.abs(small - prev_small).mean())
                 prev_small = small
@@ -330,15 +403,41 @@ def _segment_stream(cap, analyzer: Analyzer, mw: int, mh: int, depth: int = 6, c
                 d_uniq = 255.0 if uniq_small is None else float(np.abs(small - uniq_small).mean())
                 if not new_shot and d_uniq < DUP_EPS and have_unique and not (
                         DUP_BLOK > 0 and _blok_fark(small, uniq_small) >= DUP_BLOK):
-                    q.put((None, False, True, None, None, None))
+                    if keyframe:
+                        buf.append((n, None))
+                    else:
+                        q.put((None, False, True, None, None, None, True))
                     continue
                 have_unique, uniq_small = True, small
-                chars, weak = analyzer.segment_ex(img)
-                if weak is not None:
-                    weak.heads = getattr(analyzer, "last_heads", [])
-                smalls = [cv2.resize(c.mask.astype(np.uint8), (mw, mh), interpolation=cv2.INTER_NEAREST)
-                          .astype(bool) for c in chars]
-                q.put((img, new_shot, False, chars, smalls, weak))
+                if not keyframe:
+                    chars, weak, smalls = seg_key(img)
+                    q.put((img, new_shot, False, chars, smalls, weak, True))
+                    continue
+                if new_shot and any(im is not None for _, im in buf):
+                    # Çekimin son farklı karesi geriye dönük anahtar kare (doldurma kesmeyi aşmasın)
+                    j = max(i for i, (_, im) in enumerate(buf) if im is not None)
+                    tail, (tn, timg) = buf[j + 1:], buf[j]
+                    buf = buf[:j]
+                    emit_key(tn, timg, False)
+                    for _ in tail:
+                        q.put((None, False, True, None, None, None, False))
+                g_ = cv2.resize(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (160, 90), interpolation=cv2.INTER_AREA)
+                d_ = _kf.global_shift(prev_g, g_) if not new_shot else (0.0, 0.0)
+                prev_g = g_
+                gm[n] = (n, np.array([d_[0] * mw / 160, d_[1] * mh / 90]))
+                if sel.push(0.0 if new_shot else diff, new_shot):
+                    emit_key(n, img, new_shot)
+                else:
+                    buf.append((n, img))
+            if keyframe and buf:
+                j = max((i for i, (_, im) in enumerate(buf) if im is not None), default=None)
+                tail = buf
+                if j is not None:
+                    tail, (tn, timg) = buf[j + 1:], buf[j]
+                    buf = buf[:j]
+                    emit_key(tn, timg, False)
+                for _ in tail:
+                    q.put((None, False, True, None, None, None, False))
         except BaseException as e:   # hata ana iş parçacığında yeniden fırlatılır
             q.put(e)
             return
@@ -363,7 +462,39 @@ def _segment_stream(cap, analyzer: Analyzer, mw: int, mh: int, depth: int = 6, c
                 pass
 
 
-def analyze_video(src: str | Path, work: str | Path, analyzer: Analyzer, sample_every: int = 6) -> dict:
+def _full_mask(chars, w: int, h: int) -> None:
+    """Doldurulmuş (anahtar kare dışı) karakterlerin tam boy maskesini küçük maskeden üretir (yalnız gerektiğinde)."""
+    for ch in chars or ():
+        if ch.mask is None:
+            ch.mask = cv2.resize(ch._small.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool)
+
+
+def _cls_view(chars, w: int, h: int) -> list:
+    """Sınıflama için karakterler: doldurulmuş karakterde çekirdek maske + onun kutusu (genişletilmiş birleşim komşunun
+    gövdesini kırpıma sokup cinsiyeti kaydırıyordu); anahtar karede karakterin kendisi."""
+    out = []
+    for ch in chars:
+        core = getattr(ch, "_core", None)
+        if core is None or not core.any():
+            out.append(ch)
+            continue
+        m = cv2.resize(core.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool)
+        ys, xs = np.nonzero(m.any(1))[0], np.nonzero(m.any(0))[0]
+        if not len(ys):
+            out.append(ch)
+            continue
+        out.append(Character(box=[float(xs[0]), float(ys[0]), float(xs[-1] + 1), float(ys[-1] + 1)], score=ch.score,
+                             mask=m, heads=ch.heads))
+    return out
+
+
+# Anahtar kare + yayma (kolaysansur/keyframe.py). None: KS_ANAHTAR ortam değişkeni ("1" açık), yoksa kapalı.
+KEYFRAME: bool | None = None
+KF_SAMPLE_ON_KEY = False
+
+
+def analyze_video(src: str | Path, work: str | Path, analyzer: Analyzer, sample_every: int = 6,
+                  keyframe: bool | None = None, track_resample: int | None = None) -> dict:
     src, work = Path(src), Path(work)
     (work / "masks").mkdir(parents=True, exist_ok=True)
     cap = cv2.VideoCapture(str(src))
@@ -393,8 +524,20 @@ def analyze_video(src: str | Path, work: str | Path, analyzer: Analyzer, sample_
         from .gercek import transnet as _tn
         print("  çekim sınırları (TransNetV2)", flush=True)
         cuts = _tn.olasilik(src, work)
-    for img, new_shot, dup, chars, smalls, weak in _segment_stream(cap, analyzer, mw, mh, cuts=cuts):
+    if keyframe is None:
+        import os
+        keyframe = KEYFRAME if KEYFRAME is not None else os.environ.get("KS_ANAHTAR", "") == "1"
+    n_key = 0
+    pending_sample = False
+    last_smp: dict[int, int] = {}
+    key_tids: list[int] = []                       # son anahtar karenin karakter sırası → iz
+    b_tids: dict[int, int] = {}                    # sonraki anahtar karede beklenen (giren) kişi → iz
+    for img, new_shot, dup, chars, smalls, weak, is_key in _segment_stream(cap, analyzer, mw, mh, cuts=cuts,
+                                                                           keyframe=keyframe):
         idx += 1
+        n_key += bool(is_key and not dup)
+        if cuts is None and new_shot and not dup and prev_unique is not None:
+            _full_mask(prev_unique[1], w, h)
         if (cuts is None and new_shot and not dup and prev_unique is not None
                 and _false_cut(prev_unique, img, smalls, chars, getattr(analyzer, "backend", None))):
             new_shot = False          # hızlı hareket: kesme dedektörü yanıldı, takip sürsün
@@ -413,19 +556,30 @@ def analyze_video(src: str | Path, work: str | Path, analyzer: Analyzer, sample_
         last_unique = idx
 
         # İz eşleştirme: aynı sahnede önceki karedeki maskelerle IoU (açgözlü)
+        # Anahtar kare modunda iz kimliği önce eşleşmeden gelir (ch._pair: önceki/sonraki anahtar karedeki sıra):
+        # doldurulmuş maske genişletilmiş birleşim, IoU ile anahtar kareye bağlanamayıp iz bölünüyordu.
         ids, used = [], set()
-        for sm in smalls:
+        for sm, ch in zip(smalls, chars):
             best, best_iou = None, TRACK_IOU
-            for tid, prev in active:
-                if tid in used:
-                    continue
-                v = _iou(sm, prev)
-                if v > best_iou:
-                    best, best_iou = tid, v
+            pr = getattr(ch, "_pair", None)
+            if pr is not None and not new_shot:
+                i_, j_ = pr
+                f_ = key_tids[i_] if i_ is not None and i_ < len(key_tids) else b_tids.get(j_)
+                if f_ is not None and f_ not in used and f_ in tracks and tracks[f_]["shot"] == shot_no:
+                    best = f_
+            if best is None:
+                for tid, prev in active:
+                    if tid in used:
+                        continue
+                    v = _iou(sm, prev)
+                    if v > best_iou:
+                        best, best_iou = tid, v
             if best is None:
                 best = next_tid
                 next_tid += 1
                 tracks[best] = {"shot": shot_no, "first": idx, "last": idx, "samples": []}
+            if pr is not None and not is_key and pr[0] is None and pr[1] is not None:
+                b_tids[pr[1]] = best
             used.add(best)
             tracks[best]["last"] = idx
             ids.append(best)
@@ -457,25 +611,46 @@ def analyze_video(src: str | Path, work: str | Path, analyzer: Analyzer, sample_
                 weak_smalls.append(sm)
                 tracks[t]["last"] = idx
                 n_weak += 1
+        if is_key:
+            key_tids, b_tids = list(ids), {}
         for t, ch in zip(ids + weak_ids, chars + weak_chars):
             last_seen[t] = (idx, ch.box)
         active = (list(zip(ids, smalls)) + list(zip(weak_ids, weak_smalls))
                   + [(t, m) for t, m in active if t not in used and t not in weak_ids])
 
         new_track = any(tracks[t]["first"] == idx for t in ids)
-        if new_shot or new_track or idx - last_classified >= sample_every:
+        # KF_SAMPLE_ON_KEY: dönemsel örnek anahtar kareye ertelenir (doldurulmuş maske genişletilmiş birleşim, kırpım arka
+        # plan taşır). Kapalı (varsayılan): örnek ızgarası çevrimdışıyla aynı. Ertelemek örnek sayısını %22 azaltıp sınırda
+        # (1girl ≈ 1boy) izlerin "örneklerin çoğu kadın" kararını değiştiriyordu (Ocean's 2 dk, kadin seviyesi).
+        periodic = idx - last_classified >= sample_every or pending_sample
+        if periodic and not is_key and KF_SAMPLE_ON_KEY:
+            pending_sample, periodic = True, False
+        if new_shot or new_track or periodic:
             last_classified = idx
+            pending_sample = False
+            _full_mask(chars, w, h)
             # CCIP yalnız iz kadrajda şimdiye dek görülenden büyükse (karar o kareyi kullanır)
+            # Canlı mod (track_resample): izin son örneği bu kadar kare yakınsa kişi kırpımı yeniden sınıflanmaz
+            # (kalabalıkta kare başı 10+ kırpım); sahne skorları her örnekte alınır.
+            pick = [k for k, tid in enumerate(ids) if track_resample is None or tracks[tid]["first"] == idx
+                    or idx - last_smp.get(tid, -10**9) >= track_resample]
+            c_ids, c_chars = [ids[k] for k in pick], [chars[k] for k in pick]
             want = []
-            for tid, ch in zip(ids, chars):
+            for tid, ch in zip(c_ids, c_chars):
                 rh = (ch.box[3] - ch.box[1]) / h
                 want.append(bool(ch.heads) and rh > best_h.get(tid, -1.0))
                 if want[-1]:
                     best_h[tid] = rh
-            scene = analyzer.classify(img, chars, want)
+                last_smp[tid] = idx
+            view = _cls_view(c_chars, w, h)
+            scene = analyzer.classify(img, view, want)
+            for ch, v_ in zip(c_chars, view):
+                if v_ is not ch:
+                    ch.tags, ch.booru, ch.ccip, ch._hbox = v_.tags, v_.booru, v_.ccip, v_.box
             scene_samples.append({"frame": idx, "shot": shot_no, "rating": scene.rating, "tags": scene.tags})
-            for tid, ch in zip(ids, chars):
-                smp = {"frame": idx, "tags": ch.tags, "booru": ch.booru, "h": round((ch.box[3] - ch.box[1]) / h, 3)}
+            for tid, ch in zip(c_ids, c_chars):
+                hb_ = getattr(ch, "_hbox", ch.box)
+                smp = {"frame": idx, "tags": ch.tags, "booru": ch.booru, "h": round((hb_[3] - hb_[1]) / h, 3)}
                 if ch.ccip is not None:
                     smp["ccip"] = len(ccips)
                     ccips.append(ch.ccip.astype(np.float16))
@@ -487,6 +662,11 @@ def analyze_video(src: str | Path, work: str | Path, analyzer: Analyzer, sample_
                               "weak": True} for tid, ch in zip(weak_ids, weak_chars)]}
         if chars or weak_chars:
             label = np.zeros((mh, mw), np.uint8)
+            # Anahtar kare modunda doldurulmuş karakterin karartma maskesi genişletilmiş (ch._small): önce onlar, sonra
+            # çekirdekler yazılır; komşunun genişletme payı bir kişinin kendi gövde piksellerini ezmesin.
+            for k, ch in enumerate(chars):
+                if getattr(ch, "_small", None) is not None:
+                    label[ch._small] = k + 1
             for k, sm in enumerate(smalls + weak_smalls):
                 label[sm] = k + 1
             cv2.imwrite(str(work / "masks" / f"{idx:06d}.png"), label)
@@ -502,7 +682,7 @@ def analyze_video(src: str | Path, work: str | Path, analyzer: Analyzer, sample_
         "mod": getattr(getattr(analyzer, "backend", None), "name", "anime"),   # kolaysansur/mod.py
         "source": str(src.resolve()),
         "fps": fps, "frames_total": len(frames), "width": w, "height": h, "mask_size": [mw, mh],
-        "sample_every": sample_every,
+        "sample_every": sample_every, "keyframe": bool(keyframe), "keyframes": n_key,
         "shots": shots, "scene_samples": scene_samples,
         "tracks": {str(k): v for k, v in tracks.items()},
         "frames": frames,
@@ -512,7 +692,7 @@ def analyze_video(src: str | Path, work: str | Path, analyzer: Analyzer, sample_
     _progress("analiz", len(frames), len(frames), t0, f"sahne {len(shots)}  karakter izi {len(tracks)}")
     print(file=sys.stderr)
     _log(f"  Analiz bitti: {len(frames)} kare, {len(shots)} sahne, {len(tracks)} karakter izi, "
-         f"{time.time() - t0:.0f} sn")
+         f"{time.time() - t0:.0f} sn" + (f", anahtar kare {n_key}" if keyframe else ""))
     return analysis
 
 
@@ -897,6 +1077,8 @@ def decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, work
     if not (JOY_MALE_SHOT and JOY_MALE_KORU):
         return _decide(analysis, level_name, ccip, work)
     acik = _decide(analysis, level_name, ccip, work)
+    if not _KAPI_ETKI[0]:
+        return acik          # kapı bu çağrıda hiçbir örneği düşürmedi: kapısız karar birebir aynı, ikinci geçiş gereksiz
     JOY_MALE_SHOT = False
     try:
         kapali = _decide(analysis, level_name, ccip, work)
@@ -915,9 +1097,15 @@ def decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, work
     return acik
 
 
+# Erkek çekim kapısının son _decide çağrısında bir örneği gerçekten düşürüp düşürmediği. Düşürmediyse decide'ın kapısız
+# ikinci geçişi aynı kararı verir; canlı modda adım başına decide'ı iki katına çıkarıyordu (karar birikimi 6,9 sn, 2026-12-05).
+_KAPI_ETKI = [False]
+
+
 def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, work: str | Path | None = None) -> dict:
     """ccip: analiz klasöründeki ccip.npy (örnek["ccip"] indeksleri); varsa aynı karakter hatırlanır.
     work: analiz klasörü; varsa maskeler bacak görünürlüğü için okunur."""
+    _KAPI_ETKI[0] = False
     masks_ = _Masks(Path(work)) if work is not None and (Path(work) / "masks").exists() else None
     _drop_body_heads(analysis)
     _split_identity_switch(analysis, ccip)
@@ -1108,7 +1296,10 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
             # Erkek izinde JoyTag 'nude' kaslı çıplak gövdeye de çıkıyor (Spartacus gladyatörleri): NudeNet çekimde
             # genital/kalça görmüyorsa sayılmaz
             if gate_on and male_ and nn_shot_m.get(shot_no, 0.0) < JOY_MALE_NN:
-                r = [x for x in r if x.split(":")[0] not in JOY_SEX_TAGS]
+                r_ = [x for x in r if x.split(":")[0] not in JOY_SEX_TAGS]
+                if len(r_) != len(r):
+                    _KAPI_ETKI[0] = True
+                r = r_
             # Küçük/bulanık figürde JoyTag'in zayıf çıplaklık tahmini gürültü (Spartacus 6:36 kalabalıkta %22 boyunda
             # figüre nipples 0.54): NUD_SMALL_H altındaki boyda NUD_SMALL_MIN altı skor sayılmaz. None: kapalı.
             if NUD_SMALL_H is not None and smp.get("h", 1.0) < NUD_SMALL_H:
@@ -1119,6 +1310,8 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
         v = max(s["tags"].get("nude", 0), s["tags"].get("completely_nude", 0))
         if (gate_on and nn_shot.get(s["shot"], 0.0) < JOY_MALE_NN
                 and not any(g == "female" for g in frame_genders.get(s["frame"], []))):
+            if v >= SCENE_NUDITY:
+                _KAPI_ETKI[0] = True
             continue        # kare bütünü 'nude' ama karede kadın yok ve NudeNet açıklık görmüyor
         if v >= SCENE_NUDITY and shot_people[s["shot"]] and joy_gate(s["frame"], ["kare_nude:0"]):
             nud[s["shot"]].append((v, [f"kare_nude:{v:.2f}"]))
@@ -1536,7 +1729,7 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
         # en az dörtte biri ya da 3 örnek tetiklemeli. Kısa izlerde (1-3 örnek) tek örnek yeter.
         n = len(tr["samples"])
         female_share = sum(g == "female" for g in sample_genders) / max(n, 1)
-        if level.all_women and raw and female_share < 0.5:
+        if level.all_women and raw and female_share < FEMALE_SHARE_MIN:
             # Kırpıma kız giren erkek izi (Deku + Pixie-Bob) tek tük 'kadin' alır: iz çoğunlukla kadın olmalı
             raw = [r for r in raw if not r.startswith("kadin:")]
             hits = hits_other
@@ -1557,7 +1750,7 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
             # bantta; Cool Hand Luke koğuş 0.52); çıplak erkek ≥ ERKEK_NUDE
             raw = [r for r in raw if r.split(":")[0] not in ERKEK_BANT_ETIKET
                    and not (r.split(":")[0] in ("nude", "completely_nude") and _skor(r) < ERKEK_NUDE)]
-        if raw and (hits >= 3 or hits / max(n, 1) >= 0.25):
+        if raw and (hits >= HITS_MIN or hits / max(n, 1) >= HITS_RATIO):
             reasons = _dedupe(raw)
             flagged[tid] = {"reasons": reasons, "gender": "/".join(sorted(genders)),
                             "first": tr["first"], "last": tr["last"]}
@@ -1614,6 +1807,9 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
     return out_
 
 
+# İz kararı: sebep en az HITS_MIN örnekte ya da örneklerin HITS_RATIO payında görülmeli; 'kadin' sebebi için izin örneklerinin
+# en az FEMALE_SHARE_MIN'i kadın olmalı. Canlı mod bunları değiştirmez; yalnız ekleyen toleranslar kolaysansur/canli.py içinde.
+HITS_MIN, HITS_RATIO, FEMALE_SHARE_MIN = 3, 0.25, 0.5
 HEADLESS_REPEAT_GIRL = 0.9   # kafasız izde tekrar eden sebep kuralı: örnek medyanı 1girl
 CONT_GAP = 8          # kare: aynı çekimde iz bitip bu kadar kare içinde aynı yerde yenisi başlarsa aynı karakter
 CONT_OVERLAP = 0.3    # sınır karelerindeki maskelerin örtüşmesi (IoU; kaynak maske biraz genişletilmiş)
@@ -2712,7 +2908,8 @@ _RENDER_MEMO: dict = {}
 
 def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 18, quiet: bool = False,
                  propagate: bool = True, temporal: bool = True, only: list | None = None,
-                 hardsub: str = "auto", avret: bool | None = None) -> dict:
+                 hardsub: str = "auto", avret: bool | None = None, encoder: str = "x264",
+                 analysis: dict | None = None, decision: dict | None = None) -> dict:
     """only: [(ilk kare, son kare), ...] verilirse yalnız bu aralıklar yazılır (odak render; kararlar yine
     tüm bölümün analizinden çıkar, kimlik yayması gibi bölüm bağlamı korunur).
     avret: göbek-diz şeridi (gercek/avret.py). None: gerçek modda AVRET_LEVELS seviyelerinde açık, anime'de kapalı."""
@@ -2721,9 +2918,13 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
     # ve kare planını yeniden hesaplamaz: sahne başına ~15 sn saf Python tekrarlanıyordu
     _zam = (lambda ad, _t=[time.time()]: print(f"  [zaman] {ad}: {time.time() - _t[0]:.1f} sn", file=sys.stderr)) \
         if __import__("os").environ.get("KS_ZAMANLA") == "1" else (lambda ad: None)  # KS_ZAMANLA=1: adım süreleri (render başından birikimli)
-    memo_key = (str(work.resolve()), level_name, (work / "analysis.json").stat().st_mtime)
+    # analysis + decision verilirse (canlı mod, kolaysansur/canli.py: zamana bağlı karar) karar burada verilmez
+    memo_key = (str(work.resolve()), level_name, (work / "analysis.json").stat().st_mtime,
+                id(decision) if decision is not None else None)
     memo = _RENDER_MEMO.get(memo_key)
-    if memo is None:
+    if memo is None and decision is not None:
+        _RENDER_MEMO.clear()
+    elif memo is None:
         _RENDER_MEMO.clear()
         analysis = json.loads((work / "analysis.json").read_text())
         ccip_path = work / "ccip.npy"
@@ -2820,7 +3021,13 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
         for n, i in enumerate(order):
             cmd += [f"-metadata:s:a:{n}", f"language={langs[i]}"]
         cmd += ["-disposition:a:0", "default", "-c:a", "aac", "-b:a", "192k"]
-    cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p"]
+    if encoder == "nvenc":
+        # Donanım kodlayıcı (RTX 20+): CPU'yu boşaltır, gerçek zamanlı yolun parçası (research/gercek-zamanli-2026-11-30.md
+        # M6). Sabit kalite (cq ≈ crf + 1, x264 crf 18 ile görsel olarak yakın), p5 + hq.
+        cmd += ["-c:v", "h264_nvenc", "-preset", "p5", "-tune", "hq", "-rc", "vbr", "-cq", str(crf + 1), "-b:v", "0",
+                "-pix_fmt", "yuv420p"]
+    else:
+        cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p"]
     if Path(out).suffix.lower() in (".mp4", ".mov", ".m4v"):
         # moov başta: telefonda/sayfada akış (Range) için. Her araç ayrı faststart yapmak zorundaydı, unutulunca klip
         # açılmıyordu (inceleme-telefon; 2 Ara odak.py yapmıyordu)
@@ -3209,7 +3416,9 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
         # saniyelerce sürüyor. Kaynak ile bu kare arasındaki genel kayma (faz korelasyonu) kadar maske kaydırılır.
         dup_src = frames_[idx].get("dup", idx) if idx < len(frames_) else idx
         if dup_src == idx:
-            mot_ref = (idx, _motion_gray(img))
+            # Gri küçük kare yalnız sonraki kopya karede gerekiyor (canlı çekimde neredeyse hiç kopya yok): tembel,
+            # kaynak kare tutulur (cap.read her karede yeni dizi verir, yerinde değiştirilmiyor). Render'ın %20'siydi.
+            mot_ref = [idx, img, None]
         elif (mot_ref is None or mot_ref[0] != dup_src) and not (idx >= len(skip) or skip[idx]):
             # Aralık kopya zincirinin ortasında başladı (odak render): kaynak kare okunmadı, ayrı okuyucuyla al
             # (Haikyuu S4E9 17:52: 108 karelik kaydırma tek kaynağa bağlı, aralık kaynaktan sonra başlıyor).
@@ -3218,7 +3427,7 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
             ref_cap.set(cv2.CAP_PROP_POS_FRAMES, dup_src)
             ok_, ref_img = ref_cap.read()
             if ok_:
-                mot_ref = (dup_src, _motion_gray(ref_img))
+                mot_ref = [dup_src, ref_img, None]
         if idx >= len(skip) or skip[idx]:
             continue
         if kart_[idx] >= 0:
@@ -3303,10 +3512,12 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
                     own &= ~bant_kk[ys, xs]
                 region[ys, xs] &= ~own
             if dup_src != idx and mot_ref is not None and mot_ref[0] == dup_src:
+                if mot_ref[2] is None:
+                    mot_ref[2] = _motion_gray(mot_ref[1])
                 cur_g = _motion_gray(img)
-                region = _shift_mask(region, mot_ref[1], cur_g)
+                region = _shift_mask(region, mot_ref[2], cur_g)
                 if MOVE_COVER:
-                    region = _cover_moved(region, mot_ref[1], cur_g)
+                    region = _cover_moved(region, mot_ref[2], cur_g)
             bant_full = kadin_full = None
             if hijab:
                 # Yüz maskesi yalnız yüz derisi: kimin olursa olsun açılması güvenli. Kafaya bağlanmadan açılır,

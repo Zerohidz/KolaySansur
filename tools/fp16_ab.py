@@ -1,6 +1,6 @@
 """fp16 doğrulaması: aynı klibi eski ayarla (KS_FP16 boş) ve verilen fp16 ayarıyla analiz + orta render eder,
 kare kare karşılaştırır. "Açılma" = eski çıktıda karartılmış, yenide açık piksel (kaynak karede zaten
-siyah olanlar hariç). Kullanım: python tools/fp16_ab.py <klip> <iş kökü> <KS_FP16 değeri> [etiket]"""
+siyah olanlar hariç). Kullanım: python tools/fp16_ab.py <klip> <iş kökü> <KS_FP16 değeri> [etiket] [mod: anime|gercek] [seviye: orta]"""
 import os, subprocess, sys, time
 from pathlib import Path
 import numpy as np, cv2
@@ -8,8 +8,9 @@ import numpy as np, cv2
 clip, root, fp, tag = sys.argv[1], Path(sys.argv[2]), sys.argv[3], (sys.argv[4] if len(sys.argv) > 4 else sys.argv[3])
 # Gerçek mod (3 Ara): KS_AB_MOD=gercek → analiz --mod gercek, render -l kadin; model süreleri KS_MODEL_ZAMAN ile
 # <iş>.zaman dosyasına (gpu._zaman_kur). Analizden önce tara (TransNet/disref sinyali) gerekiyorsa çağıran yapar.
-MOD = os.environ.get("KS_AB_MOD", "anime")
-SEVIYE = "kadin" if MOD == "gercek" else "orta"
+# 5./6. konum argümanı (mod, seviye) verilirse ortam değişkenini ezer.
+MOD = sys.argv[5] if len(sys.argv) > 5 else os.environ.get("KS_AB_MOD", "anime")
+SEVIYE = sys.argv[6] if len(sys.argv) > 6 else ("kadin" if MOD == "gercek" else "orta")
 
 def run(name, val):
     w = root / name

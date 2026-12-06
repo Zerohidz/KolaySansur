@@ -38,10 +38,12 @@ def tahmin(fr: np.ndarray, sess) -> tuple[np.ndarray, np.ndarray]:
     return np.concatenate(tek)[:n], np.concatenate(gec)[:n]
 
 
-def olasilik(src: str | Path, work: str | Path | None = None, gpu: bool = False) -> np.ndarray:
-    """Kare başına kesme olasılığı; work verilirse work/transnet.npz önbelleği. Varsayılan CPU: aynı süreçteki
-    CUDA oturumu analiz modellerine bellek bırakmıyordu (A Beautiful Life klip 2771 RTMDet OOM, 2026-11-27); CPU
-    4 çekirdek 287 sn klipte çözme 5 + çıkarım 39 sn."""
+def olasilik(src: str | Path, work: str | Path | None = None, gpu: bool = True) -> np.ndarray:
+    """Kare başına kesme olasılığı; work verilirse work/transnet.npz önbelleği.
+
+    GPU (2026-12-04): CPU'da pencere başına 584 ms (2 dk klipte 34 sn, analizin %7'si), GPU'da ~9 ms. 2026-11-27'de
+    CPU'ya alınmıştı (A Beautiful Life klip 2771 RTMDet OOM): oturum artık arenayı istenen kadar büyütüyor
+    (kSameAsRequested), iş bitince kapanıyor; bellek hatasında CPU'ya düşer."""
     if work is not None:
         p = Path(work) / "transnet.npz"
         if p.exists():
@@ -50,12 +52,21 @@ def olasilik(src: str | Path, work: str | Path | None = None, gpu: bool = False)
     from .models import fetch
     prov = ["CPUExecutionProvider"]
     if gpu and "CUDAExecutionProvider" in ort.get_available_providers():
-        prov = ["CUDAExecutionProvider"] + prov
+        prov = [("CUDAExecutionProvider", {"arena_extend_strategy": "kSameAsRequested",
+                                           "cudnn_conv_use_max_workspace": "0"})] + prov
     so = ort.SessionOptions()
     so.log_severity_level = 3
     so.intra_op_num_threads = 4
-    sess = ort.InferenceSession(str(fetch("transnet")), so, providers=prov)
-    tek, gec = tahmin(_kareler(str(src)), sess)
+    kareler = _kareler(str(src))
+    try:
+        sess = ort.InferenceSession(str(fetch("transnet")), so, providers=prov)
+        tek, gec = tahmin(kareler, sess)
+    except Exception as e:
+        if "alloc" not in str(e).lower() or len(prov) == 1:
+            raise
+        sess = ort.InferenceSession(str(fetch("transnet")), so, providers=["CPUExecutionProvider"])
+        tek, gec = tahmin(kareler, sess)
+    del sess
     if work is not None:
         np.savez(Path(work) / "transnet.npz", tek=tek, gecis=gec)
     return tek

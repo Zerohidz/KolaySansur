@@ -41,9 +41,12 @@ def fetch(name: str) -> Path:
         DIR.mkdir(parents=True, exist_ok=True)
         tmp = p.with_suffix(p.suffix + ".part")
         print(f"  model indiriliyor: {fn}", flush=True)
-        # GitHub release adresi tarayıcısız istemcide HTML dönebiliyor: içerik denetlenir
+        # GitHub release adresi tarayıcısız istemcide HTML dönebiliyor: içerik denetlenir. Giriş sayfası birkaç boş
+        # satırla başlıyor (2026-11-29, NudeNet): baştaki boşluk kırpılmazsa denetim kaçırıp sayfayı model diye saklıyordu.
         urllib.request.urlretrieve(url, tmp)
-        if tmp.read_bytes()[:15].lower().startswith((b"<!doctype", b"<html")):
+        with open(tmp, "rb") as f:
+            head = f.read(512).lstrip().lower()
+        if head.startswith((b"<!doctype", b"<html")):
             tmp.unlink()
             raise RuntimeError(f"{fn} indirilemedi ({url}); elle indirip {DIR}/ altına koyun")
         tmp.replace(p)

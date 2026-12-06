@@ -35,3 +35,17 @@ Model başına GPU süresi için KS_MODEL_ZAMAN=1 (gpu._zaman_kur); gerçek mod 
 Yüz cinsiyeti JoyTag+genderage birleşimi; belirsiz örneklerde fp16 farkı ≤ 0.2 ortalamayı FACE_MEAN_SURE altına itiyor.
 LayerNorm fp32 fallback yetmedi. fp16 kabulü hızla değil işaretli iz farkı + yüz cinsiyeti kayması ile ölçülmeli.
 En pahalı model rtmdet kişi segmentasyonu (%45-54); onun fp16 ölçümü sabah6'da.
+
+**Gerçek mod, 2026-12-04 (RTX 5060, Windows):** TRT fp16 JoyTag ve SigLIP2'de BOZUK (gerçek karede çıktı %29/%21
+sapıyor, `kadin` A/B'de karartmanın %47'si açıldı) — layernorm fp32 fallback bile kurtarmıyor; Freepik'i kurtarıyor
+(%27 → %0.2). CNN'ler (kafa, SCRFD, ArcFace, genderage) %1–2, A/B açılma %0.086 → varsayılan değil. TRT önbelleği
+seçenek değişince temizlenmeli (~/.cache/kolaysansur/trt, motor adı seçenekten bağımsız hash). Windows'ta VRAM
+taşması hata vermez, sürücü RAM'e taşır ve 30 kat yavaşlatır (render'da analiz oturumları açıkken Cutie 8 → 270 ms).
+Yeni model hızlandırması önce `tools/model_bench.py` + gerçek karede çıktı karşılaştırması, sonra `tools/fp16_ab.py
+<klip> <kök> <anahtarlar> <etiket> gercek kadin`. Uçtan uca hız: `tools/profil_gercek.py`. Bkz.
+research/gercek-zamanli-2026-11-30.md §11.
+
+**Faz 3 / canlı, 2026-12-05:** anahtar kare (K4 B20) analizi 420 → ~195 sn; canlı ayar (K8 B30, örnek 12, iz başı 24 kare,
+fp16 CNN'ler) 112 sn (r 1,09). Kalan en büyük kalem RTMDet (850 × 41 ms); TRT derlemesi NMS/TopK yüzünden düşüyor (graf
+bölme gerek). avret (rtmo/segformer) CPU'daydı: GPU'da 131 → 14 ms (`KS_AVRET_GPU=1`, canlıda açık). JoyTag/SigLIP süresi
+toplu boyla doğrusal: dolgu (padding) boşa hesap, küçük kovalar kullan. İki GPU işi aynı anda → VRAM taşması, 0,3 fps.

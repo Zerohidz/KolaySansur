@@ -123,6 +123,16 @@ ETEK = os.environ.get("KS_AVRET_ETEK", "1") == "1"
 TEN_ETIKET = ("topless_male", "shirtless", "male_underwear", "briefs", "loincloth")   # underwear/nude/navel herkeste 0.1-0.2 gürültü
 TEN_ETIKET_ESIK = float(os.environ.get("KS_AVRET_TEN_ETIKET", "0.1"))
 GIYSI_ADIM = 8        # aynı izde giysi ayrıştırması en çok bu kadar karede bir (poz her ADIM'da)
+# Poz + giysi modelleri varsayılan CPU'da (GPU analizle paylaşılmasın diye). Canlı mod (kolaysansur/canli.py) GPU'ya alır:
+# kadin render'ında CPU'da kare başı 131 + 103 ms, 2 dk klipte render 255 sn'nin 148 sn'si (2026-12-05).
+GPU = os.environ.get("KS_AVRET_GPU", "") == "1"
+
+
+def _provs(path) -> list:
+    if not GPU:
+        return ["CPUExecutionProvider"]
+    from .. import gpu
+    return gpu.providers(str(path))
 
 
 # ---------------------------------------------------------------- poz
@@ -136,7 +146,7 @@ class Poz:
         so.log_severity_level = 3
         # GPU (KS_POZ_GPU=1, varsayılan): 1 Ara ölçümü BB 55 kare CPU 9.9 → GPU 81.8 kare/sn (8.3x), kişi sayıları aynı.
         # Render'ın son aşaması (avret pozu) GPU boşken CPU'da ~55 dk sürüyordu. Sağlayıcı yoksa CPU'ya düşer.
-        if os.environ.get("KS_POZ_GPU", "1") == "1":
+        if GPU or os.environ.get("KS_POZ_GPU", "1") == "1":
             from .. import gpu
             prov = gpu.providers(str(POZ_MODEL))
         else:
@@ -371,7 +381,7 @@ class Giysi:
         so = ort.SessionOptions()
         so.intra_op_num_threads = threads or int(os.environ.get("POZ_THREADS", "8"))
         so.log_severity_level = 3
-        self.sess = ort.InferenceSession(str(fetch("giysi")), so, providers=["CPUExecutionProvider"])
+        self.sess = ort.InferenceSession(str(fetch("giysi")), so, providers=_provs(fetch("giysi")))
 
     def __call__(self, bgr: np.ndarray) -> np.ndarray:
         """BGR kırpım → sınıf haritası (kırpım boyunda). Uzun kenar GIYSI_BOY'a ölçeklenir (32'nin katı)."""
