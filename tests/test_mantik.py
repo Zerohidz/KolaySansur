@@ -104,6 +104,19 @@ def test_bassiz_kafasiz_yedek():
     assert (s._bassiz(m3.copy(), [{"track": 1}], "1", 0) == m3).all()
 
 
+def test_sahipsiz_ten():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    from kisisiz_ten import sahipsiz
+    # BB E02 15:03: laptop ekranındaki bacaklar (kişi maskesi yok) aday; kişinin kendi kolu aday değil
+    ten = np.zeros((100, 200), np.uint8)
+    ten[10:30, 20:40] = 13            # ekran içi bacak (400 px)
+    ten[60:80, 150:170] = 14          # kişinin kolu
+    ten[50:52, 100:102] = 12          # gürültü (alan küçük)
+    kisi = np.zeros((100, 200), bool); kisi[55:100, 160:200] = True
+    assert sahipsiz(ten, kisi, alan=0.01, genis=0.03) == [(20, 10, 40, 30, 400)]
+    assert sahipsiz(ten, np.zeros_like(kisi), alan=0.01, genis=0.03)[1][:4] == (150, 60, 170, 80)
+
+
 def test_anime_cikti_zamani():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
     from anime_denetim import cikti_zamani

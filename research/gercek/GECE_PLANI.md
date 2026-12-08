@@ -1265,3 +1265,17 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   SINIR: BB 0:42/41:23/51:22 karelerinin çoğunda maske üst kenara dayanıyor (yakın plan) → kesilmiyor; iz etiketleri
   (gas_mask/saç 0.1-0.3) arkadan külot yakın planıyla aynı izde (2767) karışık, ayırt etmiyor. Erkek başı fazlası
   bu çekimlerde büyük ölçüde sürüyor; gerçek çözüm kare başı baş tespiti (maskeli yüzde de çalışan baş dedektörü).
+
+## 8 Ara gece — kişisiz ten (kullanıcı: BB E02 13:35 laptop ekranında kadın bacakları sansürsüz)
+
+- Kaynak 15:03 (çekim 192, kare 21621-21721): Skyler laptopta Jesse'nin profiline bakıyor; ekrandaki fotoğrafta çıplak
+  bacaklar. Kişi dedektörü kırpık ekran içi uzvu insan saymıyor → iz yok → hiçbir kural yok. KS_SAHIPSIZ (maskesiz
+  kadın yüzü) bu sınıfı kapsamıyor (yüz yok).
+- ATR tam karede kaçırıyor (448'e küçülme), ekran kırpımında buluyor → 2x2 örtüşen parça + tam kare.
+- ATR tek başına: E02'de 79 aday / 36 çekim, gerçek yalnız 192 (kepçe, şişe, çekmece, kumaş, ceset ayağı, yüz).
+  ATR olasılığı ayırmıyor (çekmece 0.85, bacak 0.9). SigLIP2 sıfır atış (%50 bağlamlı kırpım, ten − nesne istemleri):
+  192 → 0.055-0.076, kalan 73 ≤ 0.022 → ESIK 0.035. Uyarı: tek pozitif vaka; bir istem ("legs on a computer screen")
+  vakaya yazıldı, TV/poster/iç çamaşırı istemleri eklendi. Yeni pozitif bulunca eşiği yeniden ölç.
+- kolaysansur/gercek/kisisiz.py (render, avret seviyeleri, KS_KISISIZ=1 varsayılan; önbellek work/kisisiz.json):
+  çekim başına 3 kare tarama → aday çekimde her 4 karede yoğun ölçüm → render komşu ölçümlerin kutularını %25 payla
+  karartır. Denetim: tools/kisisiz_ten.py (pozitif kontrol: --cekim 192 → 6 aday).

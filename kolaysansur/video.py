@@ -2751,6 +2751,7 @@ ERKEK_NUDE = 0.7
 ERKEK_BANT_ETIKET = {"male_underwear", "underwear_only", "fundoshi", "loincloth", "swim_briefs", "male_swimwear",
                      "swim_trunks", "short_shorts", "towel", "naked_towel"}
 FACE_OY = int(__import__("os").environ.get("KS_FACE_OY", "5"))  # yüz şekli son N karenin çoğunluğu (1 = kapalı)
+KISISIZ = __import__("os").environ.get("KS_KISISIZ", "1") == "1"   # kişisiz ten kutuları (gercek/kisisiz.py), avret seviyelerinde
 SAHIPSIZ = __import__("os").environ.get("KS_SAHIPSIZ", "0") == "1"   # maskesiz kadın yüzü → beden bölgesi (sahipsiz_at).
 # VARSAYILAN KAPALI: set kliplerinde 1 sn örneklemede 9 tetik, 1 gerçek (Amadeus #13 çiçekli kadın), 8 yanlış (Argo maskeleri,
 # duvar kâğıdı, sancak, bulanık leke) → boş arka planda kara dikdörtgen. Açmadan önce yüz doğrulaması (kişi/ten) gerek.
@@ -3404,6 +3405,11 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
     if avret:
         from .gercek import avret as _avret
         serit = _avret.Serit(analysis, _avret.hazirla(work, analysis, only, quiet), masks, _avret.vlm_oku(work))
+    # Kişisiz ten (gercek/kisisiz.py): kişi maskesi olmayan çıplak bacak derisi (laptop ekranındaki fotoğraf, BB E02 15:03)
+    kisisiz = None
+    if avret and KISISIZ:
+        from .gercek import kisisiz as _kis
+        kisisiz = _kis.Kutular(_kis.hazirla(work, analysis, masks, only, quiet), analysis, w, h, w, h)
     # Gömlü altyazı karartmanın üstüne geri çizilir (kolaysansur/subs.py). auto: başta örnek karelerle
     # aranır, yoksa katman hiç çalışmaz.
     guard = None
@@ -3475,10 +3481,13 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
             bant_yalniz = band & ~small
             small = small | band
         ek_ = sahipsiz_at(frames_[idx].get("dup", idx), img) if hijab and SAHIPSIZ else None
-        if small.any() or ek_ is not None:
+        kt_ = kisisiz.at(idx) if kisisiz is not None else None
+        if small.any() or ek_ is not None or kt_ is not None:
             region = body_mask(cv2.resize(small.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool), [])
             if ek_ is not None:
                 region |= ek_
+            if kt_ is not None:
+                region |= kt_
             kisi_ = cv2.dilate(region.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) if hijab and PENCERE_KISI else None
             if SOFT_EDGES:
                 # Siluet bozma yüz açılmadan önce: kafa kesimi en son, yoksa boyun hattı yumuşayıp belli olur
