@@ -1279,3 +1279,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - kolaysansur/gercek/kisisiz.py (render, avret seviyeleri, KS_KISISIZ=1 varsayılan; önbellek work/kisisiz.json):
   çekim başına 3 kare tarama → aday çekimde her 4 karede yoğun ölçüm → render komşu ölçümlerin kutularını %25 payla
   karartır. Denetim: tools/kisisiz_ten.py (pozitif kontrol: --cekim 192 → 6 aday).
+- 8 Ara 23:45 denetim: E01 (96 eski aday SigLIP'le) ve E03 (çekim 0-465) taramasında eşik üstü gerçek ten yok; E03 250 (15:16)
+  mobilya 0.037. Aynı karedeki kadın bacakları çıktıda karartılı (yalnız tek örnekte birkaç piksellik şerit). E03 kalan
+  çekimler (466+) GPU işi bitince: `tools/kisisiz_ten.py W --cekim 466 ...`. E04/E05 1080p HEVC: analiz 6.5 kare/sn (CPU
+  yanında 5.9), out/gercek/bb_e04_e05.sh.
