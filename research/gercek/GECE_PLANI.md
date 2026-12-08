@@ -1244,3 +1244,13 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Açılma kümeleri (koyu eşik 8, ≥%1): 4161-4239 = Jesse'nin sarı kollu kolu çekmecede (fp32 fazla karartıyordu, fp16 doğru),
   609-612 = Skyler çekiminde sağ alt arka plan köşesi (%2; Skyler örtülü kalıyor). Kaçan yok. İlk A/B ile tutarlı → hafif grup
   GÜVENLİ ama kazanç küçük; varsayılan KS_FP16 boş kalıyor (hızlı mod gerekirse: kisi,yuz,yuzparse,nudenet,freepik,arcface).
+
+## 8 Ara akşam — sıra_8ara sonuçları
+- Cyberpunk S2 E05–E10 kadin seviyesinde yeniden render; her bölümün anime_denetim ızgarası bende bakıldı, kaçan yok
+  (E05 20:11 açık sırt, E06 12:27 göbek artık karartılı). tools/izle_durum.py ile onaylandı.
+- E10 17:37 sarılma: iki kişi tek kırpımda (iz 1284, 1girl 0.82 + 1boy 0.85, BOTH_SURE 0.9 altında) → gender "male",
+  kadın karartılmadı. Giyinik, açık yer yok. Bilinçli bırakıldı: birleşik kırpımı kadın saymak erkeğin başını da
+  karartır (kural: erkek başı asla). Ayırmak için kırpım içi ikinci kafa/instance bölme gerekir — açık iş.
+- BB E03 v2: klozet (çıktı ~19:41) bantlı; erkek denetimi 18 kayık = v1 yanlış pozitifleri; 3. sınıf yalnız 194 önlük.
+- BR2049 ic_ard odak: ~/Videos/izle/BR2049.IcArd.Karar.8Ara.mp4 (56 sn), 8 kare/sn tamamı bakıldı; IC_ART kararı kullanıcıda.
+- BB E01 (3 Ara 10:36 çıktısı) denetim kaydı yoktu → ic tarama 109 sayfası denetleniyor.
