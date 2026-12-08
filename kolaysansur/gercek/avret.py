@@ -120,6 +120,10 @@ KOMSU_NUDE = float(os.environ.get("KS_AVRET_KOMSU_NUDE", "0.2"))
 SERIT_KAYIP = int(os.environ.get("KS_AVRET_SERIT_KAYIP", "16"))   # kare: son çare izi çekim içinde kaybolunca bant taşınır
 SERIT_TUT = int(os.environ.get("KS_AVRET_SERIT_TUT", "6"))   # boş şerit karesinde son şeridi tutma (kare)
 KAFA_TUT = int(os.environ.get("KS_AVRET_KAFA_TUT", "0"))   # RED (2 Ara): tutulan kutu kişi hareket edince külota düşüyor (41:27, 50:02)
+KAFA_UST_PAY = float(os.environ.get("KS_KAFA_UST", "0.3"))   # kafa kutusu hiç yoksa maske kutusunun üst payı
+KAFA_UST_KENAR = 0.02
+KAFA_MIN_BOY = float(os.environ.get("KS_KAFA_MIN_BOY", "0.35"))  # küçük parça (bel/kenar kırıntısı) kesilmez
+KAFA_DAR = float(os.environ.get("KS_KAFA_DAR", "0.6"))         # üst payın ortalama genişliği / maskenin en geniş satırı: baş omuzdan dar  # maskenin üstü kadrajın bu payından aşağıdaysa baş kadraj içinde sayılır
 KAFA_MAKS_PAY = 0.6   # bundan büyük kafa kutusu sahte sayılır (kare alanı payı)
 KOMSU_ADIM = int(os.environ.get("KS_AVRET_KOMSU_ADIM", "4"))
 ALT_IZ_ESIK = float(os.environ.get("KS_AVRET_ALT_IZ", "0.4"))
@@ -658,6 +662,7 @@ class Serit:
         # Son çare YEDEĞİ: bant çizilemeyen karede (poz yok / şerit boş) baş hariç tüm gövde. Her karede tüm gövde değil:
         # Spartacus 186'da peştamal bandı çalışırken tüm gladyatörleri siluet yapıyordu (1 Ara 18:45).
         self.tam_yedek: set = set()
+        self._ham: dict = {}   # (iz, kare) → baş yedek kesiminden önceki maske (yalnız taşıma merkezi için)
         self.genis: set = set()   # yalnız şerit genişletme (tam siluet geri dönüşü yok)
         self._olcek = analysis["mask_size"][0] / max(analysis.get("width", analysis["mask_size"][0]), 1)
         if ERKEK_TAM and vlm:
@@ -972,6 +977,22 @@ class Serit:
                     break
             if en_ is not None:
                 kutular.append(en_)
+            elif KAFA_UST_PAY > 0:
+                # Kafa dedektörü bu izde hiç kutu vermiyor (gaz maskesi, el kamerası bulanıklığı: BB S01E01 0:42, 41:23,
+                # 51:22 — Walt'ın başı tam maskeyle kararıyordu). Baş kadraj içindeyse (maske üstü kenardan aşağıda)
+                # maske kutusunun üst KAFA_UST_PAY'ı çıkarılır: göbek boyun ~%38'inde, bant bu paya girmez. Maske üst
+                # kenara dayanıyorsa (arkadan külot yakın planı) dokunulmaz.
+                ys = np.where(m.any(1))[0]
+                if len(ys) > 8 and ys[0] >= KAFA_UST_KENAR * H_ and ys[-1] - ys[0] >= KAFA_MIN_BOY * H_:
+                    y_ = ys[0] + int(KAFA_UST_PAY * (ys[-1] - ys[0])) + 1
+                    gen = m.sum(1)
+                    # Yalnız üst kısım baş gibi daralıyorsa: bölünmüş bel parçasının (kendi kafası yok) üstü bandın
+                    # kendisi (bant_regresyon 627 bel bandı / 703 alev geri açılıyordu)
+                    if float(np.mean(gen[ys[0]:y_])) < KAFA_DAR * float(np.max(gen)):
+                        # Taşıma hızı ağırlık merkezinden: kesilmiş maske merkezi kaydırıp taşınan bandı oynatıyordu
+                        # (bant_regresyon 703 alev 0.94) → _kayit merkezi ham maskeden alır
+                        self._ham[(t, src)] = m.copy()
+                        m[:y_] = False
         for x1, y1, x2, y2 in kutular:
             px, py = 0.15 * (x2 - x1), 0.15 * (y2 - y1)
             m[max(0, int((y1 - py) * o_)):int((y2 + py) * o_) + 1, max(0, int((x1 - px) * o_)):int((x2 + px) * o_) + 1] = False
@@ -1019,11 +1040,12 @@ class Serit:
         # taşınınca büyüyen siyah lekeler bırakıyordu (BB 3339/3340)
         if not m.any() or len(self.iz_ornek.get(t, ())) < GIYINIK_MIN_ORNEK:
             return
-        ys, xs = np.nonzero(m)
+        ys, xs = np.nonzero(m | self._ham.pop((t, src), np.zeros_like(m)))
         g = [x for x in self._kayip.get(t, []) if 0 < src - x[0] <= 6 and x[1] == int(self.shot[src])]
         self._kayip[t] = g + [(src, int(self.shot[src]), m, float(xs.mean()), float(ys.mean()))]
 
     def at(self, i: int) -> np.ndarray | None:
+        self._ham.clear()   # yalnız bu karenin _kayit'i için; birikirse tam maskelerle bellek şişer
         src = self.frames[i].get("dup", i)
         chars = self.frames[src].get("chars", [])
         out, labels = None, None

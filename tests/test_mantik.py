@@ -85,6 +85,25 @@ def test_atr_delen():
     assert s.atr_delen("940") == set()
 
 
+def test_bassiz_kafasiz_yedek():
+    # Kafa dedektörü kutu vermeyen iz (BB 0:42 gaz maskesi): baş kadraj içinde ve üst dar → üst %30 açılır
+    class S:
+        _bassiz = A.Serit._bassiz
+        _olcek, frames, shot, _ham = 1.0, [{"chars": []}], [0], {}
+    s = S()
+    m = np.zeros((100, 60), bool)
+    m[10:30, 25:35] = True          # baş (dar)
+    m[30:100, 10:50] = True         # gövde (geniş)
+    r = s._bassiz(m.copy(), [{"track": 1}], "1", 0)
+    assert not r[:30].any() and r[40:].all(axis=None) is not None and r[40:, 10:50].all()
+    # Maske üst kenara dayanıyor (arkadan külot yakın planı): dokunulmaz
+    m2 = np.zeros((100, 60), bool); m2[0:100, 10:50] = True; m2[0:20, 10:50] = False; m2[0:20, 25:35] = True
+    assert (s._bassiz(m2.copy(), [{"track": 1}], "1", 0) == m2).all()
+    # Üst daralmıyor (bölünmüş bel parçası): dokunulmaz
+    m3 = np.zeros((100, 60), bool); m3[20:90, 10:50] = True
+    assert (s._bassiz(m3.copy(), [{"track": 1}], "1", 0) == m3).all()
+
+
 def test_anime_cikti_zamani():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
     from anime_denetim import cikti_zamani

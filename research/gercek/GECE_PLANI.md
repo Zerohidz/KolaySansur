@@ -1259,3 +1259,9 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   1:18, 2:58, 37:44-38:02 karavan el kamerası, 42:28, 44:18, 45:13, 46:17-46:20, 46:55, 47:09-47:39 maskeli sürüş, 47:49,
   48:51). Kural ihlali (erkek başı asla) → sonraki iş: bu çekimlerde baş muafiyeti neden çalışmıyor (maskeli yüz yüz
   algılanmıyor olabilir).
+- (8 Ara akşam) Erkek başı yedeği (avret._bassiz, KS_KAFA_UST=0.3): izin kendi kafa kutusu ±KAFA_TUT'ta da yoksa, maske
+  üstü kadraj içinde (≥%2), boy ≥%35 ve üst pay omuzdan dar (<0.6) ise maske kutusunun üst %30'u açılır. Taşıma merkezi
+  ham maskeden (_ham) — yoksa 703 alev bandı kayıyordu. bant_regresyon 16/16, erkek denetimi 36=36 aday (yeni kaçan yok).
+  SINIR: BB 0:42/41:23/51:22 karelerinin çoğunda maske üst kenara dayanıyor (yakın plan) → kesilmiyor; iz etiketleri
+  (gas_mask/saç 0.1-0.3) arkadan külot yakın planıyla aynı izde (2767) karışık, ayırt etmiyor. Erkek başı fazlası
+  bu çekimlerde büyük ölçüde sürüyor; gerçek çözüm kare başı baş tespiti (maskeli yüzde de çalışan baş dedektörü).
