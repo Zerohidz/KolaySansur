@@ -8,7 +8,7 @@
 | `~/Videos/izle/eski/` | Önceki sürümler (silinmez; yer gerekirse buradan) |
 | `~/Videos/gercek/<dizi>/` | Canlı aksiyon kaynağı + çalışma klasörü `is/` (analiz, önbellek, render logu, denetim). BB, GoT, The Boys, Mentalist, Spartacus |
 | `~/Videos/gercek/korpus/` | Korpus klipleri (ks-indir yazar, canlı) |
-| `~/Videos/anime/` | Anime kaynakları (Kasım dönemi) |
+| `~/Videos/anime/<slug>/` | Anime: `kaynak/` (torrent), `is/<SxxEyy>/` çalışma + `denetim_anime_NN.jpg` (tools/anime_izle.py) |
 
 `out/izle` → `~/Videos/izle` kısayoludur.
 
@@ -28,5 +28,6 @@
 Kurallar:
 - Yeni bölüm: kaynak/çalışma `~/Videos/gercek/<dizi>/` (tools/bolum_izle.py), betik `out/bb/`, çıktı `~/Videos/izle/` üstü;
   bir önceki sürüm aynı anda `eski/`'ye. `izle/` içine kaynak ya da çalışma klasörü konmaz.
+- Yeni anime bölümü: `tools/anime_izle.py ara/indir/isle` → `~/Videos/izle/<Ad>.SxxEyy.kolaysansur.mkv` (kadin seviyesi).
 - Tek seferlik log `out/log/`'a; `out/` köküne dosya bırakılmaz.
 - `out/gercek/karartma` ve `out/gercek/korpus` taşınmaz (systemd servisleri yolu sabit kullanıyor).
