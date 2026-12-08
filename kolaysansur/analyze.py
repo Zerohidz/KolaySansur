@@ -111,6 +111,9 @@ class Analyzer:
         mx, my = (x2 - x1) * CROP_MARGIN, (y2 - y1) * CROP_MARGIN
         x1, y1 = int(max(0, x1 - mx)), int(max(0, y1 - my))
         x2, y2 = int(min(w, x2 + mx)), int(min(h, y2 + my))
+        if x2 <= x1 or y2 <= y1:
+            # Kutu kare dışında/sıfır alan (Cyberpunk S2E09 çökmesi): görünür bölge yok → boş beyaz
+            return Image.new("RGB", (8, 8), "white")
         # Genişletmeyi yalnız kırpım bölgesinde yap (çekirdek yarıçapı 7 px pay): tüm karede
         # yapmakla piksel piksel aynı sonuç, ~10 kat ucuz
         p = 7

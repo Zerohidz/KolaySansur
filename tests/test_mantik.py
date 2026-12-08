@@ -71,6 +71,20 @@ def test_kiyafet_cekimleri():
     assert set(range(2, 13)) <= A.kiyafet_cekimleri([2, 6, 12], sh, 1.0, sn=90, uc=0)
 
 
+def test_atr_delen():
+    # BB E03 20:47 klozetteki Walt (iz 940): JoyTag pants 0.5 → giyinik vetosu; ATR uyluk derisi + JoyTag bare_legs 0.13
+    class S:
+        atr_delen = A.Serit.atr_delen
+    s = S()
+    walt = [0.79, 0.84, 0.59, 0.0, 0.0, 0.0, 0.65, 0.28, 0.07, 0.32, 0.61, 0.09, 0.0, 0.55, 0.11, 0.67, 0.7, 0.71]
+    s._oran = {("940", 324): walt, ("940", 325): [0.9, 0.9]}          # 2 ölçüm < ATR_DEL_MIN
+    s.iz_ornek_ = {"940": [{"tags": {"bare_legs": 0.13, "pants": 0.5}}] * 5}
+    assert s.atr_delen("940") == {324}
+    # Önlük/torpido: ATR yüksek ama JoyTag açık bacak 0 (BB E03 386 sn, E01 1512 sn) → delmez
+    s.iz_ornek_ = {"940": [{"tags": {"pants": 0.38}}] * 5}
+    assert s.atr_delen("940") == set()
+
+
 def test_vlm_erkek():
     from kolaysansur.gercek.prep import vlm_erkek
     assert vlm_erkek([0.05, 0.1, 0.2])                   # BB 2122 Jesse karanlık yüz

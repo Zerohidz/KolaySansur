@@ -105,6 +105,15 @@ PANTOLON_VLM = float(os.environ.get("KS_AVRET_PANTOLON_VLM", "0.8"))   # vlm_pan
 KIYAFET_PANTOLON = 0.4   # BB 2155 pantolonlu Walt 0.43 (v13 28:10); iç çamaşırlı Walt izleri ≤ 0.29
 KIYAFET_KIRMIZI = 0.105   # Jesse 51 ortanca 0.1095, Walt parçası 92 0.102
 GIYINIK_VETO = os.environ.get("KS_AVRET_GIYINIK_VETO", "1") == "1"
+# Giyinik vetosunu delen doğrudan ölçüm: giysi modeli (ATR) çekimdeki ölçümlerin ≥ ATR_DEL_PAY'ında bacak derisi oranı
+# ≥ ATR_DEL_ORAN görüyorsa o çekimde bant kalır. BB S01E03 20:47 klozetteki Walt: pantolon bilekte, JoyTag pants 0.5
+# (giyinik imzası), ATR uyluk 0.55-0.85 → veto bandı tümden kapatıyordu. 0: kapalı.
+ATR_DEL_ORAN = float(os.environ.get("KS_AVRET_ATR_DEL", "0.3"))
+ATR_DEL_PAY, ATR_DEL_MIN = 0.4, 3
+# İkinci bağımsız kanıt: JoyTag açık bacak etiketlerinin iz ortancası. ATR tek başına önlük/eldiven/torpidoyu deri sanıyor
+# (BB E03 386 sn kimyasal önlük 0.76, E01 1512 sn araçta polis 0.83: JoyTag 0.0); klozetteki Walt 0.13.
+ATR_DEL_JT = 0.08
+ATR_DEL_ETIKET = ("bare_legs", "no_pants", "thighs", "underwear", "male_underwear", "boxers")
 CEKIM_TAM = os.environ.get("KS_AVRET_CEKIM_TAM", "1") == "1"
 CEKIM_KOMSU = os.environ.get("KS_AVRET_KOMSU", "1") == "1"
 KOMSU_NUDE = float(os.environ.get("KS_AVRET_KOMSU_NUDE", "0.2"))
@@ -621,6 +630,16 @@ class Serit:
     doğrusal ara değerle; ARA_MAX içinde poz yoksa (yakın planda poz modeli kişiyi bulamıyor) izin TASI_MAX içindeki
     en yakın pozu iz maskesinin kutusuna göre taşınır."""
 
+    def atr_delen(self, t: str) -> set:
+        """Giyinik vetosunu delen çekimler: ATR ölçümlerinin ≥ ATR_DEL_PAY'ı bacak derisi ≥ ATR_DEL_ORAN."""
+        if ATR_DEL_ORAN <= 0:
+            return set()
+        ss = self.iz_ornek_.get(t) or []
+        if not ss or float(np.median([max(x["tags"].get(k, 0) for k in ATR_DEL_ETIKET) for x in ss])) < ATR_DEL_JT:
+            return set()
+        return {sh for (t_, sh), v in self._oran.items() if t_ == t and len(v) >= ATR_DEL_MIN
+                and sum(o >= ATR_DEL_ORAN for o in v) >= ATR_DEL_PAY * len(v)}
+
     def __init__(self, analysis: dict, veri: dict, masks, vlm: dict | None = None):
         self.frames, self.masks = analysis["frames"], masks
         self.shape = tuple(analysis["mask_size"][::-1])
@@ -663,6 +682,8 @@ class Serit:
             cek_ = {analysis["tracks"][t]["shot"] for t in self.vlm_ac}
             self.vlm_ac |= {t for t, tr in analysis["tracks"].items() if tr["shot"] in cek_}
         self.iz: dict[str, list] = {}       # iz → [(kare, kp, oran, çekim, kutu)]
+        self._oran: dict[tuple, list] = {}  # (iz, çekim) → ham ATR bacak derisi oranları
+        self.iz_ornek_ = {t: tr.get("samples", []) for t, tr in analysis["tracks"].items()}
         # Kimlik bölmesi (video._split_identity_switch, decide içinde, render'da Serit'ten ÖNCE): önbellek ebeveyn
         # kimliğiyle; bölünme noktasından sonraki kayıtlar yeni ize yönlenir (BB çekim 751: 3468 → 3517, bant düşüyordu)
         bolme_: dict[str, list] = {}
@@ -678,6 +699,8 @@ class Serit:
                 if isinstance(oran, list):
                     oran = oran[0] + (oran[1] if t in ten_iz else 0.0)
                 acik = None if oran is None else oran >= TEN_ESIK
+                if oran is not None:
+                    self._oran.setdefault((t, int(shot[f])), []).append(float(oran))
                 self.iz.setdefault(t, []).append((f, np.array(kp, np.float32), acik, int(shot[f]),
                                                   np.array(kutu, np.float32)))
         # Karar iz × çekim düzeyinde: giysi kişi içinde çekim boyu değişmiyor; örnek örnek karar titriyordu (aynı
@@ -823,6 +846,7 @@ class Serit:
                 for x in self.iz.get(t, []):
                     iz_acik[(t, x[3])] = True
         self.giyinik: set = set()
+        self.veto_delen: set = set()   # (iz, çekim): giyinik imzasına rağmen ATR uyluk derisi gördü
         if GIYINIK_VETO:
             # Giyinik imzası (yelek / kırmızı gömlek / kot) olan iz son çare yollarından (tam_yedek, vlm_ac, komşu zinciri)
             # bant almaz: kullanıcı v13 1:10/1:25 "Jesse'yi karartıyor, pantolonu var" — 51/65 topless_male 0.13 gürültüsüyle
@@ -841,9 +865,12 @@ class Serit:
                 if len(tr.get("samples", [])) >= GIYINIK_MIN_ORNEK and (_giyinik(tr) or vlm_pant):
                     # Hiç bant yok: pantolonlu/yelekli kişide avret görünmüyor (çekim bağlamı ve _alt_govde yolu da kapalı)
                     self.tam_yedek.discard(t); self.vlm_ac.discard(t); self._ten.discard(t); self.genis.discard(t)
-                    self.giyinik.add(t)
+                    delen = self.atr_delen(t)
+                    if not delen:
+                        self.giyinik.add(t)
+                    self.veto_delen |= {(t, sh) for sh in delen}
                     for x in self.iz.get(t, []):
-                        iz_acik[(t, x[3])] = False
+                        iz_acik[(t, x[3])] = x[3] in delen
         cekim: dict[int, list] = {}
         for (t, sh), v in iz_acik.items():
             cekim.setdefault(sh, []).append(v)

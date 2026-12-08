@@ -101,6 +101,24 @@ def main():
     for sh, t, i, p_, n_ in kayik[:60]:
         print(f"  çekim {sh} iz {t} {int(i / f // 60)}:{i / f % 60:04.1f} bel-diz örtüm {p_} örnek {n_}")
     aday += kayik
+    # 3. sınıf (8 Ara, BB E03 20:47 klozetteki Walt): giyinik imzası bandı tümden kapatmış ama giysi modeli (ATR) çekimde
+    # uyluk derisi görüyor. Kuraldaki JoyTag ikinci kanıtı burada aranmaz (aday geniş, karar ızgarada).
+    veto = []
+    for (t, sh), v in getattr(s, "_oran", {}).items():
+        if t in fl or t not in s.giyinik or (t, sh) in getattr(s, "veto_delen", set()):
+            continue
+        if len(v) < A.ATR_DEL_MIN or sum(o >= 0.3 for o in v) < A.ATR_DEL_PAY * len(v):   # kuraldan bağımsız sabit eşik
+            continue
+        fr_ = [x[0] for x in s.iz[t] if x[3] == sh]
+        i = fr_[len(fr_) // 2]
+        if any(a_ <= i <= b_ for a_, b_ in sk):
+            continue
+        veto.append((sh, t, i, round(float(np.median(v)), 2), len(v)))
+    veto.sort()
+    print("giyinik vetolu ATR uyluk derisi (iz×çekim)", len(veto))
+    for sh, t, i, o_, n_ in veto[:60]:
+        print(f"  çekim {sh} iz {t} {int(i / f // 60)}:{i / f % 60:04.1f} ATR ortanca {o_} ölçüm {n_}")
+    aday += veto
     print("aday", len(aday))
     for sh, t, fr, a_, b_ in aday:
         print(f"  çekim {sh} iz {t} {int(fr / f // 60)}:{fr / f % 60:04.1f} etiket {a_} vlm_ic {b_}")
