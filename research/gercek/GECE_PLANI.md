@@ -1240,3 +1240,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - Cyberpunk S2E09 analizi character_crop boş kırpımda çöküyordu (kare dışı kutu) → düzeltildi, E09-E10 unit cyberpunk_s02.
 - Sabah.Odak.7Ara.mp4 (Antigravity): 9 kesit kare kare denetlendi, haram yok. Spartacus kesitinde miğfer sorgucu (iz 16,
   kadin 0.55) ve arka plandaki pelerinli figür (iz 7) karartılıyor: fazla, insan-benzeri-nesne sınıfı (çözümsüz).
+- (8 Dec 13:02) hafif2 fp16 A/B (BB E02 9:00-13:00, out/hiz2) nihayet incelendi: analiz 754→643 sn (−%15).
+  Açılma kümeleri (koyu eşik 8, ≥%1): 4161-4239 = Jesse'nin sarı kollu kolu çekmecede (fp32 fazla karartıyordu, fp16 doğru),
+  609-612 = Skyler çekiminde sağ alt arka plan köşesi (%2; Skyler örtülü kalıyor). Kaçan yok. İlk A/B ile tutarlı → hafif grup
+  GÜVENLİ ama kazanç küçük; varsayılan KS_FP16 boş kalıyor (hızlı mod gerekirse: kisi,yuz,yuzparse,nudenet,freepik,arcface).
