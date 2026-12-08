@@ -1254,3 +1254,8 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - BB E03 v2: klozet (çıktı ~19:41) bantlı; erkek denetimi 18 kayık = v1 yanlış pozitifleri; 3. sınıf yalnız 194 önlük.
 - BR2049 ic_ard odak: ~/Videos/izle/BR2049.IcArd.Karar.8Ara.mp4 (56 sn), 8 kare/sn tamamı bakıldı; IC_ART kararı kullanıcıda.
 - BB E01 (3 Ara 10:36 çıktısı) denetim kaydı yoktu → ic tarama 109 sayfası denetleniyor.
+- BB E01 (3 Ara çıktısı) ic tarama 109 sayfa denetlendi: haram kaçan yok. Çıktı 7:34 sınıf sağ kenarda giyinik genç kız
+  saç/omuz ~1.5 sn açık (öğrenci, child eşiğinde olabilir). FAZLA-BAŞ: erkek başı ~15 yerde karartılı (0:42-0:47 gaz maskesi,
+  1:18, 2:58, 37:44-38:02 karavan el kamerası, 42:28, 44:18, 45:13, 46:17-46:20, 46:55, 47:09-47:39 maskeli sürüş, 47:49,
+  48:51). Kural ihlali (erkek başı asla) → sonraki iş: bu çekimlerde baş muafiyeti neden çalışmıyor (maskeli yüz yüz
+  algılanmıyor olabilir).
