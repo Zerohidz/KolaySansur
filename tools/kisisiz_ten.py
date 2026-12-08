@@ -7,6 +7,9 @@ derisi → SigLIP2 doğrulaması. Satırda her ATR adayının SigLIP skoru; tabl
 Kare tablosu KAYNAKTAN: yalnız denetleyici bakar.
 
   python tools/kisisiz_ten.py WORK [TABLO_ONEK] [--kare N] [--hepsi]       # N: çekim başına örnek kare (varsayılan 3)
+  python tools/kisisiz_ten.py WORK [TABLO_ONEK] --onbellek                  # render'ın kararttığı kutular (kisisiz.json)
+--onbellek: tarama yapmaz; render'ın kullandığı yoğun ölçümlerden çekim başına orta kare + kutu. bolum_izle render
+sonrası çalıştırır: denetleyici kuralın yanlış yere (nesne) basıp basmadığına bakar.
 """
 import argparse, json, sys
 from pathlib import Path
@@ -27,17 +30,32 @@ def main():
     p.add_argument("--kare", type=int, default=3)
     p.add_argument("--cekim", type=int, nargs="*", help="yalnız bu çekimler (pozitif kontrol)")
     p.add_argument("--hepsi", action="store_true", help="SigLIP'in elediği ATR adaylarını da tabloya koy")
+    p.add_argument("--onbellek", action="store_true", help="render önbelleğindeki (kisisiz.json) kutuları göster")
     x = p.parse_args()
     w = Path(x.work).expanduser()
-    onek = x.onek or str(w / "denetim_sahipsiz")
+    onek = x.onek or str(w / "denetim_kisisiz")
     a = json.loads((w / "analysis.json").read_text())
     f = a["fps"]
+    cap = cv2.VideoCapture(a["source"])
+    if x.onbellek:
+        yol = w / "kisisiz.json"
+        yog = json.loads(yol.read_text()).get("yogun", {}) if yol.exists() else {}
+        aday = []
+        for si, olc in sorted(yog.items(), key=lambda t: int(t[0])):
+            dolu = sorted((int(i), k) for i, k in olc.items() if k)
+            if not dolu:
+                continue
+            i, kut = dolu[len(dolu) // 2]
+            print(f"  çekim {si} {int(i / f // 60)}:{i / f % 60:04.1f} ölçüm {len(dolu)}/{len(olc)} kutu {kut}")
+            aday += [(int(si), i, tuple(k) + (0,)) for k in kut]
+        print("karartılan çekim", len({c for c, _, _ in aday}))
+        tablo(cap, aday, f, onek)
+        return
     d = json.loads((w / "decision_kadin.json").read_text())
     sk = [(s["start_frame"], s["end_frame"]) for s in d["scenes"] if s["action"] == "skip"]
     M = _Masks(w)
     g = Giysi()
     dg = Dogrula()
-    cap = cv2.VideoCapture(a["source"])
     aday = []
     for si, (b, e) in enumerate(a["shots"]):
         if x.cekim and si not in x.cekim:
@@ -58,6 +76,10 @@ def main():
                 if sk_ >= ESIK or x.hepsi:
                     aday.append((si, i, kutu))
     print("aday", len(aday), "çekim", len({c for c, _, _ in aday}), f"(SigLIP ≥ {ESIK})")
+    tablo(cap, aday, f, onek)
+
+
+def tablo(cap, aday, f, onek):
     ims = []
     for si, i, (x0, y0, x1, y1, _) in aday[:96]:
         cap.set(cv2.CAP_PROP_POS_FRAMES, i)
@@ -68,6 +90,8 @@ def main():
         im = cv2.resize(im, (384, 216))
         cv2.putText(im, f"{si} {int(i / f // 60)}:{i / f % 60:04.1f}", (4, 16), 0, 0.5, (0, 255, 255), 1)
         ims.append(im)
+    if not ims:
+        return
     for k in range(0, len(ims), 24):
         sayfa = ims[k:k + 24]
         while len(sayfa) % 6:

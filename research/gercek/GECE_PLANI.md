@@ -1274,7 +1274,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - ATR tam karede kaçırıyor (448'e küçülme), ekran kırpımında buluyor → 2x2 örtüşen parça + tam kare.
 - ATR tek başına: E02'de 79 aday / 36 çekim, gerçek yalnız 192 (kepçe, şişe, çekmece, kumaş, ceset ayağı, yüz).
   ATR olasılığı ayırmıyor (çekmece 0.85, bacak 0.9). SigLIP2 sıfır atış (%50 bağlamlı kırpım, ten − nesne istemleri):
-  192 → 0.055-0.076, kalan 73 ≤ 0.022 → ESIK 0.035. Uyarı: tek pozitif vaka; bir istem ("legs on a computer screen")
+  192 → 0.055-0.076, kalan 73 ≤ 0.022 → ESIK 0.035; E01 96 adayında torpido 0.037, köprü ayağı 0.037, maskesi kaçmış kol 0.040 → 0.045. Uyarı: tek pozitif vaka; bir istem ("legs on a computer screen")
   vakaya yazıldı, TV/poster/iç çamaşırı istemleri eklendi. Yeni pozitif bulunca eşiği yeniden ölç.
 - kolaysansur/gercek/kisisiz.py (render, avret seviyeleri, KS_KISISIZ=1 varsayılan; önbellek work/kisisiz.json):
   çekim başına 3 kare tarama → aday çekimde her 4 karede yoğun ölçüm → render komşu ölçümlerin kutularını %25 payla

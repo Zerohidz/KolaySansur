@@ -130,6 +130,9 @@ def main(dizi, sezon, bolum, imdb):
          W / "denetim_erkek.log")
     adim("iç çamaşırı sahne taraması", [PY, "tools/ic_sahne_tarama.py", str(W), str(W / "decision_kadin.json"), str(out),
                                           str(W / "denetim_ic")], W / "denetim_ic.log")
+    # Kişisiz ten (8 Ara, BB E02 laptop ekranı): render'ın kişi maskesi olmayan tene bastığı kutular; nesneye basmış mı bak
+    adim("kişisiz ten ızgarası", [PY, "tools/kisisiz_ten.py", str(W), str(W / "denetim_kisisiz"), "--onbellek"],
+         W / "denetim_kisisiz.log")
     # Atlama ızgarası (hafıza batch-atlama-raporu): her atlamanın baş/orta/son karesi + sebep, yalnız denetleyici için
     adim("atlama ızgarası", [PY, "tools/atlama_izgara.py", str(W)], W / "atlamalar.log")
     log(f"RENDER BİTTİ, DENETİM BEKLİYOR: {out} — adaylar {W / 'denetim_erkek.log'}, tablo {W / 'denetim_erkek.jpg'}")

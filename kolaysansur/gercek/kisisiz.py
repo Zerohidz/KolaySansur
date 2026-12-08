@@ -11,7 +11,7 @@ küçülünce) kaçırıyor → kare 2x2 örtüşen parçada da taranır.
      birleştirir ve PAY kadar büyütür (el kamerasında ekran kayıyor; dikeyde PAY_Y).
 Doğrulama: ATR tek başına kepçeyi/şişeyi/çekmeceyi deri sanıyor (E02'de 79 adayın 73'ü nesne; ATR olasılığı ayırmıyor,
 çekmece 0.85, bacak 0.9). Kutu %50 bağlamla kırpılıp SigLIP2 sıfır atışla puanlanır: max(ten istemleri) − max(nesne
-istemleri) ≥ ESIK. E02 ölçümü: gerçek bacaklar 0.055-0.076, 73 yanlış aday ≤ 0.022 → ESIK 0.035.
+istemleri) ≥ ESIK. E02 ölçümü: gerçek bacaklar 0.055-0.076, 73 yanlış aday ≤ 0.022 → 0.035; E01 96 adayında torpido/köprü 0.037, maskesi kaçmış kol 0.040 → ESIK 0.045 (gerçek en düşük 0.055).
 Cinsiyet sorulmaz (ekrandaki kırpık uzuvda bilinemez; kaçan > fazla).
 """
 from __future__ import annotations
@@ -33,7 +33,7 @@ ADIM = 4
 # Kutu payı: ATR yalnız açıkta kalan parçayı buluyor; BB E02'de bacakların alt yarısı yarı saydam yazının arkasında
 # devam ediyordu (0.25 payla görünür kaldı). Uzuv dikeyde uzandığı için dikey pay kutu boyu kadar.
 PAY, PAY_Y = 0.5, 1.0
-ESIK = float(os.environ.get("KS_KISISIZ_ESIK", "0.035"))
+ESIK = float(os.environ.get("KS_KISISIZ_ESIK", "0.045"))
 BAGLAM = 0.5
 METIN = Path(__file__).with_name("siglip2_kisisiz_metin.npz")
 
