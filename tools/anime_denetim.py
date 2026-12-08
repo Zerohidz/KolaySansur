@@ -20,6 +20,11 @@ RISK = ("nude", "completely_nude", "nipples", "pussy", "penis", "sex", "cleavage
 KADIN = ("1girl", "2girls", "multiple_girls")
 
 
+def cikti_zamani(f: int, fps: float, atlamalar: list) -> float:
+    """Kaynak kare → çıktı saniyesi: f'den önce biten atlamaların (kesilen kareler, uçlar dahil) süresi düşülür."""
+    return (f - sum(y - x + 1 for x, y in atlamalar if y < f)) / fps
+
+
 def adaylar(work: Path, seviye: str, esik: float):
     a = json.loads((work / "analysis.json").read_text())
     d = json.loads((work / f"decision_{seviye}.json").read_text())
@@ -41,8 +46,7 @@ def adaylar(work: Path, seviye: str, esik: float):
         if izler & fl:
             continue
         neden = max(((k, tg.get(k, 0)) for k in RISK), key=lambda x: x[1])
-        kayma = sum((y - x + 1) for x, y in sk if y < f) / fps
-        out.append((round(puan, 2), f, f / fps - kayma, neden[0]))
+        out.append((round(puan, 2), f, cikti_zamani(f, fps, sk), neden[0]))
     return sorted(out, reverse=True), fps
 
 

@@ -85,6 +85,15 @@ def test_atr_delen():
     assert s.atr_delen("940") == set()
 
 
+def test_anime_cikti_zamani():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    from anime_denetim import cikti_zamani
+    # Cyberpunk S2E05: 3629-3652 atlandı (24 kare); 3700. kare çıktıda 3676. kare
+    assert cikti_zamani(3700, 24.0, [(3629, 3652)]) == 3676 / 24.0
+    assert cikti_zamani(3600, 24.0, [(3629, 3652)]) == 3600 / 24.0      # atlamadan önce kayma yok
+    assert cikti_zamani(100, 10.0, [(10, 19), (50, 59)]) == 8.0
+
+
 def test_vlm_erkek():
     from kolaysansur.gercek.prep import vlm_erkek
     assert vlm_erkek([0.05, 0.1, 0.2])                   # BB 2122 Jesse karanlık yüz
