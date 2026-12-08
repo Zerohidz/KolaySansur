@@ -87,7 +87,7 @@ DEVAM_TOL_SN = float(__import__("os").environ.get("KS_DEVAM_TOL_SN", "1e9"))   #
 DEVAM_SUR = __import__("os").environ.get("KS_DEVAM_SUR", "1") == "1"
 _dy = __import__("os").environ.get("KS_DEVAM_CAPA_YETER", "0.90")   # A/B 30 Kas: +SUR kaçan 2402→2343 (About Time sergi −57), uzak +34 (Amadeus flört)
 DEVAM_CAPA_YETER: float | None = float(_dy) if _dy else None
-DEVAM_TOL = int(__import__("os").environ.get("KS_DEVAM_TOL", "2"))
+DEVAM_TOL = int(__import__("os").environ.get("KS_DEVAM_TOL", "1"))   # 2: RED (GECE_PLANI 06:29, As Good As It Gets 40 sn temiz atlama)
 SOZLU = __import__("os").environ.get("KS_SOZLU", "1") == "1"   # sözlü içerik süzgeci (A/B 1 Ara: kaçan −19, uzak +6 → KABUL; sozlu.json yoksa etkisiz)
 SOZLU_HAFIF = __import__("os").environ.get("KS_SOZLU_HAFIF", "0") == "1"
 VLM_OPUS: float | None = float(__import__("os").environ.get("KS_VLM_OPUS", "0.5"))   # vlm.json öpüşme eşiği. A/B 2026-11-27: GoT 4/6→5/6, kaçan 19→10, fazla +3 (şölen öpüşmesi); 0.3 yalnız +Ned-Catelyn sarılma
@@ -143,7 +143,7 @@ OPUS_ART: float | None = float(_oa) if _oa else None   # A/B
 OPUS_ART_GUCLU = 0.9
 # Göreli iç çamaşırı eşiği: güçlü yatak/öpüşme çekiminin ±YATAK_ART_SN içinde ic ≥ IC_ART (BR2049 92:00 Mariette
 # sevişme sonrası giyiniyor: ic 0.21/0.26, sahne atlanıyor ama ardı kaçıyor). A/B; boş: kapalı
-_ia = __import__("os").environ.get("KS_IC_ART", "0.2")
+_ia = __import__("os").environ.get("KS_IC_ART", "")   # 0.2 kullanıcı kararını bekliyor (ic_ard kartı: "izlet, karar vereyim"); gömleksiz erkek çekimlerini de atlıyor
 IC_ART: float | None = float(_ia) if _ia else None
 IC_ART_KADIN = __import__("os").environ.get("KS_IC_ART_KADIN", "0") == "1"   # yalnız kadın görülen çekimde (RED 30 Kas: gerçek kadın çekimlerini düşürüp erkekleri bırakıyor)
 IC_ART_ZINCIR = __import__("os").environ.get("KS_IC_ART_ZINCIR", "0") == "1"   # ic_ard çekimi sekans/karma tohumu olsun mu

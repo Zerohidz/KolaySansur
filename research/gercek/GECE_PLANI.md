@@ -1226,3 +1226,17 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Kaçan görülmedi → RED değil, BELİRSİZ-OLUMLU (rtmdet 1.5×). Kabul için ikinci, kadın yoğun bir kesitte A/B gerekir.
   DERS (ikinci kez bu gece): karanlık sahnede ten alanının kime ait olduğunu aydınlatılmış kaynak kareyle doğrula.
 - (3 Dec 08:21) NOT: bu gecenin 07:25-08:50 başlıklı GECE_PLANI notlarındaki saatler elle yazıldı ve ileri kaymış (gerçek yazım ~07:00-08:20); zaman_defteri.tsv satırları doğru (date). Bundan sonra plan notları da $(date) ile. Hafif fp16 ikinci A/B başladı: e02 9:00-13:00 (Skyler, sınıf), out/hiz2.
+
+## 8 Dec 2026 12:55 — Antigravity oturumunun (6-7 Ara) gözden geçirmesi
+- fc382e1 iki varsayılanı açmıştı: KS_DEVAM_TOL 1→2 (06:29'da REDDEDİLMİŞTİ: As Good As It Gets 40 sn temiz atlama) ve
+  KS_IC_ART ""→0.2 (20:26 KARAR: kapalı, kullanıcı ic_ard kartında "izlet, karar vereyim" dedi; gömleksiz erkek riski).
+  İkisi geri alındı. BB E03 v1'de IC_ART'ın iki atlaması (17:54 araç önünde elbiseli kadın, 19:43 motel odası) kaynakta
+  iç çamaşırı değil, elbise: kadin seviyesi zaten karartıyor.
+- Kalan değişiklikler korunuyor: avret tam_yedek kısmi şerit (bant regresyonu 16/16), kısa sinyalsiz disref süzgeci
+  (birim testi var; A/B kaydı yok — ileride korpusta ölçülecek).
+- BB E03 v1 denetimi: kaçan 1 — 20:47 klozetteki Walt (pantolon bilekte), giyinik vetosu bandı kapatıyordu → 9196557
+  (ATR uyluk derisi + JoyTag açık bacak kanıtı vetoyu deler). Erkek denetimine 3. sınıf eklendi (pozitif kontrol geçti).
+  E03 v2 render kuyrukta (unit bb_e03_v2, Cyberpunk bitince).
+- Cyberpunk S2E09 analizi character_crop boş kırpımda çöküyordu (kare dışı kutu) → düzeltildi, E09-E10 unit cyberpunk_s02.
+- Sabah.Odak.7Ara.mp4 (Antigravity): 9 kesit kare kare denetlendi, haram yok. Spartacus kesitinde miğfer sorgucu (iz 16,
+  kadin 0.55) ve arka plandaki pelerinli figür (iz 7) karartılıyor: fazla, insan-benzeri-nesne sınıfı (çözümsüz).
