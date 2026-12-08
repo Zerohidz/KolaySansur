@@ -33,6 +33,7 @@ ADIM = 4
 # Kutu payı: ATR yalnız açıkta kalan parçayı buluyor; BB E02'de bacakların alt yarısı yarı saydam yazının arkasında
 # devam ediyordu (0.25 payla görünür kaldı). Uzuv dikeyde uzandığı için dikey pay kutu boyu kadar.
 PAY, PAY_Y = 0.5, 1.0
+YAKIN = 48                      # kare: bu kadar ileriye atlamak yerine sırayla çöz
 ESIK = float(os.environ.get("KS_KISISIZ_ESIK", "0.045"))
 BAGLAM = 0.5
 METIN = Path(__file__).with_name("siglip2_kisisiz_metin.npz")
@@ -126,7 +127,17 @@ def hazirla(work: Path, analysis: dict, masks, only=None, quiet: bool = False) -
         g = Giysi()
         dg = Dogrula()
         cap = cv2.VideoCapture(analysis["source"])
-        oku = lambda i: (cap.set(cv2.CAP_PROP_POS_FRAMES, i), cap.read())[1]
+        konum = [-1]                              # son okunan kare
+
+        def oku(i):
+            # Yakın ileri kare sırayla geçilir: 1080p HEVC'de bir atlama 0.37 sn, sıralı çözme ~130 kare/sn (BB E04)
+            if 0 < i - konum[0] <= YAKIN:
+                for _ in range(i - konum[0] - 1):
+                    cap.grab()
+            else:
+                cap.set(cv2.CAP_PROP_POS_FRAMES, i)
+            konum[0] = i
+            return cap.read()
         for n, si in enumerate(eksik):
             b, e = shots[si]
             if str(si) not in on["tarama"]:
