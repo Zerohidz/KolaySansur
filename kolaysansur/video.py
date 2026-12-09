@@ -3238,10 +3238,17 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
         import os as _os
         anahtar = [level_name, crf, encoder, hardsub, avret, propagate, temporal, w, h, PARCA_KARE,
                    hashlib.sha1(json.dumps(decision, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest(),
+                   # Karar dışındaki girdiler: yazı kartları (metin + yer), atlama haritası, render'da okunan VLM cevapları
+                   hashlib.sha1(json.dumps(kart_metin, ensure_ascii=False).encode() + kart_.tobytes() + skip.tobytes()).hexdigest(),
+                   [[p_.name, hashlib.sha1(p_.read_bytes()).hexdigest()] for p_ in sorted(work.glob("vlm*.json"))],
                    (work / "analysis.json").stat().st_mtime,
                    max(p_.stat().st_mtime for p_ in Path(__file__).parent.rglob("*.py")),
                    sorted((k_, v_) for k_, v_ in _os.environ.items() if k_.startswith("KS_"))]
-        parca = proc = _ParcaYazici(work / f"parca_{level_name}", anahtar, analysis["shots"], len(skip), vgir, vkod,
+        parca = proc = _ParcaYazici(work / f"parca_{level_name}", anahtar,
+                                    # Parça ilk karesi normal yazılan kare olmalı: yazı kartının arka planı önceki
+                                    # yazılan kare, devam eden render'da o kare yok (siyah çıkardı)
+                                    [s_ for s_ in analysis["shots"] if not skip[s_[0]] and kart_[s_[0]] < 0],
+                                    len(skip), vgir, vkod,
                                     ses + ["-c:v", "copy"] + hiz + [str(out)])
         if parca.devam and not quiet:
             print(f"  yarıda kalan render sürüyor: {parca.devam} parça hazır", file=sys.stderr)
