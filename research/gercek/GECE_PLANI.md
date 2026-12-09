@@ -1283,3 +1283,11 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   mobilya 0.037. Aynı karedeki kadın bacakları çıktıda karartılı (yalnız tek örnekte birkaç piksellik şerit). E03 kalan
   çekimler (466+) GPU işi bitince: `tools/kisisiz_ten.py W --cekim 466 ...`. E04/E05 1080p HEVC: analiz 6.5 kare/sn (CPU
   yanında 5.9), out/gercek/bb_e04_e05.sh.
+
+## 9 Ara gece: yayma çapa penceresi
+- Yayma (Cutie) BB 1080p bölümde ~45-50 dk (E04: 263 grup, ~8 kare/sn; uzun grupta 2.6 kare/sn). Sebep: her çapa
+  (60 tespitli karede bir) tüm grup span'inde ileri+geri yayılıyor, ama her karede yalnız en yakın çapanın sonucu
+  tutuluyor → iş çapa sayısı × span. Cutie nedensel (_track kare kare, çıktı yalnız önceki karelere bağlı), bu yüzden
+  her çapayı en yakın olduğu dilimle sınırlamak birebir aynı sonucu vermeli.
+- KS_YAYMA_PENCERE=1 (varsayılan kapalı, 378856a). Doğrulama: `tools/yayma_pencere_ab.py W` (en çok çapalı 3 grup,
+  tam vs pencere; farklı kare 0 olmalı). GPU boşalınca (E05 sonrası) koş; 0 ise varsayılanı aç.
