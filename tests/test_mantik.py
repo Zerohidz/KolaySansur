@@ -2,6 +2,7 @@
 
 Bant/maske regresyonu ayrı: tools/bant_regresyon.py (BB çalışma klasörü gerekir).
 """
+import json
 import sys
 from pathlib import Path
 
@@ -142,6 +143,28 @@ def test_yuz_oyu():
     assert yuz_oyu([0.9, -0.1, 0.2]) is None                # emin örnek < 3
     assert yuz_oyu([0.9, 0.8, -0.7, -0.8]) is None          # karışık
     assert yuz_oyu([-0.9, -0.8, -0.7, 0.6]) == "male"       # 3/4 = %75
+
+
+def test_kimlik_kaymasi():
+    from kolaysansur.video import _kimlik_kaymasi, KAYMA_OFF
+    erkek = {"1boy": 0.99}
+    kiz = {"1girl": 0.64, "1boy": 0.32}
+    # kare 0-29: erkek iz 1 + kadın iz 2; 10-14: kadın izi kayıp, 1'in örneği kadın (BB E04 19:24)
+    frames = [{"chars": [{"track": 1, "heads": []}] + ([] if 10 <= i <= 14 else [{"track": 2, "heads": []}])}
+              for i in range(30)]
+    tracks = {"1": {"shot": 0, "first": 0, "last": 29,
+                    "samples": [{"frame": f, "tags": kiz if f == 12 else erkek} for f in range(0, 30, 6)]},
+              "2": {"shot": 0, "first": 0, "last": 29, "samples": []}}
+    fl = {"2": {"reasons": ["kadin:0.9"], "gender": "female", "first": 0, "last": 29}}
+    a = {"frames": frames, "tracks": tracks}
+    assert _kimlik_kaymasi(a, fl) == [("1", 10, 14)]
+    yid = str(1 + KAYMA_OFF)
+    assert yid in fl and [c["track"] for c in frames[12]["chars"]] == [int(yid)]
+    assert [c["track"] for c in frames[9]["chars"]] == [1, 2]
+    # kadın izi karede varsa (komşu kadın kırpıma girmiş) bölünmez
+    frames2 = [{"chars": [{"track": 1, "heads": []}, {"track": 2, "heads": []}]} for _ in range(30)]
+    fl2 = {"2": dict(fl["2"])}
+    assert _kimlik_kaymasi({"frames": frames2, "tracks": json.loads(json.dumps(tracks))}, fl2) == []
 
 
 if __name__ == "__main__":

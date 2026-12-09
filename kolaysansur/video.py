@@ -2261,6 +2261,59 @@ class _Masks:
             self._alt_kirli = False
 
 
+# Kimlik kayması (BB S01E04 19:24, 9 Ara): sarılmada erkeğin izi birkaç kare kadının üstüne geçiyor, kadının işaretli izi
+# o karelerde yok, kadın saçıyla açık kalıyordu. İmza: çoğunluğu erkek işaretsiz izin bir örneği net kadın (1girl ≥ KIZ,
+# 1boy < ERKEK) VE o karede aynı çekimin yaşayan işaretli kadın izi kayıp. Örnek eşiği 0.5'te E01-E04'te 60 olay, yanlış
+# kişi (kırpıma giren komşu kadın, E04 23:42) dahil; 0.6 gerçek olayı tutuyor. Bedeli: erkek izi ≤ 2×YARICAP kare kararır.
+KIMLIK_KAYMA = __import__("os").environ.get("KS_KIMLIK_KAYMA", "1") == "1"
+KAYMA_KIZ, KAYMA_ERKEK, KAYMA_YARICAP = 0.6, 0.5, 12
+KAYMA_OFF = 3_000_000   # ayrılan parça izi: özgün iz + KAYMA_OFF (canli.OFF 1e6 ile çakışmaz)
+
+
+def _kimlik_kaymasi(analysis: dict, flagged: dict) -> list:
+    """Kayma karelerinde erkek izini ayrı bir işaretli parçaya böler (analysis ve flagged yerinde). → [(iz, ilk, son)]"""
+    if not KIMLIK_KAYMA:
+        return []
+    frames, tracks = analysis["frames"], analysis["tracks"]
+    kad = defaultdict(list)
+    for t in flagged:
+        if t in tracks:
+            kad[tracks[t]["shot"]].append(t)
+    olay = []
+    for t, tr in list(tracks.items()):
+        S = tr.get("samples") or []
+        if t in flagged or not S or not kad.get(tr.get("shot")):
+            continue
+        if sum(x["tags"].get("1boy", 0) >= 0.5 for x in S) < 0.6 * len(S):
+            continue
+        for x in S:
+            if x["tags"].get("1girl", 0) < KAYMA_KIZ or x["tags"].get("1boy", 0) >= KAYMA_ERKEK:
+                continue
+            i = x["frame"]
+            ici = lambda j: {str(c["track"]) for c in frames[j].get("chars", [])}
+            kayan = [k for k in kad[tr["shot"]] if flagged[k]["first"] <= i <= flagged[k]["last"] and k not in ici(i)]
+            if not kayan or t not in ici(i):
+                continue
+            uygun = lambda j: t in ici(j) and not any(k in ici(j) for k in kayan)
+            a = b = i
+            while a - 1 >= max(tr["first"], i - KAYMA_YARICAP) and uygun(a - 1):
+                a -= 1
+            while b + 1 <= min(tr["last"], i + KAYMA_YARICAP) and uygun(b + 1):
+                b += 1
+            yid = int(t) + KAYMA_OFF
+            for j in range(a, b + 1):
+                for c in frames[j].get("chars", []):
+                    if str(c["track"]) == t:
+                        c["track"] = yid
+            y = tracks.setdefault(str(yid), {"shot": tr["shot"], "first": a, "last": b, "samples": []})
+            y["first"], y["last"] = min(y["first"], a), max(y["last"], b)
+            y["samples"].append(x)
+            flagged[str(yid)] = {"reasons": [f"kimlik_kaymasi:{t}"], "gender": "female",
+                                 "first": y["first"], "last": y["last"]}
+            olay.append((t, a, b))
+    return olay
+
+
 def _absorb_fragments(analysis: dict, flagged: dict, work: Path) -> None:
     """İşaretli karakterin parçası olan işaretsiz izleri de işaretler (flagged'ı yerinde değiştirir).
 
@@ -2998,6 +3051,7 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
     if memo is None:
         _redirect_dups(analysis, work)
         _absorb_fragments(analysis, decision["flagged_tracks"], work)
+        _kimlik_kaymasi(analysis, decision["flagged_tracks"])
         (work / f"decision_{level_name}.json").write_text(json.dumps(decision, ensure_ascii=False, indent=1))
         plan = _frame_plan(analysis, decision["flagged_tracks"], work)
         _RENDER_MEMO[memo_key] = (analysis, decision, plan)
