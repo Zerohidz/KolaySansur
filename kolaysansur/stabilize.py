@@ -171,6 +171,24 @@ def _job_key(shot: int, det: "Packed") -> str:
     return h.hexdigest()[:24]
 
 
+PENCERE = __import__("os").environ.get("KS_YAYMA_PENCERE", "0") == "1"
+
+
+def _pencereler(span: list[int], ancs: list[int]) -> list[tuple[int, int]]:
+    """Her çapa için span içinde [s0, s1) dilimi: yalnız o çapanın en yakın olduğu kareler (eşitlikte önceki
+    çapa; propagate'deki `d < best` ile aynı). Cutie nedensel (kare çıktısı yalnız tohumdan o kareye kadarki
+    karelere bağlı), bu yüzden dilimde yaymak tüm span'de yaymayla o karelerde birebir aynı sonucu verir; iş
+    çapa sayısı × span'den ~span'e iner. PENCERE kapalıysa tüm span."""
+    if not PENCERE:
+        return [(0, len(span))] * len(ancs)
+    sahip = [min(range(len(ancs)), key=lambda k: (abs(i - ancs[k]), k)) for i in span]
+    out = []
+    for k in range(len(ancs)):
+        pos = [n for n, o in enumerate(sahip) if o == k]
+        out.append((pos[0], pos[-1] + 1))
+    return out
+
+
 def propagate(analysis: dict, flagged: dict, masks, video: str, quiet: bool = False, shots_keep=None,
               cache: dict | None = None, save=None) -> dict:
     """(sahne, grup) → (Packed{kare: yayılan maske küçük bool}, {kare: güven}). Video bir kez sırayla okunur.
@@ -232,11 +250,11 @@ def propagate(analysis: dict, flagged: dict, masks, video: str, quiet: bool = Fa
         span = [i for i in span if i in buf]
         det = gps[key]
         best, bm = {}, Packed(det.shape)
-        for anc in anchors(det):
-            if anc not in span:
-                continue
-            out = P.propagate(_LazyFrames(buf, span), span.index(anc), det[anc])
-            for i, (m, conf) in zip(span, out):
+        ancs = [a for a in anchors(det) if a in span]
+        for anc, (s0, s1) in zip(ancs, _pencereler(span, ancs)):
+            sub = span[s0:s1]
+            out = P.propagate(_LazyFrames(buf, sub), sub.index(anc), det[anc])
+            for i, (m, conf) in zip(sub, out):
                 d = abs(i - anc)
                 if i not in best or d < best[i][0]:
                     bm[i] = cv2.resize(m.astype(np.uint8), (mw, mh), interpolation=cv2.INTER_NEAREST).astype(bool)
