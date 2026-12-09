@@ -3030,6 +3030,25 @@ def _audio_streams(src: str) -> list[str]:
 _RENDER_MEMO: dict = {}
 
 
+def _karar_sonrasi(analysis: dict, decision: dict, work: Path) -> None:
+    """decide ile kare planı arasındaki adımlar (yerinde). Yeni adım buraya eklenir: render ve araçlar aynı veriyi görür."""
+    _redirect_dups(analysis, work)
+    _absorb_fragments(analysis, decision["flagged_tracks"], work)
+    _kimlik_kaymasi(analysis, decision["flagged_tracks"], _Masks(work))
+
+
+def render_verisi(work: str | Path, level_name: str = "kadin") -> tuple[dict, dict]:
+    """(analysis, decision): render'ın kare planı kurarken gördüğü hâl. Ölçüm araçları ve kural denemeleri BUNU kullanır;
+    ham analysis.json + decision_<seviye>.json aynı şey değildir (decide izleri böler, örnek cinsiyetlerini değiştirir;
+    9 Ara kimlik kayması kuralı bu yüzden render'da hiç tetiklenmediği hâlde "çalışıyor" göründü)."""
+    work = Path(work)
+    analysis = json.loads((work / "analysis.json").read_text())
+    ccip = work / "ccip.npy"
+    decision = decide(analysis, level_name, np.load(ccip) if ccip.exists() else None, work)
+    _karar_sonrasi(analysis, decision, work)
+    return analysis, decision
+
+
 PARCALI = __import__("os").environ.get("KS_PARCALI", "1") == "1"
 PARCA_KARE = 6000   # ~4 dk kaynak; sınır çekim başında
 
@@ -3159,9 +3178,7 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
         skip |= ~keep
         shots_keep = {n_ for n_, (a_, b_) in enumerate(analysis["shots"]) if keep[a_:b_ + 1].any()}
     if memo is None:
-        _redirect_dups(analysis, work)
-        _absorb_fragments(analysis, decision["flagged_tracks"], work)
-        _kimlik_kaymasi(analysis, decision["flagged_tracks"], _Masks(work))
+        _karar_sonrasi(analysis, decision, work)
         (work / f"decision_{level_name}.json").write_text(json.dumps(decision, ensure_ascii=False, indent=1))
         plan = _frame_plan(analysis, decision["flagged_tracks"], work)
         _RENDER_MEMO[memo_key] = (analysis, decision, plan)

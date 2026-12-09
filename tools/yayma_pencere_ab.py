@@ -6,7 +6,6 @@ GPU işi: ks-gpu durdurulmuşken, tek başına koş.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 import time
 from pathlib import Path
@@ -15,7 +14,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from kolaysansur import stabilize  # noqa: E402
-from kolaysansur.video import _Masks, _absorb_fragments, _redirect_dups  # noqa: E402
+from kolaysansur.video import _Masks, render_verisi  # noqa: E402
 
 
 def main():
@@ -27,14 +26,8 @@ def main():
     ap.add_argument("--modlar", default="01", help="iki koşu: 0 tam span, 1 pencere (11: pencere iki kez, belirlenimcilik)")
     a = ap.parse_args()
     W = Path(a.work)
-    analysis = json.loads((W / "analysis.json").read_text())
-    # Karar dosyadan değil yeniden: decide izleri böler (beden bölmesi), bölünen izler ham analizde yok (KeyError)
-    from kolaysansur.video import decide
-    import numpy as np
-    ccip = W / "ccip.npy"
-    flagged = decide(analysis, a.seviye, np.load(ccip) if ccip.exists() else None, W)["flagged_tracks"]
-    _redirect_dups(analysis, W)
-    _absorb_fragments(analysis, flagged, W)
+    analysis, karar = render_verisi(W, a.seviye)
+    flagged = karar["flagged_tracks"]
     masks = _Masks(W)
     if a.cekim:
         keep = set(a.cekim)
