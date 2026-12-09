@@ -2209,7 +2209,9 @@ class _Masks:
             # Okuma kilitsiz (imread GIL bırakır, stabilize thread'lerle çağırıyor), önbelleğe yazma kilitli.
             # Eskiden 256'yı aşınca önbellek TAMAMEN siliniyordu: render döngüsünde komşu kare maskeleri tekrar tekrar
             # okunuyordu (BB 2000 kare: imread 22 sn, 2 Ara profil) → en eski kayıt çıkar (ekleme sırası).
-            v = cv2.imread(str(self.work / "masks" / f"{f:06d}.png"), cv2.IMREAD_GRAYSCALE)
+            yol = self.work / "masks" / f"{f:06d}.png"
+            # Kişisiz karede maske dosyası yok (kişisiz ten taraması bunları da soruyor): uyarısız None
+            v = cv2.imread(str(yol), cv2.IMREAD_GRAYSCALE) if yol.exists() else None
             with self._kilit:
                 self.cache[f] = v
                 while len(self.cache) > 256:          # ~0.5 MB/kare
