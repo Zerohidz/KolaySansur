@@ -3856,13 +3856,5 @@ def ensure_ffmpeg() -> None:
             raise RuntimeError(f"{tool} bulunamadı")
 
 
-def render_analizi(work: str | Path, level_name: str = "kadin") -> tuple[dict, dict]:
-    """Render'ın Serit'e verdiği analizin aynısı (decide yerinde değiştirir: kafa eleme, kimlik bölme; sonra kopya
-    yönlendirme). Denetim araçları ham analysis.json ile çalışınca render'dan sapıyordu (1 Ara 21:55: BB çekim 751,
-    kaynak taramasında bantlı, render'da bantsız: kimlik bölmesi izi 3468 → 3517 yapmıştı)."""
-    work = Path(work)
-    analysis = json.loads((work / "analysis.json").read_text())
-    ccip_path = work / "ccip.npy"
-    decision = decide(analysis, level_name, np.load(ccip_path) if ccip_path.exists() else None, work)
-    _redirect_dups(analysis, work)
-    return analysis, decision
+# Eski ad (1 Ara): decide + kopya yönlendirme yapıyordu, parça birleştirme ve kimlik kayması eksikti
+render_analizi = render_verisi

@@ -89,8 +89,8 @@ def test_atr_delen():
 def test_bassiz_kafasiz_yedek():
     # Kafa dedektörü kutu vermeyen iz (BB 0:42 gaz maskesi): baş kadraj içinde ve üst dar → üst %30 açılır
     class S:
-        _bassiz = A.Serit._bassiz
-        _olcek, frames, shot, _ham = 1.0, [{"chars": []}], [0], {}
+        _bassiz, _poz_basi = A.Serit._bassiz, A.Serit._poz_basi
+        _olcek, frames, shot, _ham, iz, shape = 1.0, [{"chars": []}], [0], {}, {}, (100, 60)
     s = S()
     m = np.zeros((100, 60), bool)
     m[10:30, 25:35] = True          # baş (dar)
@@ -103,6 +103,31 @@ def test_bassiz_kafasiz_yedek():
     # Üst daralmıyor (bölünmüş bel parçası): dokunulmaz
     m3 = np.zeros((100, 60), bool); m3[20:90, 10:50] = True
     assert (s._bassiz(m3.copy(), [{"track": 1}], "1", 0) == m3).all()
+
+
+def test_poz_basi():
+    # Kutusuz baş pozdan açılır (BB E01 gaz maskesi); göbek-diz şeridi ve zayıf/omuzsuz poz açılmaz
+    class S:
+        _bassiz, _poz_basi = A.Serit._bassiz, A.Serit._poz_basi
+        _olcek, frames, shot, _ham, shape = 1.0, [{"chars": []}], [0], {}, (200, 120)
+    kp = np.zeros((17, 3), np.float32)
+    kp[:5] = [[60, 20, .9], [63, 17, .9], [57, 17, .9], [67, 20, .9], [53, 20, .9]]
+    kp[5:7] = [[80, 45, .9], [40, 45, .9]]
+    kp[11:15] = [[70, 105, .9], [50, 105, .9], [70, 150, .9], [50, 150, .9]]
+    m = np.zeros((200, 120), bool)
+    m[0:200, 30:90] = True                                   # üst kenara dayanan maske: eski yedek çalışmazdı
+    s = S(); s.iz = {"1": [(0, kp, None, 0, None)]}
+    r = s._bassiz(m.copy(), [{"track": 1}], "1", 0)
+    assert not r[20, 60] and r[60:, 30:90].all()
+    ters = kp.copy(); ters[:5, 1] += 100                      # baş noktaları kalçaya düşmüş: şerit kapalı kalır
+    s.iz = {"1": [(0, ters, None, 0, None)]}
+    serit = A.serit_maskesi(ters, (200, 120)) & m
+    assert serit.any() and s._bassiz(m.copy(), [{"track": 1}], "1", 0)[serit].all()
+    zayif = kp.copy(); zayif[:5, 2] = 0.31
+    omuzsuz = kp.copy(); omuzsuz[5:7, 2] = 0
+    for k in (zayif, omuzsuz):
+        s.iz = {"1": [(0, k, None, 0, None)]}
+        assert s._poz_basi("1", 0, m) is None
 
 
 def test_sahipsiz_ten():

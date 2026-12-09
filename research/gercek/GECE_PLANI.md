@@ -1304,3 +1304,19 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - Kişisiz ten E04: tek aday çekim 456 (39:16) bronz heykel → fazla, zararsız.
 - Denetim ızgara zamanı kaynak zamanı; çıktıda 24:00 sonrası +9.6 sn kayma var (ic log "kayma"). Çıktı karesi bulmak için
   atlama birleşimi + kayma.
+
+## 10 Ara gece
+- Render parçalı + donmuş kod kopyası (tools/dondur_render.sh); E04 bu yolla yeniden render ediliyor. Geliştirme dalı: gece-10ara.
+- Tek maskede iki kişi (tools/cift_kafa.py, render_verisi ile): E01-E04'te 199 işaretsiz çok kafalı iz, 10'unda genderage ≤ 0.3 yüz.
+  Göz denetimi: 8'i erkek (Walt/Jesse eğik ve karanlık yüz), 2'sinde (E01 467/469) kadın zaten ayrı maskeyle kapalı. Tek gerçek
+  bilinen vaka E04 42:44 broşür (kadın yüzü genderage 0.43-0.86, süzgece girmiyor). KURAL YAZILMADI: ana erkekler kararırdı.
+- E04 19:24 duvar portresi: SCRFD tam kare, 2x2 ve 3x3 parçada, eşik 0.3'te bile bulmuyor (netlik dışı). Yüz yolu kapalı;
+  KS_SAHIPSIZ de çözmez. Kalan aday yöntem: nesne/çerçeve tespiti ya da VLM kutu sorusu.
+- Erkek başı (SINIR "erkek başı asla"): E01'de ölçülen 5538 (kişi, kare) örneğinin 399'unda (%7) baş avret bandı altındaydı
+  (tools/bas_fazla.py), çoğunda kafa dedektörü kutusuz (gaz maskesi, bulanıklık). KS_KAFA_POZ=1 (varsayılan): baş, önbellekteki
+  RTMO pozunun burun/göz/kulak noktalarından açılır; göbek-diz şeridi asla açılmaz. İlk gevşek eşikte 78 çekimin ~10'unda yanlış
+  açılma (eğik gövde teni 50:02/50:53, kumaş, el) — bant_regresyon 16/16 geçtiği hâlde; yalnız tools/bas_acilan.py tablosunda
+  göründü. Sıkı eşik: ≤ 4 kare, ≥ 3 nokta, güven ≥ 0.65, baş omuzdan ≥ 0.10 boy yukarıda.
+  Sonuç: E01 1084 kare / 54 çekim; ayar yapılmayan E02-E04'te 244 kare / 14 çekim, tabloda yanlış açılma yok. Riskli 8 çekim sık
+  örneklendi: yüz, boyun, omuz; avret yok. Kalan kusur: 49:08 kol, 50:01 patlama ışığı. Uzak/küçük başların bir kısmı kapalı kalır.
+  E04'ün süren render'ında YOK (donmuş kod); E04'e etkisi yalnız 13 kare, yeniden render gerektirmez. E01 için odak render yapılmadı.

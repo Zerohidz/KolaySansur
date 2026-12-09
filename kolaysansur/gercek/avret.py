@@ -122,6 +122,13 @@ SERIT_TUT = int(os.environ.get("KS_AVRET_SERIT_TUT", "6"))   # boş şerit kares
 KAFA_TUT = int(os.environ.get("KS_AVRET_KAFA_TUT", "0"))   # RED (2 Ara): tutulan kutu kişi hareket edince külota düşüyor (41:27, 50:02)
 KAFA_UST_PAY = float(os.environ.get("KS_KAFA_UST", "0.3"))   # kafa kutusu hiç yoksa maske kutusunun üst payı
 KAFA_UST_KENAR = 0.02
+# Kafa dedektörü bu izde kutu vermediyse baş, önbellekteki pozun baş noktalarından (burun, göz, kulak) bulunur. BB E01:
+# 5538 örneğin 399'unda erkek başı bant altındaydı, çoğu kutusuz (gaz maskesi, el kamerası); tools/bas_fazla.py
+KAFA_POZ = os.environ.get("KS_KAFA_POZ", "1") == "1"
+# Eşikler BB E01'de 62 elle etiketli açılmadan (13 yanlış: eğik gövde teni, kumaş, el, alev): yanlışlarda baş noktası ≤ 2,
+# güven ≤ 0.63, baş omuz hizasında ya da poz 5+ kare ötedeydi. Açılmayan baş fazladır, yanlış açılma kaçandır: sıkı tutuldu.
+KAFA_POZ_NOKTA, KAFA_POZ_KARE, KAFA_POZ_UST = 3, 4, 0.10
+KAFA_POZ_GUVEN = float(os.environ.get("KS_KAFA_POZ_GUVEN", "0.65"))   # baş noktalarının ortalama güveni
 KAFA_MIN_BOY = float(os.environ.get("KS_KAFA_MIN_BOY", "0.35"))  # küçük parça (bel/kenar kırıntısı) kesilmez
 KAFA_DAR = float(os.environ.get("KS_KAFA_DAR", "0.6"))         # üst payın ortalama genişliği / maskenin en geniş satırı: baş omuzdan dar  # maskenin üstü kadrajın bu payından aşağıdaysa baş kadraj içinde sayılır
 KAFA_MAKS_PAY = 0.6   # bundan büyük kafa kutusu sahte sayılır (kare alanı payı)
@@ -952,6 +959,46 @@ class Serit:
         kp[:, 1] = kutu_i[1] + (kp[:, 1] - k0[1]) * sy
         return kp
 
+    def _poz_basi(self, t: str, src: int, m: np.ndarray) -> np.ndarray | None:
+        """Pozdan baş bölgesi (bool) ya da None. En yakın ölçülmüş poz (aynı çekim, ≤ ARA_MAX kare); iki yanda varsa ara
+        değer. Göbek-diz şeridi asla açılmaz: yanlış baş noktası avreti göstermesin."""
+        ad = [x for x in self.iz.get(t, []) if abs(x[0] - src) <= ARA_MAX and x[3] == self.shot[src]]
+        on = max((x for x in ad if x[0] <= src), key=lambda x: x[0], default=None)
+        so = min((x for x in ad if x[0] >= src), key=lambda x: x[0], default=None)
+        olc = []                                     # [(kare, cx, cy, yarıçap)]
+        yasak = np.zeros(m.shape, bool)
+        sat = np.where(m.any(1))[0]
+        boy = float(sat[-1] - sat[0] + 1) if len(sat) else 1.0
+        for x in {id(v): v for v in (on, so) if v is not None}.values():
+            kp = x[1]
+            yasak |= serit_maskesi(kp, self.shape)
+            g = [j for j in range(5) if kp[j, 2] >= KP_GUVEN]
+            om = [j for j in (5, 6) if kp[j, 2] >= KP_GUVEN]
+            if abs(x[0] - src) > KAFA_POZ_KARE or len(g) < KAFA_POZ_NOKTA or not om or \
+                    float(kp[g, 2].mean()) < KAFA_POZ_GUVEN:
+                continue
+            if float(kp[om, 1].mean() - kp[g, 1].mean()) < KAFA_POZ_UST * boy:
+                continue                              # baş omuzun belirgin üstünde değil (eğilmiş, yatay, arkadan)
+            b = kp[g, :2]
+            r = 1.1 * float(max(np.linalg.norm(p - q) for p in b for q in b))
+            if len(om) == 2:
+                r = max(r, 0.36 * float(np.linalg.norm(kp[5, :2] - kp[6, :2])))
+            kal = [j for j in (11, 12) if kp[j, 2] >= KP_GUVEN]
+            if kal:
+                r = max(r, 0.30 * float(np.linalg.norm(kp[om, :2].mean(0) - kp[kal, :2].mean(0))))
+            olc.append((x[0], *map(float, b.mean(0)), r))
+        if not olc:
+            return None
+        if len(olc) == 2 and olc[1][0] != olc[0][0]:
+            w = (src - olc[0][0]) / (olc[1][0] - olc[0][0])
+            cx, cy, r = [(1 - w) * olc[0][k] + w * olc[1][k] for k in (1, 2, 3)]
+        else:
+            cx, cy, r = olc[0][1:]
+        b = np.zeros(m.shape, np.uint8)
+        cv2.ellipse(b, (int(cx), int(cy - 0.1 * r)), (max(1, int(r)), max(1, int(1.15 * r))), 0, 0, 360, 1, -1)
+        b = (b > 0) & m & ~yasak
+        return b if b.any() else None
+
     def _bassiz(self, m: np.ndarray, chars: list, t: str | None = None, src: int | None = None) -> np.ndarray:
         """Maskeden karedeki TÜM kafa kutularını (+%15, saç dahil) çıkarır: erkek başı/saçı karartılmaz (kullanıcı 1 Ara).
         Bölünmüş parçanın kendi kafası olmayabilir, komşu izin kafasının üstüne biner (BB 1:46 iz 54 / 53)."""
@@ -978,6 +1025,7 @@ class Serit:
                         break
                 if en_ is not None:
                     break
+            pz_ = self._poz_basi(t, src, m) if en_ is None and KAFA_POZ else None
             if en_ is not None:
                 kutular.append(en_)
             elif KAFA_UST_PAY > 0:
@@ -996,6 +1044,10 @@ class Serit:
                         # (bant_regresyon 703 alev 0.94) → _kayit merkezi ham maskeden alır
                         self._ham[(t, src)] = m.copy()
                         m[:y_] = False
+            if pz_ is not None:
+                # Üst pay kuralına EK (yerine geçince önceden açık saç geri kapanıyordu, BB E01'de 238 kare)
+                self._ham.setdefault((t, src), m.copy())
+                m &= ~pz_
         for x1, y1, x2, y2 in kutular:
             px, py = 0.15 * (x2 - x1), 0.15 * (y2 - y1)
             m[max(0, int((y1 - py) * o_)):int((y2 + py) * o_) + 1, max(0, int((x1 - px) * o_)):int((x2 + px) * o_) + 1] = False
