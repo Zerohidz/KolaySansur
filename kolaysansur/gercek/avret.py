@@ -456,7 +456,10 @@ def _imza(analysis: dict) -> str:
     h = hashlib.sha1(json.dumps(analysis["shots"]).encode())
     for f in analysis["frames"]:
         h.update(("d" if "dup" in f else "") .encode())
-        h.update(",".join(str(c["track"]) for c in f.get("chars") or []).encode() + b";")
+        # Kimlik kayması parçası (video._kimlik_kaymasi, kimlik + 3_000_000) render'da yazılır; imzayı değiştirip tüm
+        # bölümün poz önbelleğini sildirmesin. Parça tamamen kararan kadın izi, avret bandına ihtiyacı yok.
+        h.update(",".join(str(c["track"] % 3_000_000 if isinstance(c["track"], int) else c["track"])
+                          for c in f.get("chars") or []).encode() + b";")
     return h.hexdigest()
 
 

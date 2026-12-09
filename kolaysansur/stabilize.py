@@ -319,7 +319,12 @@ def fill_masks(analysis: dict, flagged: dict, masks, prop: dict, shots_keep=None
             return sonuc
         dk = sorted(det)
         zones = {}
+        fv = flagged.get(key[1], {})
         for i, conf in confs.items():
+            if fv.get("erkek_bas") and not fv["first"] <= i <= fv["last"]:
+                # Kimlik kayması parçası (video._kimlik_kaymasi) yalnız kendi karelerinde: dışına yayılan maske erkeğin
+                # başını örtüyordu (BB E04 27934)
+                continue
             p = pm[i]
             near = sorted(dk, key=lambda k: abs(k - i))[:2]
             # Bölge yalnız en yakın iki tespit karesine bağlı; ardışık kareler aynı çifti paylaşıyor. Tam boy

@@ -2310,10 +2310,12 @@ def _kimlik_kaymasi(analysis: dict, flagged: dict, masks=None) -> list:
         S = tr.get("samples") or []
         if t in flagged or not S or not kad.get(tr.get("shot")):
             continue
-        if sum(x["tags"].get("1boy", 0) >= 0.5 for x in S) < 0.6 * len(S):
+        # Ham kare etiketleri (prep iz kararını her örneğe yazar, ham hâli "ham_cins"te)
+        cins = lambda x: x.get("ham_cins") or [x["tags"].get("1girl", 0), x["tags"].get("1boy", 0)]  # noqa: E731
+        if sum(cins(x)[1] >= 0.5 for x in S) < 0.6 * len(S):
             continue
         for x in S:
-            if x["tags"].get("1girl", 0) < KAYMA_KIZ or x["tags"].get("1boy", 0) >= KAYMA_ERKEK:
+            if cins(x)[0] < KAYMA_KIZ or cins(x)[1] >= KAYMA_ERKEK:
                 continue
             i = x["frame"]
             ici = lambda j: {str(c["track"]) for c in frames[j].get("chars", [])}
@@ -2338,9 +2340,10 @@ def _kimlik_kaymasi(analysis: dict, flagged: dict, masks=None) -> list:
             y = tracks.setdefault(str(yid), {"shot": tr["shot"], "first": a, "last": b, "samples": []})
             y["first"], y["last"] = min(y["first"], a), max(y["last"], b)
             y["samples"].append(x)
-            flagged[str(yid)] = {"reasons": [f"kimlik_kaymasi:{t}"], "gender": "female",
+            flagged[str(yid)] = {"reasons": [f"kimlik_kaymasi:{t}"], "gender": "female", "erkek_bas": True,
                                  "first": y["first"], "last": y["last"]}
             olay.append((t, a, b))
+    analysis["_kayma"] = [(a, b) for _, a, b in olay]
     return olay
 
 
@@ -2523,6 +2526,11 @@ class _Regions:
         self.shot = np.zeros(len(self.frames), int)
         for n, (a, b) in enumerate(analysis["shots"]):
             self.shot[a:b + 1] = n
+        # Kimlik kayması aralıkları ayrı "sahne": zaman oylaması sınırı geçmez, yoksa erkek izinin kayma
+        # karelerindeki maskesi sonraki karelerde erkeğin başını oyla örtüyordu (BB E04 27934)
+        self.oy = self.shot.copy()
+        for n, (a, b) in enumerate(analysis.get("_kayma", []), 1):
+            self.oy[a:b + 1] += n * 1_000_000
         self.temporal = temporal
         self.shots = analysis["shots"]
         self.size = (analysis["width"], analysis["height"])
@@ -2551,7 +2559,7 @@ class _Regions:
         if not self.temporal:
             return self.raw(i)
         win = [j for j in range(i - TEMPORAL_WIN, i + TEMPORAL_WIN + 1)
-               if 0 <= j < len(self.frames) and self.shot[j] == self.shot[i]]
+               if 0 <= j < len(self.frames) and self.oy[j] == self.oy[i]]
         if len(win) < TEMPORAL_MIN:
             return self.raw(i)
         votes = sum(self.raw(j).astype(np.uint8) for j in win)
@@ -2564,7 +2572,7 @@ class _Regions:
         if prev is not None and nxt is not None:
             out |= self.raw(prev) & self.raw(nxt)
         if self.bridge:
-            side = lambda r: [j for j in r if 0 <= j < len(self.frames) and self.shot[j] == self.shot[i]]  # noqa: E731
+            side = lambda r: [j for j in r if 0 <= j < len(self.frames) and self.oy[j] == self.oy[i]]  # noqa: E731
             before, after = side(range(i - self.bridge, i)), side(range(i + 1, i + self.bridge + 1))
             if before and after:
                 # "herhangi birinde" değil, iki yanda da karelerin en az BRIDGE_SHARE'inde kapalı: birleşim yürüyen
@@ -2664,7 +2672,7 @@ class _Regions:
     def _other_drawing(self, i, step):
         src = self.frames[i].get("dup", i)
         for j in range(i + step, i + step * (HOLD_MAX + 1), step):
-            if not 0 <= j < len(self.frames) or self.shot[j] != self.shot[i]:
+            if not 0 <= j < len(self.frames) or self.oy[j] != self.oy[i]:
                 return None
             if self.frames[j].get("dup", j) != src:
                 return j
@@ -3689,7 +3697,7 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
                 # tüyler. Karartılan her başın çevresinde maske dışa doğru BAS_PAY × kutu genişliği büyütülür; yüz
                 # açıklığı sonra çıkarıldığı için yüz küçülmez. Yalnız başın genişletilmiş kutusu içinde.
                 for (x1, y1, x2, y2), t in fh_:
-                    if t is None or t not in flagged:
+                    if t is None or t not in flagged or flagged[t].get("erkek_bas"):
                         continue
                     bw_ = x2 - x1; r_ = max(1, int(BAS_PAY * bw_))
                     gx1, gy1 = int(max(x1 - 0.5 * bw_, 0)), int(max(y1 - 0.3 * bw_, 0))
@@ -3699,7 +3707,9 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
             bant_kk = None
             for (x1, y1, x2, y2), t in fh_ + [(hb, None) for hb in live_heads(idx, img)]:
                 ys, xs = slice(int(max(y1, 0)), int(min(y2, h))), slice(int(max(x1, 0)), int(min(x2, w)))
-                if t is None or t in flagged:
+                # Kimlik kayması parçası (erkek izi kadına geçmiş): kafa kutusu erkeğin; işaretsiz gibi yalnız kendi
+                # piksellerini açar, erkeğin başı/saçı örtülmez (SINIR). İki kafa bu izdeyse aşağıda açılmaz.
+                if t is None or (t in flagged and not flagged[t].get("erkek_bas")):
                     ac_ = (face_open_hijab if hijab else face_open)((x1, y1, x2, y2), src_i, orig, t)
                     if kisi_ is not None:
                         # Yüz penceresi kişinin kendi (siluet bozma öncesi) pikselleriyle sınırlı: profil ovali burnun
@@ -3711,7 +3721,16 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
                 # öndeki adamın izine geçti, adamın kafası kendi pikseli diye kadının saçını açtı). Açılmaz; adamın
                 # yüzü yine yüz maskesiyle açık kalır.
                 if hijab and n_heads[t] > 1:
-                    continue
+                    if not (t in flagged and flagged[t].get("erkek_bas")):
+                        continue
+                    # Kimlik kayması parçasında iki kafa: komşu karede bu izin tek kafası erkeğinki; ona örtüşen
+                    # (IoU ≥ 0.7) kutu açılır, öteki (kadının) açılmaz (BB E04 27933)
+                    tek_ = [hb for j_ in (idx - 1, idx + 1) for hb, t2 in frame_heads(j_) if t2 == t
+                            and Counter(t3 for _, t3 in frame_heads(j_))[t] == 1]
+                    if not tek_ or max(_box_iou((x1, y1, x2, y2), o) for o in tek_) < 0.7 or \
+                            any(_box_iou(o2, o) > _box_iou((x1, y1, x2, y2), o) for o in tek_ for o2, t2 in fh_
+                                if t2 == t and o2 != (x1, y1, x2, y2)):
+                        continue
                 # İşaretsiz karakterin kafa kutusu yalnız kendi piksellerini açar: kutu işaretli birinin
                 # bedenine taşınca orayı açıyordu (MHA S3E02 10:02 orman: Deku'nun kafası Momo'nun bacağını)
                 ks = [k + 1 for k, c in enumerate(frames_[src_i].get("chars", [])) if str(c["track"]) == t]

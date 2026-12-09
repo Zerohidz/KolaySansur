@@ -508,6 +508,9 @@ def prep_tesettur(analysis: dict, masks_=None, ccip=None, gomme: dict | None = N
             child = len(cb) >= COCUK_BEDEN_MIN and float(np.median(cb)) >= COCUK_BEDEN_ESIK
         analysis.setdefault("_fg", {})[tid] = fg      # decide: yüzle kesin kadın iz kalabalık kırpım filtresinden muaf
         for s in tr["samples"]:
+            # Ham kare cinsiyeti: aşağıda iz geneli yüz kararı her örneğe yazılıyor; kimlik kayması (video._kimlik_kaymasi)
+            # tek karede kadın görünen erkek izini arıyor, o iz kararıyla siliniyordu (BB E04 19:24, 9 Ara)
+            s.setdefault("ham_cins", [s["tags"].get("1girl", 0), s["tags"].get("1boy", 0)])
             t = s["tags"] = dict(s["tags"])
             t.pop("no_humans", None)
             if child:
