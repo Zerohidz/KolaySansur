@@ -171,7 +171,7 @@ def _job_key(shot: int, det: "Packed") -> str:
     return h.hexdigest()[:24]
 
 
-PENCERE = __import__("os").environ.get("KS_YAYMA_PENCERE", "0") == "1"
+PENCERE = __import__("os").environ.get("KS_YAYMA_PENCERE", "1") == "1"   # 9 Ara: E03 3 uzun çekim 3.8x; fark GPU gürültüsü düzeyinde (pencere×2 en kötü IoU 0.9994, tam↔pencere 0.9998)
 
 
 def _pencereler(span: list[int], ancs: list[int]) -> list[tuple[int, int]]:
