@@ -1291,3 +1291,16 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   her çapayı en yakın olduğu dilimle sınırlamak birebir aynı sonucu vermeli.
 - KS_YAYMA_PENCERE=1 (varsayılan kapalı, 378856a). Doğrulama: `tools/yayma_pencere_ab.py W` (en çok çapalı 3 grup,
   tam vs pencere; farklı kare 0 olmalı). GPU boşalınca (E05 sonrası) koş; 0 ise varsayılanı aç.
+
+## 9 Ara sabah: E04 denetimi
+- Render 05:51 bitti (izle/Breaking.Bad.S01E04.kolaysansur.mp4), henüz ONAYLANMADI. 54 sayfa ic ızgarası + erkek + kişisiz tarandı.
+- KAÇAN 19:24.7-19:25.2 (çekim 227, sarılma): erkek izi 623 birkaç kare kadının üstüne geçti (kimlik kayması), saç açık.
+  Düzeltme c9635ff `_kimlik_kaymasi` (KS_KIMLIK_KAYMA). E04 yeniden render gerekiyor (E05 zinciri bitince; yayma önbelleği).
+- Kalan, kuralı olmayan: aynı çekimde duvardaki kadın portresi (19:24-19:42, iz yok); 42:45 "Facing Cancer" broşüründe kadın
+  fotoğrafı (~1 sn); sarılmada kadının mavi kazaklı kolu erkek maskesinde (giyinik kol). Fotoğraf/basılı kadın sınıfı: kişisiz
+  ten gibi iz dışı bir "basılı yüz" taraması gerekebilir.
+- Politika sorusu (kullanıcıya): oturan Hank'in diz boyu şortunda diz kapağı açık (9:08); Walt yara sararken diz (15:54-16:25)
+  karartma kare kare gidip geliyor. Kural diz boyu pantolonu örtülü sayıyor (gladyatör 0.000-0.023).
+- Kişisiz ten E04: tek aday çekim 456 (39:16) bronz heykel → fazla, zararsız.
+- Denetim ızgara zamanı kaynak zamanı; çıktıda 24:00 sonrası +9.6 sn kayma var (ic log "kayma"). Çıktı karesi bulmak için
+  atlama birleşimi + kayma.
