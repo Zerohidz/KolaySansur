@@ -3022,6 +3022,78 @@ def _audio_streams(src: str) -> list[str]:
 _RENDER_MEMO: dict = {}
 
 
+PARCALI = __import__("os").environ.get("KS_PARCALI", "1") == "1"
+PARCA_KARE = 6000   # ~4 dk kaynak; sınır çekim başında
+
+
+class _ParcaYazici:
+    """Tam bölüm render'ı parça parça kodlanır (WORK/parca_<seviye>/NNNN.mkv + NNNN.json): süreç yarıda ölürse
+    (9 Ara BB E05 render'ı OOM ile son adımda öldü, 2 saat boşa) bitmiş parçalar yeniden işlenmez, okunmadan geçilir.
+    Anahtar (karar, analiz, kod, KS_* ortamı, kodlama ayarları) değişince klasör sıfırlanır. Sınırlar çekim başında ve
+    döngü durumu (mot_ref) her parça başında sıfırlanır: kesintisiz ve devam eden render aynı kareleri üretir.
+    Arayüz Popen gibi (stdin.write / stdin.close / wait): wait() parçaları ses ile birleştirir."""
+
+    def __init__(self, dizin: Path, anahtar: list, shots: list, toplam: int, vgir: list, vkod: list, son: list):
+        self.dizin, self.vgir, self.vkod, self.son = dizin, vgir, vkod, son
+        k = dizin / "anahtar.json"
+        if dizin.exists() and (not k.exists() or json.loads(k.read_text()) != anahtar):
+            shutil.rmtree(dizin)
+        dizin.mkdir(exist_ok=True)
+        k.write_text(json.dumps(anahtar))
+        bas = [0]
+        for a, _ in shots:
+            if a - bas[-1] >= PARCA_KARE:
+                bas.append(a)
+        self.bas = {b: (n, (bas + [toplam])[n + 1]) for n, b in enumerate(bas)}
+        self.no, self.proc, self.n = -1, None, 0
+        self.stdin = self
+        self.devam = sum((dizin / f"{n:04d}.json").exists() for n in range(len(bas)))
+
+    def _ad(self, no: int, uz: str) -> Path:
+        return self.dizin / f"{no:04d}{uz}"
+
+    def sinir(self, i: int):
+        """i yeni bir parçanın ilk karesiyse öncekini kapatır; parça bitmişse (yazılan kare, bitiş) döner,
+        değilse (). Sınır değilse None."""
+        if i not in self.bas or self.bas[i][0] == self.no:
+            return None
+        self.close()
+        no, bit = self.bas[i]
+        self.no = no
+        if self._ad(no, ".json").exists():
+            return json.loads(self._ad(no, ".json").read_text())["n"], bit
+        return ()
+
+    def write(self, b: bytes) -> None:
+        if self.proc is None:
+            self.proc = subprocess.Popen(self.vgir + self.vkod + [str(self._ad(self.no, ".tmp.mkv"))], stdin=subprocess.PIPE)
+        self.proc.stdin.write(b)
+        self.n += 1
+
+    def close(self) -> None:
+        if self.no < 0 or self._ad(self.no, ".json").exists():
+            return
+        if self.proc is not None:
+            self.proc.stdin.close()
+            if self.proc.wait() != 0:
+                raise RuntimeError(f"ffmpeg hata verdi (parça {self.no})")
+            self._ad(self.no, ".tmp.mkv").rename(self._ad(self.no, ".mkv"))
+        self._ad(self.no, ".json").write_text(json.dumps({"n": self.n}))
+        self.proc, self.n = None, 0
+
+    def wait(self) -> int:
+        self.close()
+        parcalar = sorted(self.dizin.glob("[0-9][0-9][0-9][0-9].mkv"))
+        if not parcalar:
+            return 1
+        liste = self.dizin / "liste.txt"
+        liste.write_text("".join(f"file '{p.name}'\n" for p in parcalar))
+        rc = subprocess.call(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(liste)] + self.son)
+        if rc == 0:
+            shutil.rmtree(self.dizin)
+        return rc
+
+
 def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 18, quiet: bool = False,
                  propagate: bool = True, temporal: bool = True, only: list | None = None,
                  hardsub: str = "auto", avret: bool | None = None, encoder: str = "x264",
@@ -3112,8 +3184,9 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
     mute_flags |= kart_ >= 0
     mute_spans = spans(mute_flags)
 
-    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}",
-           "-r", f"{fps}", "-i", "-"]
+    vgir = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}",
+            "-r", f"{fps}", "-i", "-"]
+    cmd = []   # ses girişi ve eşlemeleri (görüntü 0. giriş: ham kare borusu ya da parça listesi)
     langs = _audio_streams(src)
     if langs:
         # Tüm ses akışları dil etiketleriyle taşınır, Japonca varsa varsayılan o olur (BD paketlerinde
@@ -3138,6 +3211,7 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
         for n, i in enumerate(order):
             cmd += [f"-metadata:s:a:{n}", f"language={langs[i]}"]
         cmd += ["-disposition:a:0", "default", "-c:a", "aac", "-b:a", "192k"]
+    ses, cmd = cmd, []
     if encoder == "nvenc":
         # Donanım kodlayıcı (RTX 20+): CPU'yu boşaltır, gerçek zamanlı yolun parçası (research/gercek-zamanli-2026-11-30.md
         # M6). Sabit kalite (cq ≈ crf + 1, x264 crf 18 ile görsel olarak yakın), p5 + hq.
@@ -3145,12 +3219,26 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
                 "-pix_fmt", "yuv420p"]
     else:
         cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p"]
+    vkod, hiz = cmd, []
     if Path(out).suffix.lower() in (".mp4", ".mov", ".m4v"):
         # moov başta: telefonda/sayfada akış (Range) için. Her araç ayrı faststart yapmak zorundaydı, unutulunca klip
         # açılmıyordu (inceleme-telefon; 2 Ara odak.py yapmıyordu)
-        cmd += ["-movflags", "+faststart"]
-    cmd += [str(out)]
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        hiz = ["-movflags", "+faststart"]
+    parca = None
+    if PARCALI and not only:
+        import hashlib
+        import os as _os
+        anahtar = [level_name, crf, encoder, hardsub, avret, propagate, temporal, w, h, PARCA_KARE,
+                   hashlib.sha1(json.dumps(decision, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest(),
+                   (work / "analysis.json").stat().st_mtime,
+                   max(p_.stat().st_mtime for p_ in Path(__file__).parent.rglob("*.py")),
+                   sorted((k_, v_) for k_, v_ in _os.environ.items() if k_.startswith("KS_"))]
+        parca = proc = _ParcaYazici(work / f"parca_{level_name}", anahtar, analysis["shots"], len(skip), vgir, vkod,
+                                    ses + ["-c:v", "copy"] + hiz + [str(out)])
+        if parca.devam and not quiet:
+            print(f"  yarıda kalan render sürüyor: {parca.devam} parça hazır", file=sys.stderr)
+    else:
+        proc = subprocess.Popen(vgir + ses + vkod + hiz + [str(out)], stdin=subprocess.PIPE)
 
     cap = cv2.VideoCapture(src)
     masks = _Masks(work)
@@ -3530,6 +3618,16 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
     focus_tracks = {t for t, v in flagged.items()
                     if any(r.rsplit(":", 1)[0].removeprefix("yolo:") in SOFT_FOCUS_REASONS for r in v["reasons"])}
     while idx < last:
+        if parca is not None:
+            atla = parca.sinir(idx + 1)
+            if atla is not None:
+                mot_ref = None   # parça başında döngü durumu sıfır (devam eden render ile kesintisiz aynı)
+                if atla:
+                    n_, bit_ = atla
+                    for _ in range(bit_ - idx - 1):
+                        cap.grab()
+                    idx, written = bit_ - 1, written + n_
+                    continue
         ok, img = cap.read()
         if not ok:
             break
