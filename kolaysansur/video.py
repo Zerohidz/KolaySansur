@@ -2267,11 +2267,37 @@ class _Masks:
 # kişi (kırpıma giren komşu kadın, E04 23:42) dahil; 0.6 gerçek olayı tutuyor. Bedeli: erkek izi ≤ 2×YARICAP kare kararır.
 KIMLIK_KAYMA = __import__("os").environ.get("KS_KIMLIK_KAYMA", "1") == "1"
 KAYMA_KIZ, KAYMA_ERKEK, KAYMA_YARICAP = 0.6, 0.5, 12
+KAYMA_ORTUS = 0.5
 KAYMA_OFF = 3_000_000   # ayrılan parça izi: özgün iz + KAYMA_OFF (canli.OFF 1e6 ile çakışmaz)
 
 
-def _kimlik_kaymasi(analysis: dict, flagged: dict) -> list:
-    """Kayma karelerinde erkek izini ayrı bir işaretli parçaya böler (analysis ve flagged yerinde). → [(iz, ilk, son)]"""
+def _kayma_ortus(frames, masks, t: str, k: str, i: int) -> float:
+    """Kadın izi k'nin i'ye en yakın (±2×YARICAP) göründüğü karedeki maskesinin, erkek izi t'nin i'deki maskesine düşen payı."""
+    def etiket(j, iz):
+        for n, c in enumerate(frames[j].get("chars", [])):
+            if str(c["track"]) == iz:
+                return n + 1
+    lt = etiket(i, t)
+    if lt is None:
+        return 0.0
+    for d in range(1, 2 * KAYMA_YARICAP + 1):
+        for j in (i - d, i + d):
+            if 0 <= j < len(frames) and "dup" not in frames[j]:
+                lk = etiket(j, k)
+                if lk is not None:
+                    mk, mt = masks(j), masks(i)
+                    if mk is None or mt is None:
+                        return 0.0
+                    kad = mk == lk
+                    return float((kad & (mt == lt)).sum()) / max(1, int(kad.sum()))
+    return 0.0
+
+
+def _kimlik_kaymasi(analysis: dict, flagged: dict, masks=None) -> list:
+    """Kayma karelerinde erkek izini ayrı bir işaretli parçaya böler (analysis ve flagged yerinde). → [(iz, ilk, son)]
+    masks verilirse kayan kadın izinin en yakın görüldüğü karedeki maskesinin ≥ KAYMA_ORTUS'ü erkek izinin o karedeki
+    maskesi içinde olmalı (kadın erkeğin maskesine "girmiş"). E02'de bu koşul olmadan tahta başındaki Walt (sınıftaki
+    kızlar kayıp) ve ultrasondaki Walt kararıyordu."""
     if not KIMLIK_KAYMA:
         return []
     frames, tracks = analysis["frames"], analysis["tracks"]
@@ -2294,6 +2320,10 @@ def _kimlik_kaymasi(analysis: dict, flagged: dict) -> list:
             kayan = [k for k in kad[tr["shot"]] if flagged[k]["first"] <= i <= flagged[k]["last"] and k not in ici(i)]
             if not kayan or t not in ici(i):
                 continue
+            if masks is not None:
+                kayan = [k for k in kayan if _kayma_ortus(frames, masks, t, k, i) >= KAYMA_ORTUS]
+                if not kayan:
+                    continue
             uygun = lambda j: t in ici(j) and not any(k in ici(j) for k in kayan)
             a = b = i
             while a - 1 >= max(tr["first"], i - KAYMA_YARICAP) and uygun(a - 1):
@@ -3051,7 +3081,7 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
     if memo is None:
         _redirect_dups(analysis, work)
         _absorb_fragments(analysis, decision["flagged_tracks"], work)
-        _kimlik_kaymasi(analysis, decision["flagged_tracks"])
+        _kimlik_kaymasi(analysis, decision["flagged_tracks"], _Masks(work))
         (work / f"decision_{level_name}.json").write_text(json.dumps(decision, ensure_ascii=False, indent=1))
         plan = _frame_plan(analysis, decision["flagged_tracks"], work)
         _RENDER_MEMO[memo_key] = (analysis, decision, plan)
