@@ -1281,7 +1281,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   karartır. Denetim: tools/kisisiz_ten.py (pozitif kontrol: --cekim 192 → 6 aday).
 - 8 Ara 23:45 denetim: E01 (96 eski aday SigLIP'le) ve E03 (çekim 0-465) taramasında eşik üstü gerçek ten yok; E03 250 (15:16)
   mobilya 0.037. Aynı karedeki kadın bacakları çıktıda karartılı (yalnız tek örnekte birkaç piksellik şerit). E03 kalan
-  çekimler (466+) GPU işi bitince: `tools/kisisiz_ten.py W --cekim 466 ...`. E04/E05 1080p HEVC: analiz 6.5 kare/sn (CPU
+  çekimler (466-609) 11 Ara'da tarandı: aday 0 (en yüksek SigLIP 0.033, eşik 0.045). E04/E05 1080p HEVC: analiz 6.5 kare/sn (CPU
   yanında 5.9), out/gercek/bb_e04_e05.sh.
 
 ## 9 Ara gece: yayma çapa penceresi
@@ -1416,3 +1416,11 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Yeni filmlerde yuzlu zaten sorulduğu için bu boşluk BUGÜNKÜ kodda var. Çözülmeden cevaplar korpusa işlenmez.
   DÜZELTME (11 Ara 02:3x): VideoSkip'in iki listesi de (vs_384, vs_5791) 55:47-56:51'i atlamıyor, "nudity" tam 56:51'de başlıyor; o andan sonrası bizde de atlanıyor. Bakılan 33 karede
   çıplaklık yok, Daenerys giyinik. Yani "açılmamalı" kesin değil: kullanıcı kararı (çıplaklık öncesi gergin soyunma girişi atlansın mı). Karar gelene kadar güvenli taraf: cevaplar işlenmez.
+- [ ] **Zayıf çıplaklık atlaması için VLM vetosu (11 Ara 02:4x).** BB E01-E05'te gözle bakılan gereksiz atlamalar: E05 4:22-6:21 giyinik bahçe daveti (nude 0.49-0.59), E05 15:00-15:31, E05 42:47
+  gömleksiz Walt, E04 1:30-2:38 polis toplantısı + gömleksiz Walt + jenerik, E04 17:38-18:24 kazaklı Skyler (nudenet 0.66), E02 42:05 banyoda giyinik Jesse (bathtub). ciplak sorusu daha önce
+  atlama EKLEMEK için denenip reddedildi (AUC 0.666); veto olarak denenmedi.
+  **ÖN KAYIT:** Aday çekim: atlama sebepleri yalnız JoyTag/NudeNet/banyo etiketi (nude, nipples, topless, bottomless, kare_nude, nudenet, sahipsiz:<çıplaklık>, bathtub) ve hepsi < 0.75;
+  freepik, rating, kiss, vlm_*, disref sebebi olan çekim ADAY DEĞİL. Çekimden 5 kare (en güçlü kanıt karesi dahil), iki soru: (S1) herhangi bir kadın çıplak/üstsüz/iç çamaşırlı ya da soyunuyor mu,
+  (S2) herhangi birinin kalçası ya da cinsel organı açık mı. İki sorunun da EN YÜKSEK cevabı ≤ 0.10 → çekimin atlaması ve yalnız ona bağlı komşu/devam/sekans kayıtları düşer.
+  Geliştirme: BB. Sınav: korpus + GoT + Boys. Kabul: açılan sürede VideoSkip'in işaretlediği süre 0 sn VE açılan çekimlerin gözle denetiminde çıplak/yarı çıplak kadın 0, kalça/cinsel organ 0.
+  Tutmazsa eşik gevşetilmez, kural kapalı kalır.
