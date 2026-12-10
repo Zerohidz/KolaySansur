@@ -1358,3 +1358,6 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   yoksa aralık iptal; sorulmamış çekim varsa kalır. Denetim: BB E01-E05 → 2 aralık, 30 kare gözle, hepsi giyinik. Korpus+GoT+Boys 129 video, aralığı
   olan 47, iptal 2 (Argo 2226, Princess Bride 4899), 54 kare gözle, hepsi giyinik. bant_regresyon 16/16. DİKKAT: ilk denetim korpusta yalnız
   avret.json'u olan 32 klibi görmüştü; "0 iptal" sonucu oradan geliyordu.
+- [x] **Bulanık küçük baş, RED (10 Ara, BB E04 23:09-23:38 banka):** maskeli KADIN_SORU ters ayırıyor: erkek 720/732/733/753/754 ortanca 0.63-0.72,
+  kadın 722/726/734/738/741 0.37-0.52. "Uzun saçlı kadın başı mı" sorusu hepsine ~0. Gişe görevlisi (764/721/746) düz ve maskeli soruda
+  0.06-0.97 salınıyor, cinsiyeti gözle de belirsiz; kural yok. Açık kalan: 734/738/722/726, kadraj payı %1-3, 0.1-1.2 sn.
