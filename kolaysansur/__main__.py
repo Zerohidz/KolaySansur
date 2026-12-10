@@ -90,6 +90,8 @@ def main() -> None:
             vlm.puanla(args.work, gpu=vg)
             vlm.iz_puanla(args.work, gpu=vg)
             from .gercek import prep
+            if prep.ERKEK_MASKE:
+                vlm.erkek_maske_puanla(args.work, gpu=vg)
             if prep.YUZSUZ:
                 vlm.yuzsuz_puanla(args.work, gpu=vg)
             vlm.kulup_puanla(args.work, gpu=vg)

@@ -582,6 +582,23 @@ def yuzsuz_puanla(work: str | Path, gpu: bool = False) -> Path:
     return out_p
 
 
+def erkek_maske_puanla(work: str | Path, gpu: bool = False) -> Path:
+    """"yuzlu" + "erkek" adaylarına KADIN_SORU, kişi dışı gri kırpımla → vlm_iz.json "erkek_m" (prep.maske_erkek)."""
+    import numpy as np
+    from ..video import _split_identity_switch
+    work = Path(work)
+    out_p = work / "vlm_iz.json"
+    out = json.loads(out_p.read_text()) if out_p.exists() else {}
+    out.setdefault("erkek_m", {})
+    a = json.loads((work / "analysis.json").read_text())
+    _split_identity_switch(a, np.load(work / "ccip.npy") if (work / "ccip.npy").exists() else None)
+    isler = [t for t in dict.fromkeys([*out.get("yuzlu", {}), *out.get("erkek", {})])
+             if t in a["tracks"] and t not in out["erkek_m"]]
+    _iz_sor(work, a, out, out_p, [("erkek_m", t, KADIN_SORU, 5, 0.0) for t in isler], gpu, _iz_kirp_maske)
+    out_p.write_text(json.dumps(out))
+    return out_p
+
+
 def yuzlu_adaylari(work: Path) -> list[str]:
     """Ters yön, yüzlü: decide'ın yüzle kadın kararı verdiği ama beden skoru erkek tarafında (< 0) olan iz. genderage
     karanlık yüzde erkeğe "kadın" diyor (BB 30:02 Jesse 2122: 0.05, normalize edince 0.99; normalizasyon kadınları da
@@ -699,5 +716,7 @@ if __name__ == "__main__":
         print((ic_kadin_puanla if x.ic_kadin else iz_puanla if x.iz else puanla)(x.work, gpu=not x.cpu), file=sys.stderr)
         if x.iz:
             from kolaysansur.gercek import prep
+            if prep.ERKEK_MASKE:
+                erkek_maske_puanla(x.work, gpu=not x.cpu)
             if prep.YUZSUZ:
                 yuzsuz_puanla(x.work, gpu=not x.cpu)

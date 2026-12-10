@@ -211,6 +211,12 @@ def test_yuzsuz_kadin():
     assert not y([0.87] * 5, [0.78] * 5, None, 9) and not y(None, None, None, 9)
 
 
+def test_maske_erkek():
+    from kolaysansur.gercek.prep import maske_erkek as m
+    assert m([0.02] * 5) and m([0.1, 0.1, 0.2, 0.5, 0.6])
+    assert not m([0.3] * 5) and not m([0.0, 0.0]) and not m(None)
+
+
 if __name__ == "__main__":
     n = 0
     for ad, f in sorted(globals().items()):

@@ -1339,3 +1339,9 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   2 belirsiz (325, 459). Ana karakter erkek yok. Belirsizler hariç 3.5 kat; ikisi de erkekse 1.75 (ölçütün altında; belirsizin nasıl
   sayılacağı ön kayıtta yoktu). Kaçan > fazla → KABUL, varsayılan AÇIK. 11 videoda atlama farkı 0. Bölüm başı ~200-290 soru.
   E04'te kapananlar: 41/47/163 (sağ kenardaki kadın), 953 (kapıdaki anne), 1287 (masadaki anne). Yakalamadığı: gişedeki bulanık kadınlar, topuz.
+- Ters yön, maskeli (10 Ara): "yuzlu"/"erkek" adaylarına kişi dışı gri kırpımla KADIN_SORU. BB E01-E05'te medyan ≤ 0.25 olan 17 izin hepsi
+  erkek/nesne (Hank 251/253, Walt sırtı 268/277, Jesse 434/899/903, uzun saçlı öğrenci 362/388/397/653, Walt Jr. 212/893). Ayrıca hata:
+  yüz kareleri çelişince (fg None) "yuzlu" cevabı hiç kullanılmıyordu.
+  ÖN KAYIT: maske_erkek = ≥ 3 kırpım, medyan ≤ 0.25 → erkek. Sınav: vlm_iz.json'u olan bütün korpus klipleri (BB hariç).
+  Kabul: açılan izler arasında TEK KADIN YOK (belirsiz iz kadın sayılır, yalnız yüz/saç/beden seçilemeyen parça hariç) ve
+  yeni açılan atlanmış sahne yok. Aksi hâlde kapalı kalır.
