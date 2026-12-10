@@ -20,7 +20,8 @@ N = {
     "breaking_bad_s01e01": [
         (99.5, .47, .65, "A", "kırmızı ceketli Jesse"), (107.5, .20, .50, "K", "iç çamaşırlı Walt, tam beden"),
         (254.3, .49, .35, "K", "yatakta kadın"), (314.5, .14, .71, "A", "Walt'ın eli"), (314.5, .10, .20, "K", "kadın kolu"),
-        (317, .10, .50, "K", "kadın, kol + saç"), (321.3, .39, .51, "A", "masadaki Walt Jr."), (321.3, .68, .47, "K", "kafes arkasındaki kadın"),
+        (317, .10, .50, "K", "kadın, kol + saç"), (210.2, .295, .325, "A", "çölde Walt'ın başı, arkadan"), (395.5, .08, .45, "K", "ön planda kadının saçı, kahvaltı"),
+        (395.5, .62, .45, "A", "Walt Jr. kahvaltıda"), (321.3, .39, .51, "A", "masadaki Walt Jr."), (321.3, .68, .47, "K", "kafes arkasındaki kadın"),
         (447.3, .48, .51, "A", "Walt tahtada"), (447.3, .03, .70, "A?", "arkadan uzun saçlı erkek öğrenci"),
         (783.4, .39, .77, "A", "partide Hank"), (783.4, .78, .21, "K?", "partide arkadaki sarışın kadın")],
     "breaking_bad_s01e02": [
@@ -30,6 +31,9 @@ N = {
         (20, .56, .27, "A", "Hank sunumda"), (20, .67, .40, "A", "turuncu gömlekli adam"), (20, .73, .36, "K", "sunumdaki kadın"),
         (335, .29, .52, "A", "Hank masada"), (335, .71, .58, "K", "masadaki kadın"), (439, .43, .72, "A", "Walt masada"),
         (439, .95, .50, "K", "ön plandaki kadın"), (960, .50, .60, "K", "banyo, uyluk"), (1546.5, .41, .64, "A", "Jesse bahçede")],
+    "breaking_bad_s01e05": [
+        (1927.8, .15, .50, "K", "koltuk, ön planda kadının saçı"), (1934.8, .15, .50, "K", "aynı, sonraki çekim"),
+        (1927.8, .50, .75, "A", "Walt Jr. koltukta")],
 }
 
 

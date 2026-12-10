@@ -225,6 +225,33 @@ def test_kanitli_araliklar():
     assert k({2, 3, 4, 7, 8, 11, 12}, v, 0.25) == {2, 3, 4, 11, 12}     # 7-8 kanıtsız; 11-12'de soru sorulmamış
 
 
+def test_omuz_vlm():
+    from kolaysansur.gercek import prep
+    y = lambda c: [{"tags": {"yas": 30, "1girl": float(c == "k"), "1boy": float(c == "e")}}] * 3
+    a = {"tracks": {"1": {"shot": 0, "samples": y("k")}, "2": {"shot": 1, "samples": y("e")},
+                    "3": {"shot": 1, "samples": [{"tags": {}, "h": 0.99}] * 3}, "4": {"shot": 1, "samples": [{"tags": {}, "h": 0.99}] * 3}}}
+    v = {"yuzsuz": {"3": [.7] * 3, "4": [.7] * 3}, "yuzsuz_m": {"3": [.7] * 3, "4": [.3] * 3}, "yuzsuz_alan": {"3": .3, "4": .3}}
+    eski, prep.OMUZ_VLM = prep.OMUZ_VLM, 0.65
+    try:
+        assert prep._omuz_vlm(a, v) == {"3"}
+        a["tracks"]["1"]["samples"] = y("e")        # karşı çekimde de erkek → kanıt yok
+        assert prep._omuz_vlm(a, v) == set()
+    finally:
+        prep.OMUZ_VLM = eski
+
+
+def test_kopuk_parca():
+    import numpy as np
+    from kolaysansur.video import kopuk_parca
+    L = np.zeros((100, 200), np.uint8); L[20:90, 60:120] = 1; L[20:90, 10:50] = 2     # 1 kadın, 2 erkek (ana gövde)
+    L[60:80, 80:100] = 2; L[5:15, 180:195] = 2                                        # kadının içindeki parça; uzaktaki parça
+    m = kopuk_parca(L, [1], {2: [(30, 30)]})
+    assert m[70, 90] and not m[10, 185] and not m[50, 30]
+    assert kopuk_parca(L, [1], {2: [(90, 70)]}) is None      # parçada erkeğin başı var
+    assert kopuk_parca(L, [1], {2: []}) is None              # erkeğin başı bulunamadı: parça yüz olabilir
+    assert kopuk_parca(L, [1], {2: []}, [(75, 5, 105, 35)])[70, 90]     # kadın başının altında → gövdesi
+
+
 if __name__ == "__main__":
     n = 0
     for ad, f in sorted(globals().items()):

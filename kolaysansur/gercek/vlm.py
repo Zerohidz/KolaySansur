@@ -354,7 +354,7 @@ def iz_puanla(work: str | Path, gpu: bool = False) -> Path:
     if "iki" not in out:            # eski düz biçim {iz: [...]}: çift puanları
         out = {"iki": {k: v for k, v in out.items() if not k.startswith("_")}, "kadin": {}}
     out.setdefault("kadin", {})
-    if out.get("_bitti", 0) >= 8:          # 1: iki+kadin (eski), 2: + erkek (ters yön), 3: + kafali, 4: + kisa, 5: kırpım onarımı,
+    if out.get("_bitti", 0) >= 10:         # 10 (11 Ara; 9 BB E01'de sorulmadan yazılmıştı): bölünen izler de yuzlu/erkek adayı.  1: iki+kadin (eski), 2: + erkek (ters yön), 3: + kafali, 4: + kisa, 5: kırpım onarımı,
         return out_p                    # 6: KADIN_ADAY_YUZ −0.9 (yeni kadın adayları; eksikler sorulur), 7: + kafasiz
     if out.get("_bitti") == 4:
         # 5: eksik kırpımlı (< 3) puanlar düzeltilmiş kırpım seçimiyle yeniden sorulur
@@ -381,7 +381,7 @@ def iz_puanla(work: str | Path, gpu: bool = False) -> Path:
     out.setdefault("yuzlu", {})          # 8: yüzle kadın, beden erkek tarafı (karanlık yüz genderage hatası)
     _iz_sor(work, a, out, out_p, [("yuzlu", t, KADIN_SORU, 5, 0.15) for t in yuzlu_adaylari(work)
                                   if t not in out["yuzlu"]], gpu)
-    out["_bitti"] = 8
+    out["_bitti"] = 10
     out_p.write_text(json.dumps(out))
     return out_p
 
@@ -412,10 +412,11 @@ def erkek_adaylari(work: Path, en_cok: int = ERKEK_EN_COK) -> list[str]:
     import contextlib
     import io
     import numpy as np
-    from ..video import decide
+    from ..video import _split_identity_switch, decide
     from .prep import BODY_OVER_FACE
     an = json.loads((work / "analysis.json").read_text())
     cc = np.load(work / "ccip.npy") if (work / "ccip.npy").exists() else None
+    _split_identity_switch(an, cc)      # bölünen izin parçası da aday (yuzlu_adaylari ile aynı hata)
     with contextlib.redirect_stderr(io.StringIO()):
         fl = decide(json.loads((work / "analysis.json").read_text()), "kadin", cc, work)["flagged_tracks"]
     out = []
@@ -528,7 +529,7 @@ def _iz_kirp_maske(work: Path, analysis: dict, t: str, cap, n: int = 5, pay: flo
 
 
 YUZSUZ_H = 0.12          # iz yüksekliği (kadraj oranı) alt sınırı
-YUZSUZ_SOR = 0.70        # maskeli soru yalnız düz puanı bunu geçen izlere
+YUZSUZ_SOR = 0.65        # maskeli soru yalnız düz puanı bunu geçen izlere (prep.OMUZ_VLM ile aynı; 0.70 iken BB E01 208 0.68 sorulmuyordu)
 
 
 def yuzsuz_adaylari(work: Path) -> list[str]:
@@ -606,9 +607,10 @@ def yuzlu_adaylari(work: Path) -> list[str]:
     import contextlib
     import io
     import numpy as np
-    from ..video import decide
+    from ..video import _split_identity_switch, decide
     an = json.loads((work / "analysis.json").read_text())
     cc = np.load(work / "ccip.npy") if (work / "ccip.npy").exists() else None
+    _split_identity_switch(an, cc)      # bölünen izin parçası analysis.json'da yok, aday olamıyordu (BB E01 3:30 Walt 3508)
     with contextlib.redirect_stderr(io.StringIO()):
         fl = decide(json.loads((work / "analysis.json").read_text()), "kadin", cc, work)["flagged_tracks"]
     out = []

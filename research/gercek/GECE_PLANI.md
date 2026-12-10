@@ -1365,3 +1365,32 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   erkek); kapanan banyo 14:46-15:23. Render 80 dk, denetimlerle toplam 1 sa 41 dk. Kalan kusurlar .denetim notunda. Yeniden render'da tam göz taraması yok.
 - [x] **tools/nokta_regresyon.py (10 Ara akşam):** kullanıcının bildirdiği 25 nokta (BB E01/E02/E04), K/A beklentisiyle. Şimdi bozulan 0;
   gece kuralları kapatılınca 4 nokta düşüyor (pozitif kontrol). v13 listesinden açık kalan: H (7:27 öğrenci, iz 586), I (13:03 sarışın, iz 1387).
+- **ÖN KAYIT, omuz üstü + VLM (10 Ara 22:5x):** BB E05 31:57-32:14 Skyler'in ön plandaki bulanık saçı (3159/3164/3170) açık. Karşı çekim şartı
+  (A: bu çekimde yalnız erkek yüz, ±1 çekimde yalnız kadın yüz) tutuyor; VLM düz 0.70-0.72, maskeli 0.68-0.80 (YUZSUZ eşiği 0.90/0.80).
+  Aday kural: işaretsiz, hiç yüz örneği yok, ≥ 3 örnek, (A) şartı, düz ortanca ≥ 0.65 VE maskeli ortanca ≥ 0.65. Eşikler yalnız E05'e bakılarak seçildi.
+  Sınav: BB E01-E04 + korpus + GoT + Boys'ta açtığı izler gözle. Kabul: kadın ≥ %60 (kaçan > fazla) ve ana erkek karakterin > 2 sn kararması 0, atlama farkı 0.
+- [x] (10 Ara 23:45: KS_KOPUK kapatıyor, sahne render'da zaten bulanık) BB E03 20:02-20:04 (çekim 311, iz 914 Jesse): öndeki kadının çıplak bacağı kısmen erkek izine yazılmış, kısmen maskesiz; ~0.5 sn, karanlık.
+  Genel sınıf: kadın izine bitişik, erkek izi içindeki çıplak bacak parçası (ayrık bileşen). E03'te VLM şüphelilerinin kalan 23'ü erkek/el/nesne.
+- [x] **BB E01-E05 iki yönlü tarama (10 Ara 22:50, yerel liste + bölüm başı 24 kare):** kaçak şüphelisi: E01 0, E02 0, E03 1 (20:02 bacak), E05 1 (32:06 saç).
+  Boşuna kararan erkek: bölüm başı 16-33 sn, toplam ~2 dk (E04 Walt sırtı 268/277, Jesse 903, uzun saçlı öğrenci, kasap önlüklü 69). Kalanların maskeli
+  cevabı bölünmüş (ör. 903: 0.003 0.002 0.002 0.795 0.259) → sıkı eşik bilerek geçirmiyor; gevşetme 1. sınavda kadın açmıştı.
+- **ÖN KAYIT, kopuk parça (KS_KOPUK, 10 Ara 23:1x):** erkek izinin ana bileşeninden ayrık, alanı ≥ %0.15 kadraj, çevresinin ≥ %40'ı kadın maskesine değen
+  parça karartılır; iz kafa kutusunun merkezi parçadaysa hariç. BB'de 55 iz, ~20 sn, 26 tabloda çoğu kadının kendi gövdesi/bacağı (E05 31:26 koltuk,
+  E03 20:03 bacak). Yalnız render bölgesi; atlama ve iz kararı değişmez. Sınav: korpus (BB'ye bakıldı). Kabul: tabloda açıkça erkeğe ait parça ≤ %25
+  ve erkek yüzü 0.
+  SONUÇ (omuz + VLM): ilk hâli GEÇEMEDİ (134 videoda 46 iz, çoğu uzak figür/nesne). Eksik şart eklendi: h ≥ 0.95 (_omuz_ustu'nun ölçüsü) ve alan ≥ 0.09
+  (YUZSUZ_ALAN) → 4 iz, 4'ü kadın (BB E05 ×2, E01 6:35 Skyler, Crash 87). AÇIK (KS_OMUZ_VLM=0.65). Yalnız kapatma yönü; şart sınav görüldükten sonra eklendi.
+  SONUÇ (kopuk parça v1): GEÇEMEDİ, 62 klip / 34 sn; 2 erkek yüzü (Cinema Paradiso 2720, Black Bag). v2 şartı: izin kafası karede başka yerde bulunmuş
+  ya da parça kadın başının altında. v2 sınavı: GoT + The Boys (kopuk kuralı orada hiç bakılmadı). Kabul aynı.
+  SONUÇ 2 (kopuk parça v2): GEÇTİ, KS_KOPUK=1. GoT + Boys 38 sn, en büyük 17 yer: erkek yüzü 0, erkeğe ait açıkça 2 (4, 8), belirsiz 3; gerisi kadın/eşya.
+- [ ] **Araştırma (10 Ara 23:35), sarılan/üst üste kişilerin maskesi:** SAM-pose2seg (arXiv 2601.08982, SAM 2.1'in poz noktasıyla yönlendirilen, kalabalık için ince
+  ayarlı hâli) + BBoxMaskPose v2 (2601.15200). Bizde poz zaten var; denenecek yer: yalnız iki kişinin maskesi birbirine değen çekimler. Önce açık ağırlık +
+  lisans + VRAM (~6 GB altı) doğrulanacak; bulunamadı, kontrol edilmeli. İz kayması için DAM4SAM (2411.17576, eğitimsiz bellek kuralı) ikinci aday.
+- [ ] BB E05 32:09 (çekim 444): Walt'ın çekiminde sol kenarda Skyler'in saçından ince şerit; kişi maskesi yok (etiket 0), kural göremiyor. Komşu çekimin kenar rengiyle bulunabilir.
+  SONUÇ 3 (omuz + VLM, yayımlanan kodla 134 video baştan, 11 Ara 00:16): BB dışında 7 iz, atlama farkı 0. Gözle: açıkça erkek 0, ama GoT 7998 (59:52, 1.5 sn)
+  siluete göre büyük ihtimal erkek; Alien 15 ve Boss Level 25 karanlık, kesin değil. Kabul ölçütü (kadın ≥ %60) BB'nin 4 iziyle birlikte sağlanıyor. Şart (çekimde kadın
+  yüzü yok) ve renk bağı E01/E05'e bakılarak sonradan gevşetildi.
+- [x] **Bölünen izler VLM adayı olamıyordu (11 Ara):** yuzlu_adaylari/erkek_adaylari bölmeden önceki izlere bakıyordu. BB E01 3:27 Walt (130/3508) ve E03 1701 açıldı, atlama aynı;
+  E01 kısa render'da baş açık, beden kapalı. E03 1701 render'da görülmedi (VLM 0.04-0.27). Korpus ve GoT'ta yeni adaylar sorulmadı (_bitti 6).
+- [ ] BB E01 vlm_iz.json, sorular sorulmadan _bitti 9 olmuş; yazan bulunamadı. Sürüm 10 ile aşıldı.
+- [ ] BB E01 3:32.4-3:41.7 "sahipsiz" sebebiyle 9.3 sn atlanıyor (eski davranış); sahnede yalnız Walt varsa gereksiz olabilir, bakılacak.

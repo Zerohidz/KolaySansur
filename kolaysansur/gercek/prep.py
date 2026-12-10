@@ -77,6 +77,8 @@ HEADLESS_WOMAN = 0.02
 # Omuz üstü çekim (_omuz_ustu): kadrajı boydan kaplayan yüzsüz sırt, karşı çekimdeki yüzün cinsiyetini alır.
 OMUZ = __import__("os").environ.get("KS_OMUZ", "1") == "1"   # KABUL 2 Ara 05:5x: korpus 39 iz, atlama 0
 OMUZ_KURULUM, OMUZ_RENK, OMUZ_DX = 10, 0.75, 0.15
+OMUZ_RENK_SORUSUZ = 0.85
+OMUZ_VLM = float(__import__("os").environ.get("KS_OMUZ_VLM", "0.65"))   # 0: kapalı
 ONPLAN_H = float(__import__("os").environ.get("KS_ONPLAN_H", "0"))       # 0 = kapalı; aday 0.95 (A/B)
 ONPLAN_SIRT = -0.015
 SIRT_KAFALI = 0.01   # kafalı-yüzsüz izde sırt skoru bunun üstündeyse kadın (genel skor eşiğin altında kalsa da)
@@ -416,6 +418,38 @@ def _omuz_ustu(analysis: dict, masks_=None) -> set[str]:
     return out
 
 
+def _omuz_vlm(analysis: dict, vlm_iz: dict) -> set[str]:
+    """İki zayıf kanıt birlikte: yüzü hiç görülmeyen iz, çekimde kadın yüzü yok ve ±1 çekimde yalnız kadın yüz
+    + düz ve maskeli "kadın mı" ortancası ≥ OMUZ_VLM. BB E05 32:06 Skyler'in ön plandaki saçı: 3-6 örnek, VLM 0.70/0.68;
+    _omuz_ustu 5 örnek ve sırt bandı, yuzsuz_kadin 0.90/0.80 istiyor. 10 Ara 2026, ön kayıt GECE_PLANI."""
+    yuz: dict[int, set] = {}
+    for tr in analysis["tracks"].values():
+        if sum("yas" in x["tags"] for x in tr["samples"]) >= 3:
+            g = _face_gender(tr["samples"])
+            if g:
+                yuz.setdefault(tr["shot"], set()).add(g)
+    ort = lambda k, t: float(np.median(vlm_iz.get(k, {}).get(t) or [0.0]))
+    T = analysis["tracks"]
+    aday = [t for t, tr in T.items()
+            if len(tr["samples"]) >= 3 and not any("yas" in x["tags"] for x in tr["samples"])
+            and min(ort("yuzsuz", t), ort("yuzsuz_m", t)) >= OMUZ_VLM
+            # Boydan kaplayan büyük sırt: bu şart yokken 46 izin çoğu uzak figür/nesneydi (BB E03 14:19 polisler)
+            and float(np.median([x.get("h", 0) for x in tr["samples"]])) >= 0.95
+            and (vlm_iz.get("yuzsuz_alan", {}).get(t) or 0) >= YUZSUZ_ALAN]
+    # Bu çekimde kadın yüzü yok (erkek ya da kararsız: ergen Walt Jr.'ın oyları çelişiyor, BB E01 6:35), komşularda yalnız kadın
+    out = {t for t in aday if yuz.get(T[t]["shot"], set()) <= {"male"}
+           and yuz.get(T[t]["shot"] - 1, set()) | yuz.get(T[t]["shot"] + 1, set()) == {"female"}}
+    # Aynı kurulum (_omuz_ustu D gibi), kabul edilmişe ≤ OMUZ_KURULUM çekim ve renkle bağlanır: yüz oyları çelişen çekimdeki aday
+    # (BB E05 3170, renk 0.88) ve VLM'e hiç sorulmamış kısa örnekli iz, daha sıkı renkle (3159: 85 karede maske, 1 örnek, 0.89).
+    renk = lambda a, b: float(np.minimum(np.asarray(T[a]["renk"]), np.asarray(T[b]["renk"])).sum()) \
+        if "renk" in T[a] and "renk" in T[b] else 0.0
+    sorulmamis = [t for t, tr in T.items() if tr["samples"] and t not in vlm_iz.get("yuzsuz", {})
+                  and not any("yas" in x["tags"] for x in tr["samples"])
+                  and float(np.median([x.get("h", 0) for x in tr["samples"]])) >= 0.95]
+    return out | {t for adaylar, esik in ((aday, OMUZ_RENK), (sorulmamis, OMUZ_RENK_SORUSUZ)) for t in adaylar
+                  if any(abs(T[t]["shot"] - T[f]["shot"]) <= OMUZ_KURULUM and renk(t, f) >= esik for f in out)}
+
+
 def prep_tesettur(analysis: dict, masks_=None, ccip=None, gomme: dict | None = None) -> None:
     """analysis içinde (yerinde, bir kez) örnek etiketlerini düzeltir. masks_: kare → etiket haritası (video._Masks);
     varsa kafasız gövde parçası üstündeki erkek kafasına bağlanır."""
@@ -428,6 +462,8 @@ def prep_tesettur(analysis: dict, masks_=None, ccip=None, gomme: dict | None = N
     rs = _reverse_shot(analysis) if RS_MIN <= 1 else {}
     rs_male = _reverse_shot_male(analysis, gomme) if RSM_MIN <= 1 else set()
     omuz = _omuz_ustu(analysis, masks_) if OMUZ else set()
+    if OMUZ_VLM > 0:
+        omuz |= _omuz_vlm(analysis, vlm_iz)
     male_face = {t for t, tr in analysis["tracks"].items() if _face_gender(tr["samples"]) == "male"
                  and float(np.median([x["tags"].get("kadin_skor", -1) for x in tr["samples"]])) < BODY_OVER_FACE}
     for tid, tr in analysis["tracks"].items():

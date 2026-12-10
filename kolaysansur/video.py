@@ -65,6 +65,8 @@ GROW_RATIO = 1.4      # alan > komşu medyanı × bu → ani büyüme
 GROW_KEEP = 25        # ani büyümede komşu maskelerin bu kadar (küçük maske pikseli) yakınındaki kısım kalır
 CLEAN_OPEN = 5        # küçük maskede bu boyutta açma: tek piksellik seyrek halkalar (üst üste binen iz sınırı) silinir
 CLEAN_MIN_AREA = 150  # bundan küçük kırıntı bileşenleri silinir (küçük maske pikseli)
+KOPUK = __import__("os").environ.get("KS_KOPUK", "1") == "1"   # kopuk_parca
+KOPUK_ALAN, KOPUK_TEMAS = 0.0015, 0.4
 TEMPORAL_WIN = 2      # sınır yumuşatma: aynı sahnede ±bu kadar kare
 HOLD_MAX = 8          # çizim düzeyi doldurma: önceki/sonraki farklı çizim en fazla bu kadar kare ötede
 OSC_SAME = 0.9        # salınım: bu IoU ve üstü aynı şekil sayılır
@@ -2514,14 +2516,48 @@ def _clean(m: np.ndarray) -> np.ndarray:
     return keep[lab]
 
 
+def kopuk_parca(lab: np.ndarray, kadin: list, erkek: dict, kadin_bas: list = ()) -> np.ndarray | None:
+    """Erkek izine yazılmış ama ana gövdesinden ayrık, kadın maskesine bitişik parçalar (öndeki kadının bacağı, gövdesi).
+    lab: etiket haritası; kadin: işaretli etiketler; erkek: {etiket: [kafa merkezi (x, y), ...]} maske pikselinde.
+    kadin_bas: işaretli kişilerin kafa kutuları (x1, y1, x2, y2), maske pikselinde. İzin kafası bu karede hiç bulunmadıysa parça
+    ancak bir kadın başının altındaysa kapanır: yoksa adamın yüzü kapanıyordu (Cinema Paradiso 2720, Black Bag).
+    BB E05 31:26 koltukta kadının gövdesi, E03 20:03 bacağı açıktı. 10 Ara 2026, ön kayıt GECE_PLANI."""
+    if not kadin or not erkek:
+        return None
+    k = np.ones((5, 5), np.uint8)
+    kad, out = None, None
+    for n, kafalar in erkek.items():
+        m = (lab == n).astype(np.uint8)
+        c, cc, st, _ = cv2.connectedComponentsWithStats(m)
+        if c < 3:
+            continue
+        if kad is None:
+            kad = cv2.dilate(np.isin(lab, kadin).astype(np.uint8), k) > 0
+        ana = 1 + int(st[1:, 4].argmax())
+        for q in range(1, c):
+            if q == ana or st[q, 4] < KOPUK_ALAN * m.size:
+                continue
+            p = cc == q
+            if any(0 <= y < p.shape[0] and 0 <= x < p.shape[1] and p[y, x] for x, y in kafalar):
+                continue
+            x0, y0, gen, _ = st[q, :4]
+            if not kafalar and not any(y0 >= (b1 + b2) / 2 and x0 < a2 and x0 + gen > a1 for a1, b1, a2, b2 in kadin_bas):
+                continue
+            cevre = (cv2.dilate(p.astype(np.uint8), k) > 0) & ~p
+            if (cevre & kad).sum() >= KOPUK_TEMAS * max(1, cevre.sum()):
+                out = p if out is None else out | p
+    return out
+
+
 class _Regions:
     """Kare → karartılacak bölge (küçük maske çözünürlüğünde, kafalar düşülmeden).
     ham(i): plan maskeleri ∪ yayma, temizlenmiş. at(i): sınır yumuşatma — aynı sahnede ±TEMPORAL_WIN
     karede en az TEMPORAL_MIN kez kapalı olan piksel kapalı. Tek karelik taşma (1 oy) düşer, tek karelik
     açılma (komşularda kapalı) kapanır; segmenter sınırı kareden kareye oynadığında kenar sabitlenir."""
 
-    def __init__(self, analysis, plan, fill, masks, temporal=True):
+    def __init__(self, analysis, plan, fill, masks, temporal=True, kadin=None):
         self.frames, self.plan, self.fill, self.masks = analysis["frames"], plan, fill, masks
+        self.kadin = kadin if KOPUK and analysis.get("mod") == "gercek" else None      # kopuk_parca için işaretli izler
         self.shape = tuple(analysis["mask_size"][::-1])
         self.shot = np.zeros(len(self.frames), int)
         for n, (a, b) in enumerate(analysis["shots"]):
@@ -2552,6 +2588,16 @@ class _Regions:
                 r |= _plan_mask(self.masks, mode, cur, nb)
             if src in self.fill:
                 r |= self.fill[src]
+            ch = self.frames[src].get("chars", []) if self.kadin else []
+            if len(ch) > 1 and r.any():
+                sx, sy = self.shape[1] / self.size[0], self.shape[0] / self.size[1]
+                ek = kopuk_parca(self.masks(src), [n + 1 for n, c in enumerate(ch) if str(c["track"]) in self.kadin],
+                                 {n + 1: [(int((x1 + x2) / 2 * sx), int((y1 + y2) / 2 * sy)) for x1, y1, x2, y2 in c["heads"]]
+                                  for n, c in enumerate(ch) if str(c["track"]) not in self.kadin},
+                                 [(x1 * sx, y1 * sy, x2 * sx, y2 * sy) for c in ch if str(c["track"]) in self.kadin
+                                  for x1, y1, x2, y2 in c["heads"]])
+                if ek is not None:
+                    r |= ek
             self._raw[i] = _clean(r)
         return self._raw[i]
 
@@ -3602,7 +3648,7 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
         return m
 
     _zam("plan+yüz hazırlığı")
-    regions = _Regions(analysis, plan, fill, masks, temporal=temporal)
+    regions = _Regions(analysis, plan, fill, masks, temporal=temporal, kadin=set(flagged))
     _zam("regions")
     # Avret şeridi: tamamen karartılmamış her kişide göbek-diz arası teni açıksa yalnız o bant kararır (gercek/avret.py)
     serit = None
