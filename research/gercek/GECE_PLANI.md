@@ -1325,3 +1325,10 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Kural: avret.ic_sahne (KS_AVRET_IC_SAHNE=20). VLM ic_gor ≥ 0.25 olan ≥ 3 çekim, ara ≤ 20 sn, en yüksek ≥ 0.5 → kümenin ic_gor ≥ 0.01
   çekimlerinde baş görünmeyen karede tüm maske (büyükse altı da dolu), baş görünende bel altı. E04 13 çekim 1052 kare, E02 5 çekim 269 kare
   (Walt gömlek + külot), E03/E05 0; bant_regresyon 16/16. Önce/sonra: tools/ic_sahne_tablo.py.
+- Yüzsüz "erkek" izler (10 Ara, araştırma): E04'te prep'in erkek saydığı, yüzü hiç görülmeyen 293 ize KADIN_SORU. Medyan ≥ 0.80: 12 iz,
+  ~yarısı kadın (kaçaklardan 47, 953, 1287 dahil). Gişedeki iki bulanık kadın 0.42 / 0.39: bu yolla yakalanmıyor. Yanlışların bir
+  kısmı kırpıma giren komşudan (28). Sıradaki: kişi dışı gri kırpımla ikinci soru, E02/E03'te aynı ölçüm. Henüz kural yok.
+  Maskeli ikinci soru komşu yanlışını eliyor (28: 0.88 → 0.14; 154: 0.70 → 0.09) ama ön plan bulanık sırtını elemiyor (E02 1155 Walt
+  0.92/0.74, E03 48 Jesse 0.83/0.85). Maske alanı ayırıyor: doğrular ≤ 0.078, yanlış sırtlar ≥ 0.106 (E02-E04).
+  ÖN KAYIT (E01 sonucu görülmeden): kadın = [n ≥ 5, ham ≥ 0.80, maskeli ≥ 0.70, alan < 0.09] VEYA [n ≥ 3, ham ≥ 0.90, maskeli ≥ 0.80].
+  Kabul: E01'de ana karakter erkek kapanmaz ve kadın sayısı erkekten fazla. Eşikler E01'e bakıp değiştirilirse yeni sınav filmi gerekir.
