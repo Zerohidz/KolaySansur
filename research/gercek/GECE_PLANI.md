@@ -1350,3 +1350,6 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   ÖN KAYIT 2 (son deneme): medyan ≤ 0.10 VE en yüksek kırpım ≤ 0.25. Sınav: GoT S01E01 + The Boys S01E01 (bu soru orada hiç sorulmadı).
   Kabul aynı: tek kadın yok, atlama farkı yok. Geçemezse bırakılır.
   Ayrı hata düzeltmesi: fg None iken de "yuzlu" VLM cevabı kullanılır. E01-E05'te etkisi 3 iz: 251 Hank, 434 ve 899 Jesse.
+  SONUÇ 2: GEÇTİ, varsayılan AÇIK. GoT 82 soru → 0 açılış; The Boys 82 → 1 (1255, takım elbiseli adam); kadın 0, atlama farkı 0. Zayıf yanı:
+  görülmemiş veride tek açılış var. Korpusun 2321 sorusunda sıkı kural 11 iz açar, hepsi erkek (eşik bu veriye bakılarak sıkıldı).
+  BB kazancı: E04 253 Hank, E02 388/397 uzun saçlı öğrenci. Walt'ın masadaki sırtı (268/277, 0.13) sıkı eşikle açılmıyor.

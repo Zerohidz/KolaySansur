@@ -119,7 +119,7 @@ def yuzsuz_kadin(ham: list | None, maske: list | None, alan: float | None, n: in
 
 # Ters yönün maskeli sorusu (vlm.erkek_maske_puanla → "erkek_m"): komşu kadın kırpıma girince düz soru erkeğe "kadın" diyor
 # (BB E04 4:40 Hank 0.97 → maskeli 0.02; masada Walt'ın sırtı 0.35 → 0.13). Karartma AÇAR: ön kayıt + korpus sınavı GECE_PLANI.
-ERKEK_MASKE = __import__("os").environ.get("KS_ERKEK_MASKE", "0") == "1"
+ERKEK_MASKE = __import__("os").environ.get("KS_ERKEK_MASKE", "1") == "1"
 ERKEK_MASKE_ORT = 0.10
 
 
