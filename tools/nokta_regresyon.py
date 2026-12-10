@@ -20,7 +20,8 @@ N = {
     "breaking_bad_s01e01": [
         (99.5, .47, .65, "A", "kırmızı ceketli Jesse"), (107.5, .20, .50, "K", "iç çamaşırlı Walt, tam beden"),
         (254.3, .49, .35, "K", "yatakta kadın"), (314.5, .14, .71, "A", "Walt'ın eli"), (314.5, .10, .20, "K", "kadın kolu"),
-        (317, .10, .50, "K", "kadın, kol + saç"), (210.2, .295, .325, "A", "çölde Walt'ın başı, arkadan"), (395.5, .08, .45, "K", "ön planda kadının saçı, kahvaltı"),
+        (317, .10, .50, "K", "kadın, kol + saç"), (210.2, .295, .325, "A", "çölde Walt'ın başı, arkadan"), (215.8, .69, .16, "A", "yolda Walt'ın başı"), (215.8, .70, .55, "K", "yolda Walt, iç çamaşırı"),
+        (395.5, .08, .45, "K", "ön planda kadının saçı, kahvaltı"),
         (395.5, .62, .45, "A", "Walt Jr. kahvaltıda"), (321.3, .39, .51, "A", "masadaki Walt Jr."), (321.3, .68, .47, "K", "kafes arkasındaki kadın"),
         (447.3, .48, .51, "A", "Walt tahtada"), (447.3, .03, .70, "A?", "arkadan uzun saçlı erkek öğrenci"),
         (783.4, .39, .77, "A", "partide Hank"), (783.4, .78, .21, "K?", "partide arkadaki sarışın kadın")],

@@ -252,6 +252,21 @@ def test_kopuk_parca():
     assert kopuk_parca(L, [1], {2: []}, [(75, 5, 105, 35)])[70, 90]     # kadın başının altında → gövdesi
 
 
+def test_erkek_ic_sahibi():
+    from kolaysansur.video import erkek_ic_sahibi
+    def a(vlm, ic=0.7, fg="male"):
+        return {"_vlm_iz": vlm, "_fg": {"1": fg}, "frames": [{"chars": [{"track": 1}]}],
+                "tracks": {"1": {"samples": [{"frame": 0, "tags": {"underwear": ic}}]}}}
+    s = {"frame": 0, "tags": {"panties": 0.77}}
+    er = {"yuzsuz": {"1": [0.01, 0.01, 0.02]}}
+    assert erkek_ic_sahibi(a(er), s) == "1"
+    assert erkek_ic_sahibi(a({}), s) is None                                   # sorulmamış: atlama kalır
+    assert erkek_ic_sahibi(a({"yuzsuz": {"1": [0.01, 0.4, 0.5]}}), s) is None   # kararsız cevap
+    assert erkek_ic_sahibi(a(er, ic=0.3), s) is None                           # çamaşır onun kırpımında değil
+    assert erkek_ic_sahibi(a(er, fg="female"), s) is None
+    assert erkek_ic_sahibi(a(er), {"frame": 0, "tags": {"panties": 0.77, "nude": 0.75}}) is None
+
+
 if __name__ == "__main__":
     n = 0
     for ad, f in sorted(globals().items()):

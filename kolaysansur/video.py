@@ -125,6 +125,9 @@ GUCLU_GAP = float(__import__("os").environ.get("KS_GUCLU_GAP", "90"))   # A/B 30
 GUCLU_N, GUCLU_SKOR = 5, 0.95
 SEQ_GAP = 30.0      # sn: aynı banyo/çıplaklık sekansı sayılacak en uzun boşluk
 OWNERLESS_MIN, OWNERLESS_STRONG = 0.7, 0.85
+# Gerçek mod: sahipsiz iç çamaşırının sahibi karedeki erkekse atlanmaz, bel-diz bandı zaten kapatır (erkek_ic_sahibi; BB E01 3:32 Walt).
+ERKEK_SAHIP = __import__("os").environ.get("KS_ERKEK_SAHIP", "1") == "1"
+ERKEK_SAHIP_IC, ERKEK_SAHIP_VLM = 0.5, 0.10
 LONE_KEEP = 0.9        # tek örneklik kanıt bu skorun üstündeyse erkek odaklı çekimde de sayılır
 LONE_RATIO = 0.1        # erkek odaklı çekimde kanıtlı örneklerin payı bunun altındaysa seyrek sayılır
 LONE_MALE_FOCUS = 0.3   # çekim örneklerinin male_focus medyanı: bunun üstünde tek örneklik çıplaklık/teşhir sayılmaz
@@ -1097,6 +1100,52 @@ def _tara_seeds(analysis: dict, path: Path, shot_genders: dict,
     return out, span
 
 
+def erkek_ic_sahibi(analysis: dict, s: dict) -> str | None:
+    """Sahne örneğindeki iç çamaşırının sahibi olan erkek izi ya da None. İç çamaşırı dışında OWNERLESS_MIN'i geçen etiket varsa
+    sahip aranmaz. İz: kadın değil, AYNI karedeki kırpımında iç çamaşırı ≥ ERKEK_SAHIP_IC, sorulmuş her VLM sorusunda kadın ortancası
+    ≤ ERKEK_SAHIP_VLM (en az biri ≥ 3 kırpım); hiç sorulmamışsa yüzü ≥ 3 örnekte
+    görülmüş ve erkek. vlm_iz yoksa (anime dahil) None."""
+    from .gercek.avret import IC_ETIKET
+    from .gercek.prep import _face_gender
+    vlm = analysis.get("_vlm_iz")
+    if not vlm or any(v >= OWNERLESS_MIN for k, v in s["tags"].items() if k in OWNERLESS_TAGS and k not in IC_ETIKET):
+        return None
+    f = analysis["frames"][s["frame"]].get("dup", s["frame"])
+    for c in analysis["frames"][f].get("chars") or []:
+        t = str(c["track"])
+        if analysis.get("_fg", {}).get(t) == "female":
+            continue
+        if not any(x["frame"] in (f, s["frame"]) and max(x["tags"].get(k, 0) for k in IC_ETIKET) >= ERKEK_SAHIP_IC
+                   for x in analysis["tracks"].get(t, {}).get("samples", [])):
+            continue
+        cev = [v for q in ("yuzsuz", "yuzsuz_m", "yuzlu", "erkek", "erkek_m", "kadin") if len(v := vlm.get(q, {}).get(t) or []) >= 3]
+        orn = analysis["tracks"][t]["samples"]
+        yuz = sum("yas" in x["tags"] for x in orn) >= 3 and _face_gender(orn) == "male"    # yüzü görünen erkeğe VLM sorulmuyor
+        if (cev or yuz) and all(float(np.median(v)) <= ERKEK_SAHIP_VLM for v in cev):
+            return t
+    return None
+
+
+def erkek_ic_dus(analysis: dict, scenes: list, flagged: dict) -> list:
+    """Yalnız ic_seksi ile atlanan çekimde kadın işareti yoksa ve iç çamaşırı örneklerinin ≥ 3'ü ve ≥ %75'inin sahibi erkekse
+    (erkek_ic_sahibi) atlama ve ona bağlı komşular düşer. Tek karede sahip bulunamaması (BB E01 43: 6 örneğin 1'i) bozmaz."""
+    from .gercek.avret import IC_ETIKET
+    kadin = {analysis["tracks"][t]["shot"] for t in flagged if t in analysis["tracks"]}
+    dus = set()
+    for s_ in scenes:
+        n = s_.get("shot")
+        if n is None or n in kadin or s_["categories"] != ["ic_camasiri"] or not all(r.startswith("ic_seksi:") for r in s_["reasons"]):
+            continue
+        orn = {x["frame"]: x for x in analysis["scene_samples"] if x["shot"] == n
+               and max(x["tags"].get(k, 0) for k in IC_ETIKET) >= IC_SEKSI_TAG}
+        var = sum(erkek_ic_sahibi(analysis, x) is not None for x in orn.values())
+        if var >= 3 and var >= 0.75 * len(orn):
+            dus.add(n)
+    bag = {f"komsu_{n}" for n in dus}
+    return [s_ for s_ in scenes if not (s_.get("shot") in dus and s_["categories"] == ["ic_camasiri"])
+            and not (s_["categories"] == ["komsu"] and all(r.split(":")[0] in bag for r in s_["reasons"]))]
+
+
 def decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, work: str | Path | None = None) -> dict:
     """Erkek çekim kapısı (JOY_MALE_SHOT) korumalı: kapının düşürdüğü bir atlama, kapsadığı çekimlerden birinde kapısız
     kararın işaretli (kadın) izi varsa geri eklenir. CHL 321-395 sn: gömleksiz mahkûm tohumunun komşu zinciri araya
@@ -1242,7 +1291,7 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
         if max(t_.get("1girl", 0), t_.get("multiple_girls", 0)) < 0.5 or t_.get("no_humans", 0) >= 0.3:
             continue
         top_ = max(((k, v) for k, v in t_.items() if k in OWNERLESS_TAGS), key=lambda kv: kv[1], default=(None, 0))
-        if top_[1] >= OWNERLESS_MIN:
+        if top_[1] >= OWNERLESS_MIN and not (ERKEK_SAHIP and erkek_ic_sahibi(analysis, s)):
             own_hits[s["shot"]].append(f"sahipsiz:{top_[0]}:{top_[1]:.2f}")
     # Tek örneklik kanıt erkek odaklı çekimde gürültüdür: çekimin geri kalanı erkek odaklı (male_focus medyanı) ve
     # yalnız bir örnek çıplaklık/teşhir diyorsa kabul edilmez. Haikyuu S1E1 0:19 bulanık uzanan kollar 'nude 0.85'
@@ -1831,6 +1880,8 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
         scenes = [s_ for s_ in scenes if not (s_.get("shot") in dus_ and s_["categories"] == ["ic_camasiri"])
                   and not (s_["categories"] == ["komsu"] and any(r.split(":")[0] in {f"komsu_{d}" for d in dus_}
                                                                  for r in s_["reasons"]))]
+    if ERKEK_SAHIP and analysis.get("_vlm_iz"):
+        scenes = erkek_ic_dus(analysis, scenes, flagged)
     out_ = {"level": level_name, "scenes": scenes, "flagged_tracks": flagged}
     if disref_bilgi:
         out_["disref"] = disref_bilgi

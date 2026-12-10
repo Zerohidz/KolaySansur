@@ -1385,16 +1385,24 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   SONUÇ 2 (kopuk parça v2): GEÇTİ, KS_KOPUK=1. GoT + Boys 38 sn, en büyük 17 yer: erkek yüzü 0, erkeğe ait açıkça 2 (4, 8), belirsiz 3; gerisi kadın/eşya.
 - [ ] **Araştırma (10 Ara 23:35), sarılan/üst üste kişilerin maskesi:** SAM-pose2seg (arXiv 2601.08982, SAM 2.1'in poz noktasıyla yönlendirilen, kalabalık için ince
   ayarlı hâli) + BBoxMaskPose v2 (2601.15200). Bizde poz zaten var; denenecek yer: yalnız iki kişinin maskesi birbirine değen çekimler. Önce açık ağırlık +
-  lisans + VRAM (~6 GB altı) doğrulanacak; bulunamadı, kontrol edilmeli. İz kayması için DAM4SAM (2411.17576, eğitimsiz bellek kuralı) ikinci aday.
-- [ ] BB E05 32:09 (çekim 444): Walt'ın çekiminde sol kenarda Skyler'in saçından ince şerit; kişi maskesi yok (etiket 0), kural göremiyor. Komşu çekimin kenar rengiyle bulunabilir.
+  lisans + VRAM (~6 GB altı) doğrulanacak; bulunamadı, kontrol edilmeli. İz kayması için DAM4SAM (2411.17576, eğitimsiz bellek kuralı) ikinci aday. AĞIRLIK DOĞRULANDI (11 Ara): vrg-prague/BBoxMaskPose, SAM-pose2seg_hiera_b+ 358 MB, GPL-3.0
+  (kod ve ağırlık; dağıtılacaksa lisans kararı kullanıcının). VRAM ölçülmedi, denenmedi.
+- [ ] BB E05 32:09 (çekim 444): Walt'ın çekiminde sol kenarda Skyler'in saçından ince şerit; kişi maskesi yok (etiket 0), kural göremiyor. Komşu çekimin kenar rengiyle bulunabilir. Ölçüldü (11 Ara): sol %8 şeridin renk kesişimi 3164'ün saçıyla 0.81, 438-449'un kalanında ≤ 0.64; netlik ayırmıyor. TEK pozitif, kural yazılmadı; ikinci örnek çıkarsa dönülür.
   SONUÇ 3 (omuz + VLM, yayımlanan kodla 134 video baştan, 11 Ara 00:16): BB dışında 7 iz, atlama farkı 0. Gözle: açıkça erkek 0, ama GoT 7998 (59:52, 1.5 sn)
   siluete göre büyük ihtimal erkek; Alien 15 ve Boss Level 25 karanlık, kesin değil. Kabul ölçütü (kadın ≥ %60) BB'nin 4 iziyle birlikte sağlanıyor. Şart (çekimde kadın
   yüzü yok) ve renk bağı E01/E05'e bakılarak sonradan gevşetildi.
 - [x] **Bölünen izler VLM adayı olamıyordu (11 Ara):** yuzlu_adaylari/erkek_adaylari bölmeden önceki izlere bakıyordu. BB E01 3:27 Walt (130/3508) ve E03 1701 açıldı, atlama aynı;
   E01 kısa render'da baş açık, beden kapalı. E03 1701 render'da görülmedi (VLM 0.04-0.27). Korpus ve GoT'ta yeni adaylar sorulmadı (_bitti 6).
 - [ ] BB E01 vlm_iz.json, sorular sorulmadan _bitti 9 olmuş; yazan bulunamadı. Sürüm 10 ile aşıldı.
-- [ ] BB E01 3:32.4-3:41.7 "sahipsiz" atlaması GEREKSİZ: çekim 43'te yalnız Walt var (132 + bölünen parçası 3509; kırpımında underwear 0.65-0.73, VLM kadın 0.01).
+- [x] BB E01 3:32.4-3:41.7 "sahipsiz" atlaması GEREKSİZ: çekim 43'te yalnız Walt var (132 + bölünen parçası 3509; kırpımında underwear 0.65-0.73, VLM kadın 0.01).
   own_hits "çekimde kadın yok" = "sahibi yok" sayıyor. **ÖN KAYIT (11 Ara), yalnız gerçek mod:** sahne örneği sahipsiz sayılmaz, eğer en güçlü etiket iç çamaşırı
   sınıfındaysa (çıplaklık etiketi ≥ OWNERLESS_MIN yoksa) VE aynı karede kadın sayılmayan bir izin kendi kırpımında iç çamaşırı ≥ 0.5 VE o izin VLM kadın ortancası ≤ 0.10.
   VLM cevabı olmayan iz şartı geçmez. Sınav: 134 videoda açılan her atlama gözle (önce ben). Kabul: açılan çekimlerde kadın 0, çıplaklık 0, erkeğin bel-diz bandı her
   örnek karede kapalı. Biri bile tutmazsa kural kapalı kalır.
+  **EK ÖN KAYIT (11 Ara 01:0x, tam sınav görülmeden; eşik yalnız BB E01'e bakılarak):** tek başına yetmedi, 43 bu kez ic_seksi ile atlandı (VLM ic_kadin 0.53, kararsız). Aynı kanıt
+  ic_seksi'ye de bağlanır: çekimde kadın işaretli iz yok VE iç çamaşırı etiketi ≥ IC_SEKSI_TAG olan sahne örneklerinin ≥ 3'ü ve ≥ %75'i erkek_ic_sahibi buluyor → ic_seksi ve ona bağlı
+  komşular düşer. KS_IC_SEKSI_KADIN'dan (RED: +10 sn kaçan, izi bulunamayan kadın) farkı: kadının yokluğu değil erkeğin sahipliği aranır. Kabul aynı.
+  Sahip tanımı genişledi (sınavdan önce): VLM'e hiç sorulmamış iz, yüzü ≥ 3 örnekte görülmüş ve yüz oyu erkekse sahip olabilir (43'te 132: 10 kare, kırpım 0.66-0.78).
+  **SONUÇ (11 Ara 01:25): GEÇTİ, KS_ERKEK_SAHIP=1.** 134 videoda yalnız BB E01'de 5 atlama açıldı (1:00, 3:32, 3:48, 46:43, 52:38; ~39 sn), yeni atlama 0. Beşi de kısa render'da
+  görüldü (66 kare): yalnız Walt (46:43'te arabadaki iki erkek de), kadın/çıplaklık 0, bel-diz kapalı. SINIR: olumlu örneklerin hepsi tek oyuncu; başka filmde faydası gösterilmedi,
+  yalnız zararı görülmedi. Filmlerin çoğunda ilgili izlere VLM sorulmamış olabilir, sayılmadı.
