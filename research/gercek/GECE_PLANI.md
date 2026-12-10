@@ -1424,3 +1424,10 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   (S2) herhangi birinin kalçası ya da cinsel organı açık mı. İki sorunun da EN YÜKSEK cevabı ≤ 0.10 → çekimin atlaması ve yalnız ona bağlı komşu/devam/sekans kayıtları düşer.
   Geliştirme: BB. Sınav: korpus + GoT + Boys. Kabul: açılan sürede VideoSkip'in işaretlediği süre 0 sn VE açılan çekimlerin gözle denetiminde çıplak/yarı çıplak kadın 0, kalça/cinsel organ 0.
   Tutmazsa eşik gevşetilmez, kural kapalı kalır.
+  **SONUÇ v1 (11 Ara 03:0x): GEÇEMEDİ, koda yazılmadı.** BB (geliştirme) 19 adayın 14'ü düşüyor ve ayrım temiz (giyinik sahneler 0.000; Walt'ın yarı çıplak kareleri 0.23-0.99 kalıyor). Film sınavı: 134 adayda
+  72 veto / 543 sn; 24'ü VideoSkip süresiyle çakışıyor. Gerçek kaçak: Annihilation 1139/4 (yatakta çıplak omuz, sorular 0.034), City of God 1983/34 bikini (S1 bikiniyi sormuyor), Clockwork Orange
+  2354 müstehcen sanat, BR2049 çıplak heykeller. Kalanı çoğunlukla Flash Gordon "immodesty" (açık kostüm). DİKKAT: ilk karşılaştırma "çakışma 0" demişti, çünkü sonuc.json yanlış klasörde aranmıştı
+  (doğrusu out/ab/gen/<son>/<slug>). GoT ve Boys'un referansı hâlâ OKUNMADI (betik hatası), v2'den önce düzeltilmeli.
+- [ ] **ÖN KAYIT v2 (aynı veto, iki ek şart; eşik 0.10 aynı):** (a) çekimin ±60 sn'sinde güçlü atlama (freepik, rating, kiss, vlm_*, disref) yok; (b) S3: "bikini, açık kıyafet ya da çok çıplak ten gösteren
+  kadın var mı", S4: "cinsel içerikli/çıplak resim ya da heykel, ya da yatakta/küvette samimi iki kişi var mı", ikisi de ≤ 0.10. Önce BB'de: giyinik davet hâlâ düşüyor mu. Film seti artık GÖRÜLMÜŞ veri;
+  geçse bile açmadan önce hiç bakılmamış en az 10 aday daha gerekir (BB E06+ ya da yeni klip). Kabul v1 ile aynı: VideoSkip çakışması 0 sn, gözle çıplak/yarı çıplak kadın 0.
