@@ -120,10 +120,12 @@ def yuzsuz_kadin(ham: list | None, maske: list | None, alan: float | None, n: in
 # Ters yönün maskeli sorusu (vlm.erkek_maske_puanla → "erkek_m"): komşu kadın kırpıma girince düz soru erkeğe "kadın" diyor
 # (BB E04 4:40 Hank 0.97 → maskeli 0.02; masada Walt'ın sırtı 0.35 → 0.13). Karartma AÇAR: ön kayıt + korpus sınavı GECE_PLANI.
 ERKEK_MASKE = __import__("os").environ.get("KS_ERKEK_MASKE", "0") == "1"
+ERKEK_MASKE_ORT = 0.10
 
 
 def maske_erkek(p: list | None) -> bool:
-    return bool(p) and len(p) >= 3 and float(np.median(p)) <= ERKEK_VLM
+    # Yalnız medyan ≤ 0.25 korpusta kadın açtı (Annihilation 151: 0.57..0.14; Princess Bride 67: 0.36..0.09) → kararsız iz geçmez
+    return bool(p) and len(p) >= 3 and float(np.median(p)) <= ERKEK_MASKE_ORT and max(p) <= ERKEK_VLM
 
 
 def _face_gender(samples) -> str | None:
@@ -527,9 +529,9 @@ def prep_tesettur(analysis: dict, masks_=None, ccip=None, gomme: dict | None = N
                                  vlm_iz.get("yuzsuz_alan", {}).get(tid), len(tr["samples"]))):
             bodyg = "female"
         yz = vlm_iz.get("yuzlu", {}).get(tid)
-        if ERKEK_MASKE and (maske_erkek(vlm_iz.get("erkek_m", {}).get(tid))
-                            or (fg is None and vlm_erkek(yz) and "erkek_m" not in vlm_iz)):
-            # fg None da girer: yüz kareleri çelişince VLM cevabı hiç kullanılmıyordu (BB E04 4:33 Hank 251, beş kırpım 0.00)
+        if fg is None and vlm_erkek(yz):
+            fg = "male"         # yüz kareleri çelişince bu cevap hiç kullanılmıyordu (BB E04 4:33 Hank 251, beş kırpım 0.00)
+        if ERKEK_MASKE and maske_erkek(vlm_iz.get("erkek_m", {}).get(tid)):
             fg = bodyg = "male"
         if fg == "female" and (vlm_erkek(yz) or (YUZ_ZAYIF and vlm_erkek(vlm_iz.get("yuz_zayif", {}).get(tid)))):
             fg = "male"         # genderage karanlık yüzde erkeğe kadın diyor (BB 30:02 Jesse 2122, 0.05; v13 26:28 "bıyığı var")

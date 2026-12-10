@@ -213,8 +213,9 @@ def test_yuzsuz_kadin():
 
 def test_maske_erkek():
     from kolaysansur.gercek.prep import maske_erkek as m
-    assert m([0.02] * 5) and m([0.1, 0.1, 0.2, 0.5, 0.6])
-    assert not m([0.3] * 5) and not m([0.0, 0.0]) and not m(None)
+    assert m([0.02] * 5) and m([0.0, 0.1, 0.2])
+    assert not m([0.573, 0.267, 0.18, 0.144, 0.144])       # Annihilation 151: kadın
+    assert not m([0.0, 0.0, 0.0, 0.0, 0.4]) and not m([0.3] * 5) and not m([0.0, 0.0]) and not m(None)
 
 
 if __name__ == "__main__":

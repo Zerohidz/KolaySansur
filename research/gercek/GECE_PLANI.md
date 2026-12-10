@@ -1345,3 +1345,8 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   ÖN KAYIT: maske_erkek = ≥ 3 kırpım, medyan ≤ 0.25 → erkek. Sınav: vlm_iz.json'u olan bütün korpus klipleri (BB hariç).
   Kabul: açılan izler arasında TEK KADIN YOK (belirsiz iz kadın sayılır, yalnız yüz/saç/beden seçilemeyen parça hariç) ve
   yeni açılan atlanmış sahne yok. Aksi hâlde kapalı kalır.
+  SONUÇ: GEÇEMEDİ. 127 klipte 39 iz açıldı, atlama farkı 0, ama ≥ 2 kadın: Annihilation 151 (Lena, 0.18), Princess Bride 67 (iki kişilik maske,
+  kadının saçı, 0.15); Cinema Paradiso 196 şüpheli. Kapalı kalıyor. BB'deki 17/17 yanıltıcıydı.
+  ÖN KAYIT 2 (son deneme): medyan ≤ 0.10 VE en yüksek kırpım ≤ 0.25. Sınav: GoT S01E01 + The Boys S01E01 (bu soru orada hiç sorulmadı).
+  Kabul aynı: tek kadın yok, atlama farkı yok. Geçemezse bırakılır.
+  Ayrı hata düzeltmesi: fg None iken de "yuzlu" VLM cevabı kullanılır. E01-E05'te etkisi 3 iz: 251 Hank, 434 ve 899 Jesse.
