@@ -1393,4 +1393,8 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - [x] **Bölünen izler VLM adayı olamıyordu (11 Ara):** yuzlu_adaylari/erkek_adaylari bölmeden önceki izlere bakıyordu. BB E01 3:27 Walt (130/3508) ve E03 1701 açıldı, atlama aynı;
   E01 kısa render'da baş açık, beden kapalı. E03 1701 render'da görülmedi (VLM 0.04-0.27). Korpus ve GoT'ta yeni adaylar sorulmadı (_bitti 6).
 - [ ] BB E01 vlm_iz.json, sorular sorulmadan _bitti 9 olmuş; yazan bulunamadı. Sürüm 10 ile aşıldı.
-- [ ] BB E01 3:32.4-3:41.7 "sahipsiz" sebebiyle 9.3 sn atlanıyor (eski davranış); sahnede yalnız Walt varsa gereksiz olabilir, bakılacak.
+- [ ] BB E01 3:32.4-3:41.7 "sahipsiz" atlaması GEREKSİZ: çekim 43'te yalnız Walt var (132 + bölünen parçası 3509; kırpımında underwear 0.65-0.73, VLM kadın 0.01).
+  own_hits "çekimde kadın yok" = "sahibi yok" sayıyor. **ÖN KAYIT (11 Ara), yalnız gerçek mod:** sahne örneği sahipsiz sayılmaz, eğer en güçlü etiket iç çamaşırı
+  sınıfındaysa (çıplaklık etiketi ≥ OWNERLESS_MIN yoksa) VE aynı karede kadın sayılmayan bir izin kendi kırpımında iç çamaşırı ≥ 0.5 VE o izin VLM kadın ortancası ≤ 0.10.
+  VLM cevabı olmayan iz şartı geçmez. Sınav: 134 videoda açılan her atlama gözle (önce ben). Kabul: açılan çekimlerde kadın 0, çıplaklık 0, erkeğin bel-diz bandı her
+  örnek karede kapalı. Biri bile tutmazsa kural kapalı kalır.
