@@ -100,6 +100,12 @@ ALT_MASKE = os.environ.get("KS_AVRET_ALT_MASKE", "1") == "1"
 KIYAFET_SN = float(os.environ.get("KS_AVRET_KIYAFET_SN", "90"))   # iç çamaşırı sahnesi: tohumlar arası boşluk
 KIYAFET_VLM, KIYAFET_IZ, KIYAFET_YELEK, KIYAFET_KOT = 0.5, 0.3, 0.2, 0.2   # yelek/kot gürültüsü 0.15 (BB 126 yeşil gömlek + çıplak bacak Walt), Jesse 0.22-0.32
 KIYAFET_UC = 15.0
+# Giyinik üst + görünen iç çamaşırı sahnesi (VLM ic_gor kümesi): art arda ≥ IC_SAHNE_N çekim, aralarında ≤ IC_SAHNE_SN, en az biri
+# ≥ IC_SAHNE_EN. BB E01-E05 ölçümü: E01'in bilinen sahneleri, E04 banyo (15:55) ve sandık (34:53); E05'te hiç yok.
+IC_SAHNE_SN = float(os.environ.get("KS_AVRET_IC_SAHNE", "20"))   # 0: kapalı
+IC_SAHNE_N, IC_SAHNE_EN, IC_SAHNE_UC = 3, 0.5, 1.0
+IC_SAHNE_ALT = 0.01
+IC_SAHNE_YAKIN = 0.15   # maske kadrajın bu payından büyükse yakın plan (başsız): altı tümden kapanır
 GIYINIK_MIN_ORNEK = 3
 PANTOLON_VLM = float(os.environ.get("KS_AVRET_PANTOLON_VLM", "0.8"))   # vlm_pantolon.json kırpım eşiği
 KIYAFET_PANTOLON = 0.4   # BB 2155 pantolonlu Walt 0.43 (v13 28:10); iç çamaşırlı Walt izleri ≤ 0.29
@@ -359,6 +365,22 @@ def kiyafet_cekimleri(tohum: list, shots: list, fps: float, sn: float | None = N
                     (shots[k][0] - shots[sh][1] if d > 0 else shots[sh][0] - shots[k][1]) / fps <= uc:
                 ek.add(k); k += d
     return out | ek
+
+
+def ic_sahne_cekimleri(ic_gor: dict, shots: list, fps: float) -> set:
+    """VLM'in "iç çamaşırı görünüyor" dediği çekim kümelerinin (aradakiler dahil) çekimleri. ic_gor: {çekim: skor}."""
+    kume: list = []
+    for s in sorted(k for k, v in ic_gor.items() if v >= IC_GOR_ESIK):
+        if kume and (shots[s][0] - shots[kume[-1][-1]][1]) / fps <= IC_SAHNE_SN:
+            kume[-1].append(s)
+        else:
+            kume.append([s])
+    out: set = set()
+    for k in kume:
+        if len(k) >= IC_SAHNE_N and max(ic_gor[x] for x in k) >= IC_SAHNE_EN:
+            out |= kiyafet_cekimleri(k, shots, fps, sn=IC_SAHNE_SN, uc=IC_SAHNE_UC)
+    # Araya kurgulanan başka mekân / el yakın planı (BB E04 408-412 restoran 0.000-0.004); bacak yakın planları ≥ 0.04
+    return {x for x in out if ic_gor.get(x, 0) >= IC_SAHNE_ALT}
 
 
 def _giyinik(tr: dict) -> bool:
@@ -860,6 +882,18 @@ class Serit:
                 self.tam_yedek.add(t); self.vlm_ac.add(t)
                 for x in self.iz.get(t, []):
                     iz_acik[(t, x[3])] = True
+        # Gömlekli, pantolonu inik erkek (BB E04 15:53-16:26 banyo, uyluk yakın planı): "yalnız iç çamaşırı" sorusu hayır,
+        # yakın planda kalça/omuz yok → poz şeridi boş, çekimler arası karar da yayılmıyordu; uyluk 20 sn açıktı.
+        self.ic_sahne: set = set()
+        if IC_SAHNE_SN > 0 and IC_GOR_ESIK > 0 and vlm:
+            cek_ = ic_sahne_cekimleri({int(k): v.get("ic_gor", 0) for k, v in vlm.items()
+                                       if str(k).isdigit() and isinstance(v, dict)}, analysis["shots"], analysis["fps"])
+            for t, tr in analysis["tracks"].items():
+                if tr["shot"] not in cek_ or t in self.tam_yedek:
+                    continue
+                self.ic_sahne.add(t); self.tam_yedek.add(t); self.vlm_ac.add(t)
+                for x in self.iz.get(t, []):
+                    iz_acik[(t, x[3])] = True
         self.giyinik: set = set()
         self.veto_delen: set = set()   # (iz, çekim): giyinik imzasına rağmen ATR uyluk derisi gördü
         if GIYINIK_VETO:
@@ -1053,6 +1087,22 @@ class Serit:
             m[max(0, int((y1 - py) * o_)):int((y2 + py) * o_) + 1, max(0, int((x1 - px) * o_)):int((x2 + px) * o_) + 1] = False
         return m
 
+    def _alta_doldur(self, m: np.ndarray, t: str) -> np.ndarray:
+        """ic_sahne yakın planı: her sütunda maskenin üstünden kadrajın altına kadar dolu. Segmentasyon elleri ve gömleği
+        alıp alttaki uyluğu kişiye katmıyor (BB E04 16:07-16:10 tüp yakın planı)."""
+        if t not in self.ic_sahne or m.mean() < IC_SAHNE_YAKIN:
+            return m
+        return np.logical_or.accumulate(m, axis=0)
+
+    def _bas_gorunur(self, t: str, src: int) -> bool:
+        """Kafa kutusu olmayan karede baş kadrajda mı: en yakın pozda ≥ 3 baş noktası ve omuz (BB E04 16:15 eğilmiş Walt)."""
+        y = [x for x in self.iz.get(t, []) if x[3] == self.shot[src] and abs(x[0] - src) <= ARA_MAX]
+        if not y:
+            return False
+        kp = min(y, key=lambda x: abs(x[0] - src))[1]
+        g = kp[:5, 2] >= KP_GUVEN
+        return bool(g.sum() >= KAFA_POZ_NOKTA and kp[5:7, 2].max() >= KP_GUVEN and kp[:5, 2][g].mean() >= KAFA_POZ_GUVEN)
+
     def _alt_govde(self, t: str, i: int) -> bool:
         ss = self._ornek.get(t)
         if not ss:
@@ -1106,6 +1156,8 @@ class Serit:
         out, labels = None, None
         for k, c in enumerate(chars):
             t = str(c["track"])
+            # ic_sahne: başı görünen karede tüm beden yedeği yok (yüz yakın planında avret kadrajda değil), şerit yeter
+            yedek = t in self.tam_yedek and not (t in self.ic_sahne and (c["heads"] or self._bas_gorunur(t, src)))
             if t in self.odak:
                 if int(self.shot[src]) in self.odak[t]:
                     if labels is None:
@@ -1133,13 +1185,13 @@ class Serit:
                 out = m if out is None else out | m
                 continue
             if t not in self.iz:
-                if t in self.vlm_ac or t in self.tam_yedek:
+                if (t in self.vlm_ac or t in self.tam_yedek) and (yedek or t not in self.ic_sahne):
                     # Pozsuz kısa parça (1-2 örnek; kişi bölünmüş) VLM iç çamaşırı çekiminde: parçanın tüm maskesi
                     if labels is None:
                         labels = self.masks(src)
                         if labels is None:
                             return None
-                    m = self._bassiz(labels == k + 1, chars, t, src)
+                    m = self._alta_doldur(self._bassiz(labels == k + 1, chars, t, src), t)
                     self._kayit(t, src, m)
                     out = m if out is None else out | m
                 continue
@@ -1152,8 +1204,8 @@ class Serit:
             if kp is None and t in self.fr and not any(abs(self.fr[t] - src) <= ARA_MAX):
                 kp = self._kp(t, src, _kutu(m))
             if kp is None:
-                if t in self.tam_yedek:
-                    m2 = self._bassiz(m.copy(), chars, t, src)
+                if yedek:
+                    m2 = self._alta_doldur(self._bassiz(m.copy(), chars, t, src), t)
                     out = m2 if out is None else out | m2
                 continue
             if ALT_MASKE and t in self._ten and self._alt_govde(t, src):
@@ -1182,21 +1234,24 @@ class Serit:
                 # Poz hiç yok ama en yakın JoyTag örneği kalça/iç çamaşırı görüyor (arkadan külot yakın planı,
                 # BB 2496 sn): izin tüm maskesi (yakın planda kadrajın çoğu zaten avret bölgesi).
                 sm = m
-            if not sm.any() and t in self.tam_yedek:
-                sm = self._bassiz(m.copy(), chars, t, src)
+            if not sm.any() and yedek:
+                sm = self._alta_doldur(self._bassiz(m.copy(), chars, t, src), t)
             elif sm.any() and (t in self.tam_yedek or t in self.genis):
                 # Son çare izinde bant poz/segment hatasına karşı genişletilir (BB 3053.0: külot bandın solundan taşıyor)
                 ys_, xs_ = np.where(m)
                 kw = max(3, int(0.25 * (xs_.max() - xs_.min()))) | 1; kh = max(3, int(0.08 * (ys_.max() - ys_.min()))) | 1
+                ham_ust = int(np.where(sm.any(axis=1))[0].min())
                 sm = cv2.dilate(sm.astype(np.uint8), np.ones((kh, kw), np.uint8)).astype(bool) & \
                     cv2.dilate(m.astype(np.uint8), np.ones((kh, kw), np.uint8)).astype(bool)
+                if t in self.ic_sahne and not yedek:
+                    sm[:ham_ust] = False              # yüz görünüyor: yukarı büyüyen bant çeneyi kesiyordu (BB E04 16:17)
                 # Bel altı tamamı: oturan kişide uyluk kameraya uzanıyor, poz şeridi uylukta bitiyordu (BB 0:31 sürücü)
                 ust_ = int(np.where(sm.any(axis=1))[0].min())
-                if (t in self.tam_yedek and kp[13:17, 2].max() <= UYLUK_DIZ_ZAYIF
+                if (yedek and kp[13:17, 2].max() <= UYLUK_DIZ_ZAYIF
                         and (ust_ - int(ys_.min())) > 0.40 * max(int(ys_.max() - ys_.min()), 1)):
                     # Eğilen/yakın plan son çare izi (BB 1:18 Walt): dizler yokken alt kenara sıkışan kısmi şerit
                     # tam_yedek'i engelleyip kalça/gövde üstünü açık bırakmasın
-                    sm |= self._bassiz(m.copy(), chars, t, src)
+                    sm |= self._alta_doldur(self._bassiz(m.copy(), chars, t, src), t)
                 else:
                     sm[ust_:] |= m[ust_:]
             if sm.any():

@@ -192,6 +192,15 @@ def test_kimlik_kaymasi():
     assert _kimlik_kaymasi({"frames": frames2, "tracks": json.loads(json.dumps(tracks))}, fl2) == []
 
 
+def test_ic_sahne():
+    from kolaysansur.gercek.avret import ic_sahne_cekimleri
+    sh = [(i * 100, i * 100 + 99) for i in range(12)]       # 25 fps: 4'er sn
+    ig = {2: 0.3, 3: 0.05, 4: 0.6, 5: 0.0, 6: 0.3}          # 3 tohum; 3 ara çekim (bacak), 5 başka mekân
+    assert ic_sahne_cekimleri(ig, sh, 25.0) == {2, 3, 4, 6}
+    assert ic_sahne_cekimleri({2: 0.3, 4: 0.6}, sh, 25.0) == set()              # iki tohum yetmez
+    assert ic_sahne_cekimleri({2: 0.3, 4: 0.4, 6: 0.3}, sh, 25.0) == set()      # güçlü cevap yok
+
+
 if __name__ == "__main__":
     n = 0
     for ad, f in sorted(globals().items()):

@@ -1320,3 +1320,8 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Sonuç: E01 1084 kare / 54 çekim; ayar yapılmayan E02-E04'te 244 kare / 14 çekim, tabloda yanlış açılma yok. Riskli 8 çekim sık
   örneklendi: yüz, boyun, omuz; avret yok. Kalan kusur: 49:08 kol, 50:01 patlama ışığı. Uzak/küçük başların bir kısmı kapalı kalır.
   E04'ün süren render'ında YOK (donmuş kod); E04'e etkisi yalnız 13 kare, yeniden render gerektirmez. E01 için odak render yapılmadı.
+- E04 çıktı denetimi (10 Ara): bütün çıktı ~1.5 sn'de bir kareyle gözle tarandı (2398 kare). Otomatik denetim (erkek_bant_denetim,
+  ic_sahne) 11 aday verdi, hiçbiri kaçak değildi; asıl kaçağı (banyo, uyluk yakın planı) hiçbiri görmedi. E04 ONAYLANMADI.
+  Kural: avret.ic_sahne (KS_AVRET_IC_SAHNE=20). VLM ic_gor ≥ 0.25 olan ≥ 3 çekim, ara ≤ 20 sn, en yüksek ≥ 0.5 → kümenin ic_gor ≥ 0.01
+  çekimlerinde baş görünmeyen karede tüm maske (büyükse altı da dolu), baş görünende bel altı. E04 13 çekim 1052 kare, E02 5 çekim 269 kare
+  (Walt gömlek + külot), E03/E05 0; bant_regresyon 16/16. Önce/sonra: tools/ic_sahne_tablo.py.
