@@ -1240,11 +1240,15 @@ class Serit:
                 # Son çare izinde bant poz/segment hatasına karşı genişletilir (BB 3053.0: külot bandın solundan taşıyor)
                 ys_, xs_ = np.where(m)
                 kw = max(3, int(0.25 * (xs_.max() - xs_.min()))) | 1; kh = max(3, int(0.08 * (ys_.max() - ys_.min()))) | 1
-                ham_ust = int(np.where(sm.any(axis=1))[0].min())
+                # Büyütmeden önceki üst kenar, sütun sütun (bant eğik olabilir); bandın olmadığı sütunda en üst satır
+                ham_ust = np.where(sm.any(axis=0), sm.argmax(axis=0), np.where(sm.any(axis=1))[0].min())
                 sm = cv2.dilate(sm.astype(np.uint8), np.ones((kh, kw), np.uint8)).astype(bool) & \
                     cv2.dilate(m.astype(np.uint8), np.ones((kh, kw), np.uint8)).astype(bool)
                 if t in self.ic_sahne and not yedek:
-                    sm[:ham_ust] = False              # yüz görünüyor: yukarı büyüyen bant çeneyi kesiyordu (BB E04 16:17)
+                    # Yüz görünüyor: yukarı büyüyen bant çeneyi kesiyordu (BB E04 16:17)
+                    ham_ust = cv2.erode(ham_ust.astype(np.float32)[None, :], np.ones((1, 9), np.uint8))[0]   # dar yarık kalmasın
+                    alt_ = np.arange(sm.shape[0])[:, None] >= ham_ust[None, :]
+                    sm = (sm | m) & alt_
                 # Bel altı tamamı: oturan kişide uyluk kameraya uzanıyor, poz şeridi uylukta bitiyordu (BB 0:31 sürücü)
                 ust_ = int(np.where(sm.any(axis=1))[0].min())
                 if (yedek and kp[13:17, 2].max() <= UYLUK_DIZ_ZAYIF
@@ -1252,7 +1256,7 @@ class Serit:
                     # Eğilen/yakın plan son çare izi (BB 1:18 Walt): dizler yokken alt kenara sıkışan kısmi şerit
                     # tam_yedek'i engelleyip kalça/gövde üstünü açık bırakmasın
                     sm |= self._alta_doldur(self._bassiz(m.copy(), chars, t, src), t)
-                else:
+                elif t not in self.ic_sahne:             # ic_sahne'de bel altı yukarıda sütun sınırıyla dolduruldu
                     sm[ust_:] |= m[ust_:]
             if sm.any():
                 self._serit_son[t] = (src, int(self.shot[src]), sm)
