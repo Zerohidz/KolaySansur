@@ -1332,3 +1332,6 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   0.92/0.74, E03 48 Jesse 0.83/0.85). Maske alanı ayırıyor: doğrular ≤ 0.078, yanlış sırtlar ≥ 0.106 (E02-E04).
   ÖN KAYIT (E01 sonucu görülmeden): kadın = [n ≥ 5, ham ≥ 0.80, maskeli ≥ 0.70, alan < 0.09] VEYA [n ≥ 3, ham ≥ 0.90, maskeli ≥ 0.80].
   Kabul: E01'de ana karakter erkek kapanmaz ve kadın sayısı erkekten fazla. Eşikler E01'e bakıp değiştirilirse yeni sınav filmi gerekir.
+  SONUÇ 1: E01 sınavı GEÇEMEDİ (uzakta küçücük Walt 71 ve 3112, kareli gömlekli öğrenci 554/603 kadın sayıldı). Doğru: 545, 599, 2429, 2446.
+  ÖN KAYIT 2: aynı kural + alan ≥ 0.02 (yanlışların hepsi altındaydı). Sınav: BB E05 + Catch Me If You Can 4443, About Time 2004/2697,
+  Airplane 2633, Brooklyn 3849, Crash 1127. Kabul: ana karakter erkek kapanmaz VE kadın ≥ 2 × erkek. Geçemezse bu yol bırakılır.

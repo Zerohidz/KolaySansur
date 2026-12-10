@@ -89,6 +89,8 @@ def main() -> None:
             print(f"  VLM puanı (öpüşme / iç çamaşırı, {'GPU' if vg else 'CPU'})…", file=sys.stderr)
             vlm.puanla(args.work, gpu=vg)
             vlm.iz_puanla(args.work, gpu=vg)
+            if os.environ.get("KS_YUZSUZ", "0") == "1":
+                vlm.yuzsuz_puanla(args.work, gpu=vg)
             vlm.kulup_puanla(args.work, gpu=vg)
             vlm.samimi_puanla(args.work, gpu=vg)
             vlm.ic_kadin_puanla(args.work, gpu=vg)

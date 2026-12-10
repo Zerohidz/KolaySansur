@@ -201,6 +201,16 @@ def test_ic_sahne():
     assert ic_sahne_cekimleri({2: 0.3, 4: 0.4, 6: 0.3}, sh, 25.0) == set()      # güçlü cevap yok
 
 
+def test_yuzsuz_kadin():
+    from kolaysansur.gercek.prep import yuzsuz_kadin as y
+    assert y([0.87] * 5, [0.78] * 5, 0.074, 9)            # BB E04 47
+    assert not y([0.88] * 5, [0.14] * 5, 0.05, 17)        # E04 28: komşudaki kadın
+    assert not y([0.92] * 5, [0.74] * 5, 0.211, 8)        # E02 1155: ön planda Walt
+    assert y([0.91] * 3, [0.82] * 3, 0.298, 3)            # E04 1287: büyük ama emin
+    assert not y([0.95] * 5, [0.90] * 5, 0.004, 7)        # E01 71: uzakta küçücük Walt
+    assert not y([0.87] * 5, [0.78] * 5, None, 9) and not y(None, None, None, 9)
+
+
 if __name__ == "__main__":
     n = 0
     for ad, f in sorted(globals().items()):

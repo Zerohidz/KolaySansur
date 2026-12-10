@@ -386,7 +386,7 @@ def iz_puanla(work: str | Path, gpu: bool = False) -> Path:
     return out_p
 
 
-def _iz_sor(work: Path, a: dict, out: dict, out_p: Path, isler: list, gpu: bool) -> None:
+def _iz_sor(work: Path, a: dict, out: dict, out_p: Path, isler: list, gpu: bool, kirp=_iz_kirp) -> None:
     import cv2
     if not isler:
         return
@@ -395,7 +395,7 @@ def _iz_sor(work: Path, a: dict, out: dict, out_p: Path, isler: list, gpu: bool)
         try:
             cap = cv2.VideoCapture(a["source"])
             for k, t, soru, n, pay in isler:
-                out[k][t] = [round(p_yes(url, j, soru), 3) for j in _iz_kirp(work, a, t, cap, n, pay)]
+                out[k][t] = [round(p_yes(url, j, soru), 3) for j in kirp(work, a, t, cap, n, pay)]
                 out_p.write_text(json.dumps(out))
         finally:
             pr.terminate()
@@ -496,6 +496,88 @@ def erkek_yuz_puanla(work: str | Path, gpu: bool = False) -> Path:
     _iz_sor(work, a, out, out_p, [("erkek_yuz", t, KADIN_SORU, 5, 0.15) for t in erkek_yuz_adaylari(work)
                                   if t not in out["erkek_yuz"]]
             + [("yuz_zayif", t, KADIN_SORU, 5, 0.15) for t in yuz_zayif_adaylari(work) if t not in out["yuz_zayif"]], gpu)
+    out_p.write_text(json.dumps(out))
+    return out_p
+
+
+def _iz_kirp_maske(work: Path, analysis: dict, t: str, cap, n: int = 5, pay: float = 0.0) -> list[bytes]:
+    """_iz_kirp gibi ama kişi maskesinin dışı gri: kırpıma giren komşu cevabı belirlemesin (BB E04 iz 28: yanındaki
+    kadın yüzünden 0.88, maskeli 0.14)."""
+    import cv2
+    import numpy as np
+    sira = lambda f: [i for i, c in enumerate(analysis["frames"][f].get("chars", [])) if str(c["track"]) == t]
+    tr = analysis["tracks"][t]
+    fs = [f for f in range(tr["first"], tr["last"] + 1) if "dup" not in analysis["frames"][f] and sira(f)
+          and (work / "masks" / f"{f:06d}.png").exists()]
+    if len(fs) > n:
+        fs = [fs[round(i * (len(fs) - 1) / (n - 1))] for i in range(n)]
+    out = []
+    for f in fs:
+        lab = cv2.imread(str(work / "masks" / f"{f:06d}.png"), cv2.IMREAD_GRAYSCALE)
+        cap.set(cv2.CAP_PROP_POS_FRAMES, f)
+        ok, img = cap.read()
+        if lab is None or not ok:
+            continue
+        m = cv2.resize((lab == sira(f)[0] + 1).astype(np.uint8), (img.shape[1], img.shape[0]), interpolation=cv2.INTER_NEAREST)
+        m = cv2.dilate(m, np.ones((15, 15), np.uint8))
+        ys, xs = np.nonzero(m)
+        if len(xs):
+            img[m == 0] = 128
+            out.append(cv2.imencode(".jpg", img[ys.min():ys.max() + 1, xs.min():xs.max() + 1])[1].tobytes())
+    return out
+
+
+YUZSUZ_H = 0.12          # iz yüksekliği (kadraj oranı) alt sınırı
+YUZSUZ_SOR = 0.70        # maskeli soru yalnız düz puanı bunu geçen izlere
+
+
+def yuzsuz_adaylari(work: Path) -> list[str]:
+    """Kararın erkek bıraktığı, yüzü hiç görülmeyen, ≥ 3 örnekli izler (BB'de bölüm başı 188-293)."""
+    import numpy as np
+    an = json.loads((work / "analysis.json").read_text())
+    from ..video import _split_identity_switch
+    _split_identity_switch(an, np.load(work / "ccip.npy") if (work / "ccip.npy").exists() else None)
+    fl = _isaretli(work)
+    return [t for t, tr in an["tracks"].items()
+            if t not in fl and len(tr.get("samples", [])) >= 3 and not any("yas" in x["tags"] for x in tr["samples"])
+            and float(np.median([x.get("h", 0) for x in tr["samples"]])) >= YUZSUZ_H]
+
+
+def yuzsuz_puanla(work: str | Path, gpu: bool = False) -> Path:
+    """yuzsuz_adaylari → vlm_iz.json "yuzsuz" (düz kırpım), "yuzsuz_m" (kişi dışı gri), "yuzsuz_alan" (ortanca maske
+    alanı / kadraj). prep.yuzsuz_kadin kullanır (KS_YUZSUZ). iz_puanla'dan sonra çağrılır; eksikleri sorar."""
+    import cv2
+    import numpy as np
+    from ..video import _split_identity_switch
+    from .prep import YUZSUZ_ALT
+    work = Path(work)
+    out_p = work / "vlm_iz.json"
+    out = json.loads(out_p.read_text()) if out_p.exists() else {}
+    for k in ("yuzsuz", "yuzsuz_m", "yuzsuz_alan"):
+        out.setdefault(k, {})
+    a = json.loads((work / "analysis.json").read_text())
+    _split_identity_switch(a, np.load(work / "ccip.npy") if (work / "ccip.npy").exists() else None)
+    if not out.get("_yuzsuz_bitti"):
+        # Önce alan (bedava): çok küçük figür sorulmaz, cevabı kullanılmıyor
+        for t in yuzsuz_adaylari(work):
+            if t in out["yuzsuz_alan"]:
+                continue
+            al = []
+            for x in a["tracks"][t]["samples"]:
+                f = a["frames"][x["frame"]].get("dup", x["frame"])
+                k = [i for i, c in enumerate(a["frames"][f].get("chars", [])) if str(c["track"]) == t]
+                lab = cv2.imread(str(work / "masks" / f"{f:06d}.png"), cv2.IMREAD_GRAYSCALE) if k else None
+                if lab is not None:
+                    al.append(float((lab == k[0] + 1).mean()))
+            if al:
+                out["yuzsuz_alan"][t] = round(float(np.median(al)), 4)
+        out_p.write_text(json.dumps(out))
+        _iz_sor(work, a, out, out_p, [("yuzsuz", t, KADIN_SORU, 5, 0.15) for t, al in out["yuzsuz_alan"].items()
+                                      if al >= YUZSUZ_ALT and t not in out["yuzsuz"]], gpu)
+    gecen = [t for t, v in out["yuzsuz"].items() if v and float(np.median(v)) >= YUZSUZ_SOR and t in a["tracks"]]
+    _iz_sor(work, a, out, out_p, [("yuzsuz_m", t, KADIN_SORU, 5, 0.0) for t in gecen if t not in out["yuzsuz_m"]], gpu,
+            _iz_kirp_maske)
+    out["_yuzsuz_bitti"] = 1
     out_p.write_text(json.dumps(out))
     return out_p
 

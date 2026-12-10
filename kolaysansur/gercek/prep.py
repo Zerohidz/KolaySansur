@@ -100,6 +100,23 @@ def vlm_erkek(p: list | None) -> bool:
     return bool(p) and len(p) >= 3 and sum(x <= ERKEK_VLM for x in p) >= 0.75 * len(p)
 
 
+# Yüzü hiç görülmeyen, erkek sayılan iz (vlm.yuzsuz_puanla): düz kırpım + kişi dışı gri kırpım, ikisi de "kadın" demeli.
+# Ön plandaki bulanık sırtı iki soru da ayıramıyor (BB E02 37:54 Walt 0.92/0.74, E03 1:16 Jesse 0.83/0.85) → alan sınırı;
+# büyük iz ancak çok emin cevapla. 10 Ara 2026, ön kayıt GECE_PLANI.
+YUZSUZ = __import__("os").environ.get("KS_YUZSUZ", "0") == "1"
+# Alt sınır: uzak plandaki küçücük figürde cevap rastgele (BB E01 2:07 Walt, alan 0.004, 0.95/0.90).
+YUZSUZ_N, YUZSUZ_HAM, YUZSUZ_MASKE, YUZSUZ_ALT, YUZSUZ_ALAN = 5, 0.80, 0.70, 0.02, 0.09
+YUZSUZ_EMIN_N, YUZSUZ_EMIN_HAM, YUZSUZ_EMIN_MASKE = 3, 0.90, 0.80
+
+
+def yuzsuz_kadin(ham: list | None, maske: list | None, alan: float | None, n: int) -> bool:
+    if not ham or not maske or len(ham) < 3 or len(maske) < 3 or alan is None or alan < YUZSUZ_ALT:
+        return False
+    h, m = float(np.median(ham)), float(np.median(maske))
+    return ((n >= YUZSUZ_N and h >= YUZSUZ_HAM and m >= YUZSUZ_MASKE and alan < YUZSUZ_ALAN)
+            or (n >= YUZSUZ_EMIN_N and h >= YUZSUZ_EMIN_HAM and m >= YUZSUZ_EMIN_MASKE))
+
+
 def _face_gender(samples) -> str | None:
     """İz düzeyinde yüz cinsiyeti: yüz örneklerinde (1girl − 1boy) ortalaması. Tek tek "kesin" kare yanılabiliyor
     (GoT 27:30 uzun saçlı Bran: çoğu kare erkek, bir kare genderage 'kesin kadın' → izin tamamı kadın sayılıyordu).
@@ -496,6 +513,10 @@ def prep_tesettur(analysis: dict, masks_=None, ccip=None, gomme: dict | None = N
         ez = vlm_iz.get("erkek", {}).get(tid)
         if fg is None and bodyg != "male" and (vlm_erkek(ez) or (ERKEK_YUZ and vlm_erkek(vlm_iz.get("erkek_yuz", {}).get(tid)))):
             bodyg = "male"      # kırpımda "kadın mı" ≤ 0.25: A United Kingdom adam 472, GoT 7051/7647 (2026-11-29)
+        if (YUZSUZ and fg is None and bodyg == "male" and tid not in rs_male
+                and yuzsuz_kadin(vlm_iz.get("yuzsuz", {}).get(tid), vlm_iz.get("yuzsuz_m", {}).get(tid),
+                                 vlm_iz.get("yuzsuz_alan", {}).get(tid), len(tr["samples"]))):
+            bodyg = "female"
         yz = vlm_iz.get("yuzlu", {}).get(tid)
         if fg == "female" and (vlm_erkek(yz) or (YUZ_ZAYIF and vlm_erkek(vlm_iz.get("yuz_zayif", {}).get(tid)))):
             fg = "male"         # genderage karanlık yüzde erkeğe kadın diyor (BB 30:02 Jesse 2122, 0.05; v13 26:28 "bıyığı var")
