@@ -1414,3 +1414,5 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   ve açılmamalı: düğün gecesi, Drogo elbiseyi çıkarmaya başlıyor. Eski atlama yanlış sebepleydi (gömleksiz Drogo = topless). Bu yüzden cevaplar vlm_iz.json'a İŞLENMEDİ.
 - [ ] **Soyunma / yatak öncesi sahne (GoT 55:47-56:51):** çekimlerde opus ≤ 0.25, yatak ≤ 0.05, kadın giyinik; hiçbir sinyal tutmuyor. Aday: VLM'e çekim dizisi üzerinden "biri diğerini soyuyor mu".
   Yeni filmlerde yuzlu zaten sorulduğu için bu boşluk BUGÜNKÜ kodda var. Çözülmeden cevaplar korpusa işlenmez.
+  DÜZELTME (11 Ara 02:3x): VideoSkip'in iki listesi de (vs_384, vs_5791) 55:47-56:51'i atlamıyor, "nudity" tam 56:51'de başlıyor; o andan sonrası bizde de atlanıyor. Bakılan 33 karede
+  çıplaklık yok, Daenerys giyinik. Yani "açılmamalı" kesin değil: kullanıcı kararı (çıplaklık öncesi gergin soyunma girişi atlansın mı). Karar gelene kadar güvenli taraf: cevaplar işlenmez.
