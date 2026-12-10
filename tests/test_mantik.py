@@ -218,6 +218,13 @@ def test_maske_erkek():
     assert not m([0.0, 0.0, 0.0, 0.0, 0.4]) and not m([0.3] * 5) and not m([0.0, 0.0]) and not m(None)
 
 
+def test_kanitli_araliklar():
+    from kolaysansur.gercek.avret import kanitli_araliklar as k
+    v = {str(i): {"ic": 0.0, "ic_gor": 0.0} for i in range(20)}
+    v["3"]["ic"] = 0.9; v["12"].pop("ic_gor")
+    assert k({2, 3, 4, 7, 8, 11, 12}, v, 0.25) == {2, 3, 4, 11, 12}     # 7-8 kanıtsız; 11-12'de soru sorulmamış
+
+
 if __name__ == "__main__":
     n = 0
     for ad, f in sorted(globals().items()):

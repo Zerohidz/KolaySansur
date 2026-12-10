@@ -1353,3 +1353,8 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   SONUÇ 2: GEÇTİ, varsayılan AÇIK. GoT 82 soru → 0 açılış; The Boys 82 → 1 (1255, takım elbiseli adam); kadın 0, atlama farkı 0. Zayıf yanı:
   görülmemiş veride tek açılış var. Korpusun 2321 sorusunda sıkı kural 11 iz açar, hepsi erkek (eşik bu veriye bakılarak sıkıldı).
   BB kazancı: E04 253 Hank, E02 388/397 uzun saçlı öğrenci. Walt'ın masadaki sırtı (268/277, 0.13) sıkı eşikle açılmıyor.
+- [x] **İç çamaşırı sahnesi VLM kanıtı ister (KS_AVRET_KIYAFET_KANIT=0.25, 10 Ara):** yalnız JoyTag tohumlu aralık giyinik kalabalığı göğüsten aşağı
+  karartıyordu (BB E02 sınıf 125-143, en yüksek 0.011; E04 masa 75-87, en yüksek 0.114). Kesintisiz aralıkta hiçbir çekimde max(ic, ic_gor) ≥ 0.25
+  yoksa aralık iptal; sorulmamış çekim varsa kalır. Denetim: BB E01-E05 → 2 aralık, 30 kare gözle, hepsi giyinik. Korpus+GoT+Boys 129 video, aralığı
+  olan 47, iptal 2 (Argo 2226, Princess Bride 4899), 54 kare gözle, hepsi giyinik. bant_regresyon 16/16. DİKKAT: ilk denetim korpusta yalnız
+  avret.json'u olan 32 klibi görmüştü; "0 iptal" sonucu oradan geliyordu.

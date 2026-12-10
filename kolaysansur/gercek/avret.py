@@ -100,6 +100,9 @@ ALT_MASKE = os.environ.get("KS_AVRET_ALT_MASKE", "1") == "1"
 KIYAFET_SN = float(os.environ.get("KS_AVRET_KIYAFET_SN", "90"))   # iç çamaşırı sahnesi: tohumlar arası boşluk
 KIYAFET_VLM, KIYAFET_IZ, KIYAFET_YELEK, KIYAFET_KOT = 0.5, 0.3, 0.2, 0.2   # yelek/kot gürültüsü 0.15 (BB 126 yeşil gömlek + çıplak bacak Walt), Jesse 0.22-0.32
 KIYAFET_UC = 15.0
+# Aralıkta en az bir çekimde VLM kanıtı (ic ya da ic_gor) bu kadar olmalı; yalnız JoyTag tohumlu aralık gürültü çıkıyor
+# (BB E02 9:35-11:22 sınıf: 19 çekimde en yüksek 0.011, giyinik 100+ iz göğüsten aşağı kararıyordu). 0: kapalı. 10 Ara.
+KIYAFET_KANIT = float(os.environ.get("KS_AVRET_KIYAFET_KANIT", "0.25"))
 # Giyinik üst + görünen iç çamaşırı sahnesi (VLM ic_gor kümesi): art arda ≥ IC_SAHNE_N çekim, aralarında ≤ IC_SAHNE_SN, en az biri
 # ≥ IC_SAHNE_EN. BB E01-E05 ölçümü: E01'in bilinen sahneleri, E04 banyo (15:55) ve sandık (34:53); E05'te hiç yok.
 IC_SAHNE_SN = float(os.environ.get("KS_AVRET_IC_SAHNE", "20"))   # 0: kapalı
@@ -365,6 +368,23 @@ def kiyafet_cekimleri(tohum: list, shots: list, fps: float, sn: float | None = N
                     (shots[k][0] - shots[sh][1] if d > 0 else shots[sh][0] - shots[k][1]) / fps <= uc:
                 ek.add(k); k += d
     return out | ek
+
+
+def kanitli_araliklar(cek: set, vlm: dict, esik: float) -> set:
+    """cek'in kesintisiz parçalarından, hiçbir çekiminde max(ic, ic_gor) ≥ esik olmayanı atar. Çekimlerinden birinin VLM
+    cevabı yoksa parça kalır (kanıt yokluğu değil, soru yokluğu)."""
+    out: set = set()
+    parca: list = []
+    for sh in sorted(cek) + [None]:
+        if parca and (sh is None or sh != parca[-1] + 1):
+            v = [vlm.get(str(k)) for k in parca]
+            if any(not isinstance(x, dict) or "ic_gor" not in x for x in v) or \
+                    max(max(x.get("ic", 0), x["ic_gor"]) for x in v) >= esik:
+                out |= set(parca)
+            parca = []
+        if sh is not None:
+            parca.append(sh)
+    return out
 
 
 def ic_sahne_cekimleri(ic_gor: dict, shots: list, fps: float) -> set:
@@ -874,6 +894,8 @@ class Serit:
             tohum_ = sorted(set(tohum_) | {tr["shot"] for tr in analysis["tracks"].values()
                                            if len(tr.get("samples") or []) >= 3 and md_(tr, ("underwear",)) >= KIYAFET_IZ})
             self.kiyafet: set = kiyafet_cekimleri(tohum_, shots_, fps_)
+            if vlm and KIYAFET_KANIT > 0:
+                self.kiyafet = kanitli_araliklar(self.kiyafet, vlm, KIYAFET_KANIT)
             for t, tr in analysis["tracks"].items():
                 if tr["shot"] not in self.kiyafet or not tr.get("samples"):
                     continue
