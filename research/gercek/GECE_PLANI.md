@@ -1072,36 +1072,36 @@ olduğuna göre: bikini gibi göğüs/kalça yarı açıksa atla; atlet + dize k
   dolu kutuya kırpma; baş payı ve _cekirdek (tam kare maske!) bunu kullanıyor. Döngü 114 → 98.7 sn, 2001 kare BİT BİT aynı.
 
 ## KULLANICI GERİ BİLDİRİMİ v13 (2 Ara 20:51) — kaynak zamanları eşlendi (scratchpad esle13.py, v13 karesi ↔ kaynak)
-- [ ] A v13 1:10 (kaynak 1:39.5, çekim 30, iz 48/49/51 işaretsiz): Jesse gereksiz kararıyor.
-- [ ] B v13 1:18 (1:47.5, çekim 32, iz 56): Walt'ın popo bölgesi neredeyse açık, bant eksik; civarda sürekli titreme →
+- [x] A v13 1:10 (kaynak 1:39.5, çekim 30, iz 48/49/51 işaretsiz): Jesse gereksiz kararıyor.
+- [x] B v13 1:18 (1:47.5, çekim 32, iz 56): Walt'ın popo bölgesi neredeyse açık, bant eksik; civarda sürekli titreme →
       bant tutmuyorsa tam beden.
-- [ ] C v13 1:25 (1:54.5, çekim 33): Jesse hâlâ karartılıyor (pantolonu var).
-- [ ] D Görüntü #2 (külot görünüyor), #3 (bacaklar görünüyor) — aynı RV sahnesi, zaman verilmedi.
-- [ ] E v13 3:34 (4:14.3, çekim 47, iz 136 İŞARETSİZ): yatakta kadın tamamen karartmasız. "İyiydik bu konuda?" → regresyon mu?
-- [ ] F v13 4:34 / 4:37 (5:14-5:17, çekim 60, iz 155-157 işaretsiz): kadın kolu, saçı açık.
-- [ ] G v13 4:41 (5:21.3, çekim 62, iz 165 kadin 0.89): ızgara (kafes) arkasındaki kadın sansürsüz. KULLANICI: "büyük sorun, yoğunlaş".
+- [x] C v13 1:25 (1:54.5, çekim 33): Jesse hâlâ karartılıyor (pantolonu var).
+- [x] D Görüntü #2 (külot görünüyor), #3 (bacaklar görünüyor) — aynı RV sahnesi, zaman verilmedi.
+- [x] E v13 3:34 (4:14.3, çekim 47, iz 136 İŞARETSİZ): yatakta kadın tamamen karartmasız. "İyiydik bu konuda?" → regresyon mu?
+- [x] F v13 4:34 / 4:37 (5:14-5:17, çekim 60, iz 155-157 işaretsiz): kadın kolu, saçı açık.
+- [x] G v13 4:41 (5:21.3, çekim 62, iz 165 kadin 0.89): ızgara (kafes) arkasındaki kadın sansürsüz. KULLANICI: "büyük sorun, yoğunlaş".
 - [ ] H v13 6:47 (7:27.3, çekim 98, iz 586 kadin 0.62): erkek öğrenci kız sanılıp karartılmış.
 Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect".
 - [ ] I Görüntü #9 = v13 12:15.2 (kaynak 13:03.4, çekim 176 parti): arkadaki sarışın kadın 1387 işaretsiz (yüzü adamın
       arkasında, yalnız saç; kadin_skor −0.03, long_hair 0); sağ alttaki kadının (1384) bacağı sahipsiz bölgede açık.
-- [ ] J v13 17:49 (kaynak 21:17.1-21:21.5) atlandı: VideoSkip "sex 2" = Walt oto yıkamada istifa ederken kasığını tutma
+- [x] J v13 17:49 (kaynak 21:17.1-21:21.5) atlandı: VideoSkip "sex 2" = Walt oto yıkamada istifa ederken kasığını tutma
       hareketi (21:19). Kullanıcı "atlanmamalıydı belki de" → KARAR SORULDU (kaba el hareketi atlansın mı).
 - E/F teşhis: KARIŞIK İZ. Takip Skyler'i ve Walt'ı aynı ize bağlıyordu (136: ilk 15 örnek kadin_skor +0.04, 200 kare
   boşluk, sonra Walt −0.02; 156: Walt eli + Skyler saçı); JoyTag 0.8'e çıkmadığı için kimlik bölmesi tetiklenmiyor →
   iz ortancası erkek. ÇÖZÜM video._govde_kesim (beden skoru bölmesi, yalnız güvenli yön, ikinci geçiş numaralandırma,
   uzun saç ya da güçlü skor şartı; kardeş devam bağı yok; kadın parçası 3 örnekle sayılır). BB 7 bölme, kırpımla
   denetlendi (Walt 749 / el parçası elendi). 155 saatli kol: UZUV_KADIN 0.015→0.009 (BB'de yalnız 155 eklendi).
-- [ ] K Görüntü #10: camdan atlayan adamın (kırmızı iç çamaşırı) bacakları anlık açık.
-- [ ] L v13 26:28: bıyıklı Jesse kadın sanılıp karartılmış.
-- [ ] M v13 ~28:10: pantolonlu Walt karartılmış.
+- [x] K Görüntü #10: camdan atlayan adamın (kırmızı iç çamaşırı) bacakları anlık açık.
+- [x] L v13 26:28: bıyıklı Jesse kadın sanılıp karartılmış.
+- [x] M v13 ~28:10: pantolonlu Walt karartılmış.
 - A/C teşhis: Jesse izi 51/65 JoyTag "ten" ortancası 0.12-0.13 (TEN_ETIKET_ESIK 0.1) → ten_iz → komşu çekim zinciri
   (Walt'ın iç çamaşırlı çekiminden) → tam_yedek: baş hariç tüm beden.
-- [ ] N v13 29:09 gereksiz atlama (?)
-- [ ] O v13 30:51 Walt göbek-diz bandı gereksiz (pantolonlu)
-- [ ] P v13 36:23 (#11) anlık açılma, karanlık yakın plan bacak
-- [ ] Q v13 44:44/44:46 (#12/#13) çölde iç çamaşırlı Walt bacak açık
-- [ ] R v13 45:17 (#14) iç çamaşırlı Walt, bant kısmi; 45:38 (#15) RV sürerken bacak tamamen açık
-- [ ] S v13 49:06 (#16) uzakta yürüyen iç çamaşırlı Walt karartmasız
+- [x] N v13 29:09 gereksiz atlama (?)
+- [x] O v13 30:51 Walt göbek-diz bandı gereksiz (pantolonlu)
+- [x] P v13 36:23 (#11) anlık açılma, karanlık yakın plan bacak
+- [x] Q v13 44:44/44:46 (#12/#13) çölde iç çamaşırlı Walt bacak açık
+- [x] R v13 45:17 (#14) iç çamaşırlı Walt, bant kısmi; 45:38 (#15) RV sürerken bacak tamamen açık
+- [x] S v13 49:06 (#16) uzakta yürüyen iç çamaşırlı Walt karartmasız
 - L teşhis (2 Ara): genderage karanlık Jesse'ye kadın (0.05); normalizasyon/bıyık etiketi reddedildi (hafıza
   genderage-karanlik). Kalan yol: kadın işaretli yüzlü izlere VLM cinsiyet doğrulaması (GPU).
 - 2. bölüm: kaynak s01e02.mkv 0 bayt (seçmeli torrent). İndirme VPN ister → kullanıcıya soruldu.
@@ -1363,3 +1363,5 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   0.06-0.97 salınıyor, cinsiyeti gözle de belirsiz; kural yok. Açık kalan: 734/738/722/726, kadraj payı %1-3, 0.1-1.2 sn.
 - [x] **BB E04 v2 (kod 0ee559d) onaylandı, 10 Ara:** v1'in taranmış 2398 karesiyle yerelde karşılaştırma: açılan yalnız 4:33, 5:48-6:38, 23:30 (giyinik
   erkek); kapanan banyo 14:46-15:23. Render 80 dk, denetimlerle toplam 1 sa 41 dk. Kalan kusurlar .denetim notunda. Yeniden render'da tam göz taraması yok.
+- [x] **tools/nokta_regresyon.py (10 Ara akşam):** kullanıcının bildirdiği 25 nokta (BB E01/E02/E04), K/A beklentisiyle. Şimdi bozulan 0;
+  gece kuralları kapatılınca 4 nokta düşüyor (pozitif kontrol). v13 listesinden açık kalan: H (7:27 öğrenci, iz 586), I (13:03 sarışın, iz 1387).
