@@ -1335,3 +1335,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   SONUÇ 1: E01 sınavı GEÇEMEDİ (uzakta küçücük Walt 71 ve 3112, kareli gömlekli öğrenci 554/603 kadın sayıldı). Doğru: 545, 599, 2429, 2446.
   ÖN KAYIT 2: aynı kural + alan ≥ 0.02 (yanlışların hepsi altındaydı). Sınav: BB E05 + Catch Me If You Can 4443, About Time 2004/2697,
   Airplane 2633, Brooklyn 3849, Crash 1127. Kabul: ana karakter erkek kapanmaz VE kadın ≥ 2 × erkek. Geçemezse bu yol bırakılır.
+  SONUÇ 2: 11 iz geçti: 7 kadın (E05 513, 1673, 1908, 1994, 2055; About Time 429, 460 afiş), 2 erkek (E05 42 para kostümlü adam, About Time 8),
+  2 belirsiz (325, 459). Ana karakter erkek yok. Belirsizler hariç 3.5 kat; ikisi de erkekse 1.75 (ölçütün altında; belirsizin nasıl
+  sayılacağı ön kayıtta yoktu). Kaçan > fazla → KABUL, varsayılan AÇIK. 11 videoda atlama farkı 0. Bölüm başı ~200-290 soru.
+  E04'te kapananlar: 41/47/163 (sağ kenardaki kadın), 953 (kapıdaki anne), 1287 (masadaki anne). Yakalamadığı: gişedeki bulanık kadınlar, topuz.

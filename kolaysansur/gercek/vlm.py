@@ -697,3 +697,7 @@ if __name__ == "__main__":
         print(ic_gor_iz_puanla(x.work, gpu=not x.cpu), file=sys.stderr)
     else:
         print((ic_kadin_puanla if x.ic_kadin else iz_puanla if x.iz else puanla)(x.work, gpu=not x.cpu), file=sys.stderr)
+        if x.iz:
+            from kolaysansur.gercek import prep
+            if prep.YUZSUZ:
+                yuzsuz_puanla(x.work, gpu=not x.cpu)

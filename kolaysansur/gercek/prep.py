@@ -103,7 +103,7 @@ def vlm_erkek(p: list | None) -> bool:
 # Yüzü hiç görülmeyen, erkek sayılan iz (vlm.yuzsuz_puanla): düz kırpım + kişi dışı gri kırpım, ikisi de "kadın" demeli.
 # Ön plandaki bulanık sırtı iki soru da ayıramıyor (BB E02 37:54 Walt 0.92/0.74, E03 1:16 Jesse 0.83/0.85) → alan sınırı;
 # büyük iz ancak çok emin cevapla. 10 Ara 2026, ön kayıt GECE_PLANI.
-YUZSUZ = __import__("os").environ.get("KS_YUZSUZ", "0") == "1"
+YUZSUZ = __import__("os").environ.get("KS_YUZSUZ", "1") == "1"
 # Alt sınır: uzak plandaki küçücük figürde cevap rastgele (BB E01 2:07 Walt, alan 0.004, 0.95/0.90).
 YUZSUZ_N, YUZSUZ_HAM, YUZSUZ_MASKE, YUZSUZ_ALT, YUZSUZ_ALAN = 5, 0.80, 0.70, 0.02, 0.09
 YUZSUZ_EMIN_N, YUZSUZ_EMIN_HAM, YUZSUZ_EMIN_MASKE = 3, 0.90, 0.80
