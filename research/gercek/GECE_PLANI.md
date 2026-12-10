@@ -1361,3 +1361,5 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - [x] **Bulanık küçük baş, RED (10 Ara, BB E04 23:09-23:38 banka):** maskeli KADIN_SORU ters ayırıyor: erkek 720/732/733/753/754 ortanca 0.63-0.72,
   kadın 722/726/734/738/741 0.37-0.52. "Uzun saçlı kadın başı mı" sorusu hepsine ~0. Gişe görevlisi (764/721/746) düz ve maskeli soruda
   0.06-0.97 salınıyor, cinsiyeti gözle de belirsiz; kural yok. Açık kalan: 734/738/722/726, kadraj payı %1-3, 0.1-1.2 sn.
+- [x] **BB E04 v2 (kod 0ee559d) onaylandı, 10 Ara:** v1'in taranmış 2398 karesiyle yerelde karşılaştırma: açılan yalnız 4:33, 5:48-6:38, 23:30 (giyinik
+  erkek); kapanan banyo 14:46-15:23. Render 80 dk, denetimlerle toplam 1 sa 41 dk. Kalan kusurlar .denetim notunda. Yeniden render'da tam göz taraması yok.
