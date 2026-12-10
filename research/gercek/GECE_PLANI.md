@@ -1406,3 +1406,11 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   **SONUÇ (11 Ara 01:25): GEÇTİ, KS_ERKEK_SAHIP=1.** 134 videoda yalnız BB E01'de 5 atlama açıldı (1:00, 3:32, 3:48, 46:43, 52:38; ~39 sn), yeni atlama 0. Beşi de kısa render'da
   görüldü (66 kare): yalnız Walt (46:43'te arabadaki iki erkek de), kadın/çıplaklık 0, bel-diz kapalı. SINIR: olumlu örneklerin hepsi tek oyuncu; başka filmde faydası gösterilmedi,
   yalnız zararı görülmedi. Filmlerin çoğunda ilgili izlere VLM sorulmamış olabilir, sayılmadı.
+- [ ] **ÖN KAYIT, eksik yuzlu/erkek soruları (11 Ara 01:4x, cevaplar görülmeden):** korpus, GoT ve Boys _bitti 6'da kalmış; "yuzlu" hiç sorulmamış, bölünen parçalar aday olmamış. Sorulur,
+  cevap ayrı dosyada (out/gercek/nokta/eksik_cevap.json), kural ve eşik değişmez. Bakılacak: açılan her iz (mevcut prep kuralıyla K→A). Kabul: açılanlarda açıkça kadın ≤ %5 ve
+  çıplak/yarı çıplak kadın 0. Tutmazsa "yuzlu" yolu maskeli onay (maske_erkek) şartına bağlanır ve yeniden ölçülür. Atlama farkı ayrıca yazılır.
+  SONUÇ (11 Ara 02:2x): 94 videoda 594 soru (15'i bölünme hatası, kalanı hiç sorulmamış). 106 iz açıldı, kapanan 0. Gözle hepsi: açıkça kadın 0, çıplak kadın 0 (birkaçı el/eşya ya da seçilemeyen
+  karanlık siluet). Viserys, Flash, Drogo boşuna kararıyormuş. İz ölçütü GEÇTİ. ATLAMA FARKI: Annihilation ve City of God'da süre farkı 0 (üst üste binen kayıt); GoT 55:47-56:51 (64 sn) AÇILIYOR
+  ve açılmamalı: düğün gecesi, Drogo elbiseyi çıkarmaya başlıyor. Eski atlama yanlış sebepleydi (gömleksiz Drogo = topless). Bu yüzden cevaplar vlm_iz.json'a İŞLENMEDİ.
+- [ ] **Soyunma / yatak öncesi sahne (GoT 55:47-56:51):** çekimlerde opus ≤ 0.25, yatak ≤ 0.05, kadın giyinik; hiçbir sinyal tutmuyor. Aday: VLM'e çekim dizisi üzerinden "biri diğerini soyuyor mu".
+  Yeni filmlerde yuzlu zaten sorulduğu için bu boşluk BUGÜNKÜ kodda var. Çözülmeden cevaplar korpusa işlenmez.
