@@ -1478,3 +1478,10 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   yazınca deneme render'ları eskiyi kapattı ve "taşan saçın %62-100'ü görünüyor" ölçümü çıktı; varsayılan ayarla aynı yerlerde %3-28 (kenar). v1'in "yaygın kusur" yorumu yanlıştı: ham yüz maskesine bakılmıştı, render'a değil.
   Gerçek kalan: E05 8223 (5:43), ovalin çoğunluğu (%60) kadının izinde olduğu için mevcut kural da açıyor; kısa süreli, açık kusur.
   Ders: yeni sabit/ortam değişkeninden önce adı grep'le; kusuru önce varsayılan render çıktısında ölç, sonra kural yaz.
+- **Saç denetimi (11 Ara 08:xx), `tools/acik_ten.py --sac`:** açılan sahnelerin varsayılan render'ında 333 kare, 98 bulgu; ızgaraya giren ilk 60'ın yarıya yakını erkek/temiz yüz. Gerçek: Skyler'ın perçemi yüz açıklığında
+  (E05 4:50, 5:42, 5:58, en uzunu 6:12) ve sırtı dönük kadının saçı (E05 5:45.8, 5:43 ile aynı kusur).
+- [x] **ÖN KAYIT, KS_SAC_KARANLIK 30 → 26 (11 Ara):** 6:12'de Skyler'ın yüz ortancası 28-29, eşiğin hemen altında → saç çıkarma kapalı. #19'un karanlık kafaları 10-25. Sınav: E05 6:12 iki ayarla render;
+  BB E01-E05 48 karede bir, ortancası 26-30 ve kutusu ≥ 120 px yüzlerde maske önce/sonra. Kabul: 6:12'de görünen saç ≥ %50 azalır; bakılan yüzlerin ≤ %10'unda göz/burun/ağız kapanır; ardışık kare IoU ortancası 0.03'ten fazla düşmez.
+  **SONUÇ (11 Ara): GEÇEMEDİ, eşik 30 kaldı.** 6:12'de görünen saç 63005 → 38796 px (−%38, şart −%50). Bölüm taraması 320 sn sınırında kesildi: yalnız E01-E02 (102 yüz, 4'ünün maskesi ≥ %3 değişiyor);
+  E03-E05 ve titreme ölçülmedi. Kalan saçın nedeni ayrılmadı (olası: 12 karelik muafiyet tutma, ayrıştırıcının perçemi eksik bulması).
+- [ ] Kusur: Skyler'ın perçemi yüz açıklığında (E05 4:50, 5:42, 5:58, 6:12); yüz açıklığı genel mekanizması olduğu için atlanmayan başka sahnelerde de beklenir, ölçülmedi.

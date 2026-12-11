@@ -1,7 +1,7 @@
-"""Odak render denetimi: sansürlü parçada hâlâ görünen, işaretsiz bir kişiye ait olmayan kol/bacak teni (ATR).
+"""Odak render denetimi: sansürlü parçada hâlâ görünen, işaretsiz bir kişiye ait olmayan kol/bacak teni ya da saç (ATR).
 
 tools/odak.py'nin --list ve --tmp'si ile çalışır; s<NN>.mp4 parçasını kaynağın aynı karesiyle karşılaştırır.
-Kullanım: PYTHONPATH=. python tools/acik_ten.py --list X.json --tmp DIR -o IZGARA.jpg [--adim 12]
+Kullanım: PYTHONPATH=. python tools/acik_ten.py --list X.json --tmp DIR -o IZGARA.jpg [--adim 12] [--sac]
 Çıkış: her bulgu bir satır + asıl/sansürlü tam boy kırpım çiftleri. "kare" sayısı 0 ise sonuç geçersizdir.
 """
 import argparse
@@ -21,7 +21,9 @@ ap.add_argument("--tmp", required=True)
 ap.add_argument("-o", required=True)
 ap.add_argument("--adim", type=int, default=12)
 ap.add_argument("--alan", type=float, default=0.0006, help="kare alanına oran")
+ap.add_argument("--sac", action="store_true", help="ten yerine saç (ATR 2)")
 a = ap.parse_args()
+SINIF = (2,) if a.sac else None      # None: kisisiz.TEN
 
 g, onbellek, bulgu, kirp = Giysi(), {}, [], []
 kare = kayik = 0
@@ -55,7 +57,7 @@ for m, e in enumerate(json.loads(Path(a.list).read_text())):
             L = cv2.resize(L, (G, H), interpolation=cv2.INTER_NEAREST)
             ch = an["frames"][sr].get("chars") or []
             serbest = np.isin(L, [q + 1 for q, x in enumerate(ch) if str(x["track"]) not in isaretli])
-        ten = ((parcali(g, im) > 0) & gor & ~serbest & (im.max(2) > 30)).astype(np.uint8)
+        ten = ((parcali(g, im, SINIF) > 0) & gor & ~serbest & (im.max(2) > 30)).astype(np.uint8)
         ten = cv2.morphologyEx(ten, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
         c, lab, st, _ = cv2.connectedComponentsWithStats(ten)
         for q in range(1, c):
