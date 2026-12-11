@@ -1522,3 +1522,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   sahibi kesin değil) kutuyla kapandı. 12:50 Walt kadın sanılıyordu → elle_erkek (yalnız iz 1333 açıldı, sahne farkı yok). 171'de parmak kaldıran kol Hank'in, kutu koyma: önce çekimi baştan sona izle.
   E05 6:12 Skyler'ın kâkülü (yüz 7 sn boyunca hareketli, kutu yüzü de keser) açık duruyor. 6:13'te Walt'ın arkasındaki beyaz kazaklı erkek, sorun yok.
   Kutuya "hepsi" seçeneği (neden'den sonra): o kutuda erkek istisnası yok. 12:53 ve 13:03'te maske, kadının bacağını/kolunu arkadaki kot gömlekli erkeğe (fg male) yapıştırdığı için istisna uzvu açık bırakıyordu.
+- **E04 17:38-18:33 elle kutular (11 Ara):** Skyler'ın eli 17:47-17:49 (kalkarken) ve 18:21-18:24 (masada), sandalye çubukları arasındaki kıyafet (3 çekim), 18:28-18:33 duvardaki fotoğraflar (Walt önüne geçince iz kopuyor, uzun saçlı
+  kadının saçı açılıyordu). Kısa render'larda kapandı. Kalan: 17:50 ve 18:23 perçem/şakak saçı.
+- [ ] **acik_ten.py kör noktası:** 18:22.5 masadaki el (kadrajın ~%12 genişliği) açıktı, 6 karede bir taramada bulgu olarak ÇIKMADI (gözle büyütürken görüldü). Yani "E04 açılan yerler denetlendi" kaydı eksiksiz sayılmaz.
+  Sırada: aracın bu kareyi neden elediğini bul (ATR sınıfı mı, alan/parlaklık eşiği mi, "işaretsiz kişiye ait" sayılması mı), düzelt, bu kare pozitif kontrol olsun, sonra açılan yerleri yeniden tara.
