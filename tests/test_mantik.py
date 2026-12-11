@@ -267,6 +267,22 @@ def test_erkek_ic_sahibi():
     assert erkek_ic_sahibi(a(er), {"frame": 0, "tags": {"panties": 0.77, "nude": 0.75}}) is None
 
 
+def test_atlama_haric():
+    import json, tempfile
+    from pathlib import Path
+    from kolaysansur.video import atlama_haric
+    k = lambda a, b, *r: {"start": a, "end": b, "action": "skip", "reasons": list(r)}
+    sc = [k(10, 20, "nude:0.55", "komsu_3:0.00"), k(12, 14, "kiss:0.70"), k(15, 18, "nude:0.50", "freepik_x1:0.93"), k(18, 40, "nude:0.50"),
+          k(13, 14, "disref:vs:sex")]
+    with tempfile.TemporaryDirectory() as d:
+        assert atlama_haric(sc, d) == sc
+        (Path(d) / "atlama_haric.json").write_text(json.dumps([[9, 21, "davet"]]))
+        assert atlama_haric(sc, d) == sc[1:]
+        kop = {**k(0, 20, "karma:0-30sn"), "shot": None, "start_frame": 0, "end_frame": 480}
+        (r,) = atlama_haric([kop], d)
+        assert (r["start"], r["end"], r["end_frame"]) == (0, 9, 216)
+
+
 if __name__ == "__main__":
     n = 0
     for ad, f in sorted(globals().items()):

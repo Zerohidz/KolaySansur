@@ -1431,3 +1431,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - [ ] **ÖN KAYIT v2 (aynı veto, iki ek şart; eşik 0.10 aynı):** (a) çekimin ±60 sn'sinde güçlü atlama (freepik, rating, kiss, vlm_*, disref) yok; (b) S3: "bikini, açık kıyafet ya da çok çıplak ten gösteren
   kadın var mı", S4: "cinsel içerikli/çıplak resim ya da heykel, ya da yatakta/küvette samimi iki kişi var mı", ikisi de ≤ 0.10. Önce BB'de: giyinik davet hâlâ düşüyor mu. Film seti artık GÖRÜLMÜŞ veri;
   geçse bile açmadan önce hiç bakılmamış en az 10 aday daha gerekir (BB E06+ ya da yeni klip). Kabul v1 ile aynı: VideoSkip çakışması 0 sn, gözle çıplak/yarı çıplak kadın 0.
+  **SONUÇ v2 (11 Ara 03:2x): GEÇEMEDİ.** 86 v1 vetosundan 25'i geçti (BB 12, film 13); VideoSkip çakışması 42.5 sn, ikisi gerçek (Clockwork heykeli, BR2049 çıplak heykeller: S4 0.001-0.002).
+  Otomatik veto yok. v3 denenmeyecek; model müstehcen sanatı görmüyor.
+- [x] **Gözle onaylı istisna (atlama_haric.json):** VLM vetosu yalnız ÖNERİ; aralığın kareleri gözle görülünce WORK/atlama_haric.json'a yazılır, yalnız zayıf sebepli atlamaları düşürür (video.atlama_haric).
+  BB aralıkları: research/gercek/atlama_haric_bb.json (2-2.4 sn'de bir kare, 160+ kare görüldü). Yeni bölümde akış: zayif → veto_sor → gözle → dosya.

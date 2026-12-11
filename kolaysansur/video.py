@@ -13,6 +13,7 @@ Karar mantığı (gençlere yönelik: kaçırmak, fazla sansürden kötü):
 from __future__ import annotations
 
 import json
+import re
 import queue
 import shutil
 import threading
@@ -1126,6 +1127,33 @@ def erkek_ic_sahibi(analysis: dict, s: dict) -> str | None:
     return None
 
 
+# Gözle onaylı istisna bile bunları düşüremez: yalnız etiket gürültüsünden (nude, nipples, nudenet, bathtub...) ve ona bağlı kayıtlar düşer.
+HARIC_ZAYIF = re.compile(r"^(sahipsiz:)?(nude|nipples|topless|bottomless|kare_nude|underwear_only|bathtub|nudenet(_x\d+)?):|^(komsu|devam)_|^(sekans|karma):")
+
+
+def atlama_haric(scenes: list, work: str | Path) -> list:
+    """WORK/atlama_haric.json [[bas_sn, son_sn, "neden"], ...]: kareleri gözle görülüp onaylanmış gereksiz atlamalar. Tümüyle aralıkta kalan
+    ve bütün sebepleri HARIC_ZAYIF olan atlama düşer; güçlü sebepli (freepik, kiss, vlm_*, disref, sozlu...) kayıt her zaman kalır."""
+    p = Path(work) / "atlama_haric.json"
+    if not p.exists():
+        return scenes
+    ar = [(float(x[0]), float(x[1])) for x in json.loads(p.read_text())]
+    out = []
+    for s in scenes:
+        if s["action"] != "skip" or not s["reasons"] or not all(HARIC_ZAYIF.match(r) for r in s["reasons"]):
+            out.append(s)
+        elif any(a <= s["start"] and s["end"] <= b for a, b in ar):
+            continue
+        elif (c := next(((a, b) for a, b in ar if s["start"] < a < s["end"] <= b), None)) and s.get("shot") is None \
+                and all(r.startswith(("karma:", "sekans:")) for r in s["reasons"]):
+            # Uzun köprü kaydının (BB E05 41:30-42:53) yalnız onaylı SON kısmı kırpılır; baş kısmı atlanmaya devam eder
+            fps = (s["end_frame"] - s["start_frame"]) / max(s["end"] - s["start"], 1e-6)
+            out.append({**s, "end": c[0], "end_frame": s["start_frame"] + int(round((c[0] - s["start"]) * fps))})
+        else:
+            out.append(s)
+    return out
+
+
 def erkek_ic_dus(analysis: dict, scenes: list, flagged: dict) -> list:
     """Yalnız ic_seksi ile atlanan çekimde kadın işareti yoksa ve iç çamaşırı örneklerinin ≥ 3'ü ve ≥ %75'inin sahibi erkekse
     (erkek_ic_sahibi) atlama ve ona bağlı komşular düşer. Tek karede sahip bulunamaması (BB E01 43: 6 örneğin 1'i) bozmaz."""
@@ -1882,6 +1910,8 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
                                                                  for r in s_["reasons"]))]
     if ERKEK_SAHIP and analysis.get("_vlm_iz"):
         scenes = erkek_ic_dus(analysis, scenes, flagged)
+    if work is not None:
+        scenes = atlama_haric(scenes, work)
     out_ = {"level": level_name, "scenes": scenes, "flagged_tracks": flagged}
     if disref_bilgi:
         out_["disref"] = disref_bilgi
