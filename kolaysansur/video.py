@@ -3020,7 +3020,9 @@ PROFIL_MUAF = __import__("os").environ.get("KS_PROFIL_MUAF", "0") == "1"   # pro
 PROFIL_OVAL = float(__import__("os").environ.get("KS_PROFIL_OVAL", "1.0"))  # 0 = kapalı; elips ölçeği
 SAC_MUAF_TUT = int(__import__("os").environ.get("KS_SAC_MUAF_TUT", "12"))   # 0 = kapalı
 PROFIL_BURUN = 0.5   # burnun göz aralığı dışına taşması (göz aralığı katı); #25 profilleri ≥0.98  # kutu genişliği payı; 0 = kapalı
-SAC_KARANLIK = float(__import__("os").environ.get("KS_SAC_KARANLIK", "30"))  # yüz kutusu gri ortancası; altında saç çıkarılmaz (#19 kafalar 10-25, Airplane #7 36-60)
+# 30 → 0 (11 Ara): karanlık yüzde saç çıkarmama muafiyeti kapalı. Yüz çekirdeği göz/burun/ağzı zaten açık tutuyor; muafken
+# kâkül ve şakak saçı saniyelerce açıktı (BB E03 15:28, E05 6:12). 11 karanlık klip (#19 dahil): titreme farkı ≤ 0.008.
+SAC_KARANLIK = float(__import__("os").environ.get("KS_SAC_KARANLIK", "0"))
 FACE_HOLD_SAC = 0.3      # taşınacak maskenin bu payı şimdiki karede saç etiketliyse tutulmaz
 FACE_PARSE_DROP = 0.5    # maske alanı son sağlamın bu payının altına düşerse "çöktü"
                       # yanıp sönüyordu (Mentalist 0:31; 0:30-0:32'de yüzlerin %15'i bu durumda)
