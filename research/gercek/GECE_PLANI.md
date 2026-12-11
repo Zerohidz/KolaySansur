@@ -1465,3 +1465,12 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   E03 14:59 bacak zaten kapanıyor. Render'da açık kalan gerçek parçalar: E02 6:41/7:00 bardağın ardında ön kol, E02 36:08/36:19 ön kol şeridi, E03 18:13 yan aynada kol yansıması.
   E02 36:13-36:32 istisnası bu yüzden GERİ ALINDI (önceki "temiz" notu yanlıştı, 290 px'lik karede şerit görünmemişti). Ders: açılan sahne denetiminde kare küçültülmeden, maske kenarındaki tene bakılmalı.
 - [ ] Kusur: yukarıdaki üç yerde ön kol parçası (E02 6:41-7:01, E02 36:08, E03 18:13); atlanmıyor, mevcut videolarda da var.
+- **Açılan sahnelerin ikinci denetimi (11 Ara 06:2x), `tools/acik_ten.py`:** sansürlü odak render'da görünen, işaretsiz kişiye ait olmayan kol/bacak teni. Pozitif kontrol 4/4. Açılan 11 sahnede 222 kare, 46 bulgu:
+  kırpımlarda kadın teni görülmedi (Walt, erkek elleri, yüz, nesne). Araç yalnız ten arar, saç aramaz.
+- [x] **ÖN KAYIT, erkek yüzü kadının saçını açıyor (11 Ara):** E05 5:43 (kare 8223): sarılan kadının saçı arkasındaki Walt'ın yüz ovali kadının maskesine taşıyor (oval payı kadın 0.60, Walt 0.38) → saç görünüyor.
+  Kural: yüz maskesinde fg erkek işaretsiz iz payı ≥ 0.25 ve 5 anahtar noktanın ≥ 2'si o izde → maskenin işaretli izlere düşen kısmı açılmaz. Sınav: BB E01-E05, atlanmayan karelerden 24'te bir, işaretli payı ≥ 0.05 olanlar.
+  Kabul: E05 8223 yakalanır; kuralın girdiği yüzlerin ≥ %90'ı gerçekten erkek yüzü; kadının kendi yüzünün kapandığı durum ≤ 2. Değilse kapalı.
+  **SONUÇ (11 Ara 07:xx): GEÇEMEDİ.** 8223 yakalanmadı (5 noktanın 1'i erkek izinde); 191 yüzden bakılan 144'ünde en az 26'sı kısmen örtülü kadının KENDİ yüzü. Kusur ise yaygın: erkek ovali kadın saçına taşıyor (E05 9:22, 10:15-10:41...).
+- [ ] **ÖN KAYIT v2, kafa kutusuyla sahiplik (11 Ara):** yüz kutusunun işaretsiz fg erkek kafasıyla IoU'su E, işaretli iz kafasıyla K. E ≥ 0.40 ve E > K → yüz maskesinin işaretli izlere düşen kısmı açılmaz. Eşik BB'de seçildi
+  (26 kadın yüzünde en yüksek E 0.34; BB'de 67/191 yüz girer), BB sınav sayılmaz. Sınav: GoT S01E01 + korpustan BB/GoT dışı 40 klip, 24 karede bir. Kabul: ≥ 30 örnek, erkek yüzü ≥ %95, kadının kendi yüzü kapanan ≤ 1.
+  Kapsamadığı: E05 8223 (iki kafa kutusu da yok, E=K=0); o kaçak ayrıca açık kalır.
