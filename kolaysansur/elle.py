@@ -46,13 +46,22 @@ def maske(kayitlar: list[tuple], t: float, w: int, h: int, hepsi: bool = False) 
 AD_ERKEK = "elle_erkek.json"
 
 
-def erkek_izleri(analysis: dict, masks, work: str | Path, giyinik: bool = False) -> set[str]:
+AD_KADIN = "elle_kadin.json"
+
+
+def kadin_izleri(analysis: dict, masks, work: str | Path) -> set[str]:
+    """WORK/elle_kadin.json: elle_erkek ile aynı biçim, tersi: noktadaki iz baştan sona yetişkin kadın sayılır. Kalabalıkta küçük ya da
+    kısmen görünen kadın erkek sayılıp korunuyordu (BB E04 0:37, E05 9:14, 11 Ara). İzde bir ara erkek de varsa o da kararır."""
+    return erkek_izleri(analysis, masks, work, ad=AD_KADIN)
+
+
+def erkek_izleri(analysis: dict, masks, work: str | Path, giyinik: bool = False, ad: str = AD_ERKEK) -> set[str]:
     """WORK/elle_erkek.json: [[saniye, x, y, "neden", "giyinik"?], ...] (x, y kareye oran) → o pikseldeki iz numaraları. Numara yerine nokta
     yazılır, yeniden analizde numaralar değişir. Noktada kimse yoksa hata: kayıt eskimiş demektir, sessizce geçilirse
     başka birinin saçı açılabilir ya da düzeltme kaybolur. Aynı kişi için her çekime ayrı kayıt gerekir.
     giyinik=True: yalnız "giyinik" yazılı kayıtlar (avret bandı almaz: iç çamaşırlı Walt'ın sahnesindeki ceketli adam tümden
     kararıyordu, BB E01 48:18). Yalnız bel-diz arası görünmeyen ya da pantolonlu olduğu gözle görülen kişiye yazılır."""
-    p = Path(work) / AD_ERKEK
+    p = Path(work) / ad
     if not p.exists():
         return set()
     out = set()
@@ -64,6 +73,6 @@ def erkek_izleri(analysis: dict, masks, work: str | Path, giyinik: bool = False)
         lab = masks(i)
         q = int(lab[int(y * lab.shape[0]), int(x * lab.shape[1])]) if lab is not None else 0
         if not q:
-            raise ValueError(f"{AD_ERKEK}: {t} sn ({x}, {y}) noktasında kişi yok")
+            raise ValueError(f"{ad}: {t} sn ({x}, {y}) noktasında kişi yok")
         out.add(str(analysis["frames"][i]["chars"][q - 1]["track"]))
     return out

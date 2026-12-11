@@ -1596,4 +1596,13 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   E01 12:42–12:45 Gomez'in arkasındaki sarışın kadının saçı; E02 14:29–14:49 Skyler'ın dizüstü başındaki elleri ve bacağı; E02 14:48.5–14:49.6 ekrandaki ikinci kadın resmi ve çizim (atlamadan hemen önce).
   Belirsiz, açık: E01 7:14 mor çantalı, yüzü görünmeyen öğrenci (0.7 sn). Alanı %2'nin altındaki izlere (E01 599, E02 172, E03 223, E04 281) bakılmadı.
 - ARAÇ TUZAĞI: `odak.py` atlamaya değen kısa aralığı genişletir; klibin ilk karesi range[0] olmayabilir. Çıktıdan zaman okurken önce `out/gercek/nokta/hiza.py` ile hizala (73. listede 1.4 sn kayma kutu çalışmıyor sandırdı).
-- [ ] Aynı denetim: E05 (yalnız tarama).
+- [x] Aynı denetim: E05, aşağıda.
+- **E05 işaretsiz kişi denetimi (11 Ara):** yüzsüz 397 iz ızgarada, 40'ı büyütülerek; yüzlü 662 izden 37 şüpheli. Elle kapatılan: 4:15 Skyler'ın ayna tutan eli; 11:01–13:54 arkadaki şallı kişi (kadın olabilir, 10 çekim); 11:05 uzun etekli, 13:09 baldırı açık garson; 8:43 beyaz gömlekli örgülü kadın.
+  Ters yönde: 8:41–8:55 giyinik dört erkeğin bel altı kararıyordu ("giyinik" işareti).
+- **YÜZLÜ İZ TARAMASININ KÖR NOKTASI:** `yuzlu.py` son etikete bakar; prep.py iz kararını her örneğe yazdığı için (0.2/0.8) ham kadın kanıtı görünmez. E01–E05'te 2457 erkek izin etiketi böyle; ham `analysis.json`'da kadın ortancası ≥0.5 ya da tepe ≥0.8 olan 402 iz ayrıca tarandı
+  (`ezik.py`, `ezik_goster.py`; 102'si kare alanının %0.4'ünden küçük, bakılmadı). 300'ünden 9 kişi açıkta kalmış kadın/kız: E02 9:12 portre, 10:34 öğrenci; E04 0:37 toplantı; E05 4:34, 5:13, 9:09, 9:14–9:25, 12:32 (iki kişi).
+  Pozitif kontrol 1703 (8:43) tepe 0.71 ile bu eşiğin ALTINDA kalıyor: tarama eksiksiz değil.
+- **Yeni: `elle_kadin.json`** (`research/gercek/elle_kadin_bb.json`, `tools/elle_yaz.py`): noktadaki iz baştan sona kadın sayılır. Kutu, erkek sayılan izin piksellerini koruduğu için bu kişileri kapatamıyordu. Karar farkı: yalnız 9 iz eklendi, atlama süresi değişmedi.
+- [ ] `ezik.py` eşiğini düşür (ortanca ≥0.3 ya da tepe ≥0.6): 1703'ü de yakalayan ikinci tarama.
+- **E05 maske düşüşü taraması bitti (11 Ara, yalnız tarama):** 8025 kare, 71 çekim. En büyük 24 aday ve renksiz izler bakıldı; kadına ait olabilecek 4 yer (24:11, 24:36, 40:46, 40:58) kısa render'da kapalı, kaçak yok. Kalan 47 küçük adaya bakılmadı.
+- **E02 10:34** uzun saçlı erkek öğrenci açıldı. **E05 40:51–41:02** sarılan oğlanın başı kararıyordu: kadının baş çevresi payı (BAS_PAY) ona taşıyordu. Pay artık elle erkek onaylı kişinin maskesine taşmaz (video.py); başka kimseyi etkilemez. Arkasında küçük bir siyah hale kaldı.

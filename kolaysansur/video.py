@@ -1259,9 +1259,10 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
         if vp_ is not None and vp_.exists():
             analysis["_vlm_iz"] = json.loads(vp_.read_text())
         if work is not None:
-            from .elle import erkek_izleri
+            from .elle import erkek_izleri, kadin_izleri
             analysis["_elle_erkek"] = sorted(erkek_izleri(analysis, masks_ or _Masks(Path(work)), work))
             analysis["_elle_giyinik"] = sorted(erkek_izleri(analysis, masks_ or _Masks(Path(work)), work, giyinik=True))
+            analysis["_elle_kadin"] = sorted(kadin_izleri(analysis, masks_ or _Masks(Path(work)), work))
         prep_tesettur(analysis, masks_, ccip, gomme)
         level = _replace(level, min_char_height=min(level.min_char_height, MIN_CHAR_H))
 
@@ -3894,6 +3895,10 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
                 # Baş çevresi payı (kullanıcı 30 Kas 23:15, #25 son kare): maske kenarından taşan ince saç telleri ve
                 # tüyler. Karartılan her başın çevresinde maske dışa doğru BAS_PAY × kutu genişliği büyütülür; yüz
                 # açıklığı sonra çıkarıldığı için yüz küçülmez. Yalnız başın genişletilmiş kutusu içinde.
+                # Elle erkek onaylı kişinin maskesine taşmaz (BB E05 40:58: baş kutusu sarılan oğlanı da kapsıyor, başı kararıyordu)
+                on_ = set(analysis.get("_elle_erkek", ()))
+                onayli = [q + 1 for q, c in enumerate(frames_[dup_src].get("chars", [])) if str(c["track"]) in on_ and str(c["track"]) not in flagged]
+                once_ = region.copy() if onayli else None
                 for (x1, y1, x2, y2), t in fh_:
                     if t is None or t not in flagged or flagged[t].get("erkek_bas"):
                         continue
@@ -3902,6 +3907,8 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
                     gx2, gy2 = int(min(x2 + 0.5 * bw_, w)), int(min(y2 + 0.3 * bw_, h))
                     if gx2 > gx1 and gy2 > gy1 and region[gy1:gy2, gx1:gx2].any():
                         region[gy1:gy2, gx1:gx2] |= elips_dilate(region[gy1:gy2, gx1:gx2].astype(np.uint8), r_).astype(bool)
+                if once_ is not None and (lab_on := masks(dup_src)) is not None:
+                    region &= once_ | ~cv2.resize(np.isin(lab_on, onayli).astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool)
             bant_kk = None
             for (x1, y1, x2, y2), t in fh_ + [(hb, None) for hb in live_heads(idx, img)]:
                 ys, xs = slice(int(max(y1, 0)), int(min(y2, h))), slice(int(max(x1, 0)), int(min(x2, w)))

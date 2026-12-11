@@ -1,4 +1,4 @@
-"""Elle düzeltme kayıtlarını (research/gercek/elle_kapat_bb.json, elle_erkek_bb.json) canlı iş klasörlerine yazar.
+"""Elle düzeltme kayıtlarını (research/gercek/elle_kapat_bb.json, elle_erkek_bb.json, elle_kadin_bb.json) canlı iş klasörlerine yazar.
 
 Kutu zamanları saniye; çekim sınırına KENAR kareden yakın uç tam sınıra (yarım kare dışına) çekilir: yuvarlanmış saniye çekimin
 ilk/son karesini açıkta bırakıyordu (BB E02 7:02.9, 11 Ara). Kullanım: python -P tools/elle_yaz.py
@@ -22,7 +22,7 @@ def yasla(shots: list, fps: float, b: float, e: float) -> tuple[float, float]:
 
 if __name__ == "__main__":
     kok = Path(__file__).resolve().parents[1] / "research/gercek"
-    for ad in ("elle_kapat", "elle_erkek"):
+    for ad in ("elle_kapat", "elle_erkek", "elle_kadin"):
         for film, kayit in json.loads((kok / f"{ad}_bb.json").read_text()).items():
             W = Path.home() / "Videos/gercek" / film / "is"
             if ad == "elle_kapat":

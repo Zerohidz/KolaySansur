@@ -580,6 +580,8 @@ def prep_tesettur(analysis: dict, masks_=None, ccip=None, gomme: dict | None = N
             # GoT 834 yüzsüz kararan izde ≥ 0.035 yalnız 2 (ikisi Bran), ergen kız 0.033 altında kalıyor (2026-11-30)
             cb = [x["tags"]["cocuk_skor"] for x in tr["samples"] if "cocuk_skor" in x["tags"]]
             child = len(cb) >= COCUK_BEDEN_MIN and float(np.median(cb)) >= COCUK_BEDEN_ESIK
+        if tid in analysis.get("_elle_kadin", ()):
+            fg, bodyg, child = "female", "female", False    # gözle onaylı (kolaysansur/elle.py)
         analysis.setdefault("_fg", {})[tid] = fg      # decide: yüzle kesin kadın iz kalabalık kırpım filtresinden muaf
         for s in tr["samples"]:
             # Ham kare cinsiyeti: aşağıda iz geneli yüz kararı her örneğe yazılıyor; kimlik kayması (video._kimlik_kaymasi)
