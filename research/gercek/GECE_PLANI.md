@@ -1562,4 +1562,9 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - [x] BB E01'deki 212 bantlı iz: çoğu iç çamaşırlı Walt olabilir, bakılmadı. Giyinik olanları ayıkla (out/gercek/nokta/bantli.jpg 1–212).
   YAPILDI (11 Ara): 212 iz ızgarada, şüpheli 56'sı büyütülerek, ilgili sahnelerin 177 izi (kısa parçalar dahil) ayrıca bakıldı. Arabadaki Walt ve polisler, evdeki üç erkek, çöldeki ve karavandaki iki adam "giyinik"; jenerik (4:01, 4:04: duman kişi
   sanılıp EKRANIN TAMAMI kararıyordu) da. Kontrol: iç çamaşırlı/üstü açık Walt ve Jesse'nin 30 izinin 30'unda bant yolu duruyor; atlamalar elle kayıtlı/kayıtsız aynı. Kısa render 8 yer doğru. Damdan inen Jesse (26:15–26:38) kapalı bırakıldı.
-- [ ] Aday: 1:49, 2:32, 3:13 gibi kişi olmayan yerlerde ekranı kaplayan bant E01'de başka var mı (bantli.jpg 19, 20 tam ekran kırmızı; jenerik dışında bakılmadı).
+- [x] Aday: 1:49, 2:32, 3:13 gibi kişi olmayan yerlerde ekranı kaplayan bant E01'de başka var mı (bantli.jpg 19, 20 tam ekran kırmızı; jenerik dışında bakılmadı).
+  YAPILDI (11 Ara): 2:32 ve 3:13 Walt'ın avuç içi; ayrıca koltuk/duvar/tencere/alev ve yerde yatan giyinik erkekler "giyinik" yazıldı.
+- **Erkek başı kapanan yerler (11 Ara):** bant tüm maskeyi alınca baş yalnız o karedeki yüz tespitiyle açılıyor; tespit kaçınca kapanıyor (E01 3:12.8–3:13.7). KAFA_TUT 2 Ara'da reddedilmişti, yeniden denenmedi. Aday taraması (izin son kafa kutusu ≤24 kare önce,
+  kutu ≥ karenin %6'sı, bandın payı >0.9; iz başına ≥6 kare; atlanmayan): E01 8, E02 2, E03 0, E04 1, E05 0 iz. Yalnız yüz/omuz görünen 4'ü (iz 76, 80, 3248, 3436) açıldı, kısa render temiz. Kalanlarda bacak/iç çamaşırı kadraja giriyor ya da görüntü karanlık: kapalı.
+  Sınır: hiç kafa kutusu almamış iz bu taramada görünmez.
+- [ ] Kozmetik: E01 3:13.4 Walt'ın gömleğinde küçük siyah kare (küçük parça izi).
