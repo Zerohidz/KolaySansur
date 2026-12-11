@@ -316,6 +316,25 @@ def test_elle_kapat():
                 pass
 
 
+def test_elle_erkek():
+    import tempfile
+    from kolaysansur import elle
+    lab = np.zeros((10, 20), np.uint8)
+    lab[2:8, 10:18] = 2
+    an = {"fps": 10.0, "frames": [{"chars": [{"track": 7}, {"track": 33}]}, {"dup": 0}]}
+    with tempfile.TemporaryDirectory() as d:
+        assert elle.erkek_izleri(an, lambda i: lab, d) == set()
+        p = Path(d) / "elle_erkek.json"
+        p.write_text(json.dumps([[0.1, .7, .5, "Walt Jr."]]))
+        assert elle.erkek_izleri(an, lambda i: lab, d) == {"33"}
+        p.write_text(json.dumps([[0.0, .1, .1, "boş yer"]]))
+        try:
+            elle.erkek_izleri(an, lambda i: lab, d)
+            assert False
+        except ValueError:
+            pass
+
+
 if __name__ == "__main__":
     n = 0
     for ad, f in sorted(globals().items()):

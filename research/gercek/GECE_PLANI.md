@@ -1511,5 +1511,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Karar kuralı aynı (≥ 3 kırpım, ≥ %75'i ≤ 0.25 → erkek). Sınav: 134 video. Kabul: 833 erkeğe döner; erkeğe dönen izlerin HEPSİNE bakılır, kadın/kız 0; en az 10 iz döner (yoksa kanıt az, kapalı kalır).
   **SONUÇ (11 Ara 10:xx): GEÇEMEDİ, kod değişmedi.** 833'ün cevabı 0.37-0.66, erkeğe dönmüyor (şart 1). Öteki şartlar tuttu: 134 videoda 772 soru, 11 iz erkeğe döndü, bakıldı, kadın görülmedi
   (dördü GoT Viserys; BB E05 2033, E01 724). Getirisi küçük (11/772). Yeniden denenecekse yeni veriyle ve şart 1 olmadan ayrı ön kayıt gerekir; bu 11 iz kanıt sayılmaz.
-- [ ] Kusur: BB E03 18:11-18:14 Walt Jr. karanlık profilde kadın sanılıyor (iz 833), başı dahil kararıyor. Aday: elle_kapat'ın benzeri, gözle onaylı "bu kişi erkek" kaydı (zaman + nokta ile, iz numarasıyla değil).
+- [x] Kusur: BB E03 18:11-18:14 Walt Jr. karanlık profilde kadın sanılıyor (iz 833), başı dahil kararıyor. Aday: elle_kapat'ın benzeri, gözle onaylı "bu kişi erkek" kaydı (zaman + nokta ile, iz numarasıyla değil).
 - Ayna kutusu doğrulandı: istisna fg erkeğe daraltıldıktan sonra 18:11'in ilk karelerinde de kapalı.
+  ÇÖZÜLDÜ (11 Ara): WORK/elle_erkek.json [[saniye, x, y, neden]] → noktadaki iz fg erkek (elle.erkek_izleri, prep). Noktada kişi yoksa hata verir. E03'te yalnız 833 açıldı, yeni kapanan ve sahne farkı yok; kısa render doğru.
+  Repo kopyası `research/gercek/elle_erkek_bb.json`. Yalnız gözle erkek olduğu kesin kişiye yazılır (saçı açar); iz başına bir kayıt, çekim değişince yenisi gerekir.

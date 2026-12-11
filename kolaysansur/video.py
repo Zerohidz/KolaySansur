@@ -1258,6 +1258,9 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
         vp_ = Path(work) / "vlm_iz.json" if work is not None else None
         if vp_ is not None and vp_.exists():
             analysis["_vlm_iz"] = json.loads(vp_.read_text())
+        if work is not None:
+            from .elle import erkek_izleri
+            analysis["_elle_erkek"] = sorted(erkek_izleri(analysis, masks_ or _Masks(Path(work)), work))
         prep_tesettur(analysis, masks_, ccip, gomme)
         level = _replace(level, min_char_height=min(level.min_char_height, MIN_CHAR_H))
 
@@ -3415,7 +3418,7 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
                    hashlib.sha1(json.dumps(decision, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest(),
                    # Karar dışındaki girdiler: yazı kartları (metin + yer), atlama haritası, render'da okunan VLM cevapları
                    hashlib.sha1(json.dumps(kart_metin, ensure_ascii=False).encode() + kart_.tobytes() + skip.tobytes()).hexdigest(),
-                   [[p_.name, hashlib.sha1(p_.read_bytes()).hexdigest()] for p_ in sorted([*work.glob("vlm*.json"), *work.glob("elle_kapat.json")])],
+                   [[p_.name, hashlib.sha1(p_.read_bytes()).hexdigest()] for p_ in sorted([*work.glob("vlm*.json"), *work.glob("elle_*.json")])],
                    (work / "analysis.json").stat().st_mtime,
                    max(p_.stat().st_mtime for p_ in Path(__file__).parent.rglob("*.py")),
                    sorted((k_, v_) for k_, v_ in _os.environ.items() if k_.startswith("KS_"))]

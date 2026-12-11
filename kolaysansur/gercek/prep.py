@@ -569,6 +569,8 @@ def prep_tesettur(analysis: dict, masks_=None, ccip=None, gomme: dict | None = N
             fg = "male"         # yüz kareleri çelişince bu cevap hiç kullanılmıyordu (BB E04 4:33 Hank 251, beş kırpım 0.00)
         if ERKEK_MASKE and maske_erkek(vlm_iz.get("erkek_m", {}).get(tid)):
             fg = bodyg = "male"
+        if tid in analysis.get("_elle_erkek", ()):
+            fg = bodyg = "male"     # gözle onaylı (kolaysansur/elle.py)
         if fg == "female" and (vlm_erkek(yz) or (YUZ_ZAYIF and vlm_erkek(vlm_iz.get("yuz_zayif", {}).get(tid)))):
             fg = "male"         # genderage karanlık yüzde erkeğe kadın diyor (BB 30:02 Jesse 2122, 0.05; v13 26:28 "bıyığı var")
         cs = [x["tags"]["cocuk_skor"] for x in tr["samples"] if "cocuk_skor" in x["tags"] and "yas" in x["tags"]]

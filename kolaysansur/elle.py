@@ -39,3 +39,26 @@ def maske(kayitlar: list[tuple], t: float, w: int, h: int) -> np.ndarray | None:
             m = np.zeros((h, w), bool) if m is None else m
             m[int(y0 * h):int(np.ceil(y1 * h)), int(x0 * w):int(np.ceil(x1 * w))] = True
     return m
+
+
+# ---- Gözle onaylı "bu kişi erkek"
+AD_ERKEK = "elle_erkek.json"
+
+
+def erkek_izleri(analysis: dict, masks, work: str | Path) -> set[str]:
+    """WORK/elle_erkek.json: [[saniye, x, y, "neden"], ...] (x, y kareye oran) → o pikseldeki iz numaraları. Numara yerine nokta
+    yazılır, yeniden analizde numaralar değişir. Noktada kimse yoksa hata: kayıt eskimiş demektir, sessizce geçilirse
+    başka birinin saçı açılabilir ya da düzeltme kaybolur. Aynı kişi için her çekime ayrı kayıt gerekir."""
+    p = Path(work) / AD_ERKEK
+    if not p.exists():
+        return set()
+    out = set()
+    for t, x, y, *_ in json.loads(p.read_text()):
+        i = int(round(float(t) * analysis["fps"]))
+        i = analysis["frames"][i].get("dup", i)
+        lab = masks(i)
+        q = int(lab[int(y * lab.shape[0]), int(x * lab.shape[1])]) if lab is not None else 0
+        if not q:
+            raise ValueError(f"{AD_ERKEK}: {t} sn ({x}, {y}) noktasında kişi yok")
+        out.add(str(analysis["frames"][i]["chars"][q - 1]["track"]))
+    return out
