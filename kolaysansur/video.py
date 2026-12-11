@@ -1127,6 +1127,23 @@ def erkek_ic_sahibi(analysis: dict, s: dict) -> str | None:
     return None
 
 
+# Erkek olduğu yüzünden belli iz yalnız çıplaklık etiketiyle işaretliyse bedeni kapanır, başı açık kalır (BB E04 2:03 diş fırçalayan Walt,
+# 'yolo:nopan' 0.72 → başörtülü gibi kararıyordu). Beyaz liste: kadin/devam/parca/ayni_karakter sebebi olan iz buraya girmez.
+ERKEK_BAS_ACIK = __import__("os").environ.get("KS_ERKEK_BAS", "1") == "1"
+ERKEK_BAS_SEBEP = {"yolo", "nude", "topless", "nipples", "kare_nude", "bottomless", "completely_nude", "underwear", "nudenet"}
+
+
+def erkek_bas_izleri(analysis: dict, flagged: dict) -> list[str]:
+    from .gercek.prep import _face_gender
+    out = []
+    for t, v in flagged.items():
+        S = analysis["tracks"].get(t, {}).get("samples", [])
+        if (v["reasons"] and all(r.split(":")[0] in ERKEK_BAS_SEBEP for r in v["reasons"]) and analysis.get("_fg", {}).get(t) == "male"
+                and sum("yas" in x["tags"] for x in S) >= 3 and _face_gender(S) == "male"):
+            out.append(t)
+    return out
+
+
 # Gözle onaylı istisna bile bunları düşüremez: yalnız etiket gürültüsünden (nude, nipples, nudenet, bathtub...) ve ona bağlı kayıtlar düşer.
 HARIC_ZAYIF = re.compile(r"^(sahipsiz:)?(ic_seksi:[a-z_]+|nude|nipples|topless|bottomless|kare_nude|underwear_only|bathtub|nudenet(_x\d+)?):|^(komsu|devam)_|^(sekans|karma):")
 
@@ -1910,6 +1927,9 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
                                                                  for r in s_["reasons"]))]
     if ERKEK_SAHIP and analysis.get("_vlm_iz"):
         scenes = erkek_ic_dus(analysis, scenes, flagged)
+    if ERKEK_BAS_ACIK and analysis.get("_vlm_iz"):
+        for t_ in erkek_bas_izleri(analysis, flagged):
+            flagged[t_]["erkek_bas"] = True
     if work is not None:
         scenes = atlama_haric(scenes, work)
     out_ = {"level": level_name, "scenes": scenes, "flagged_tracks": flagged}

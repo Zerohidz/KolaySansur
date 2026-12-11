@@ -283,6 +283,14 @@ def test_atlama_haric():
         assert (r["start"], r["end"], r["end_frame"]) == (0, 9, 216)
 
 
+def test_erkek_bas_izleri():
+    from kolaysansur.video import erkek_bas_izleri
+    yuz = lambda k, e, n=4: {"samples": [{"tags": {"yas": 40, "1girl": k, "1boy": e}} for _ in range(n)]}
+    an = {"_fg": {"1": "male", "2": "male", "3": "female", "4": "male"}, "tracks": {"1": yuz(0, 1), "2": yuz(0, 1), "3": yuz(1, 0), "4": yuz(0, 1, 1)}}
+    fl = {"1": {"reasons": ["yolo:nopan:0.72"]}, "2": {"reasons": ["nude:0.7", "kadin:0.9"]}, "3": {"reasons": ["nude:0.7"]}, "4": {"reasons": ["nude:0.7"]}}
+    assert erkek_bas_izleri(an, fl) == ["1"]
+
+
 if __name__ == "__main__":
     n = 0
     for ad, f in sorted(globals().items()):

@@ -1449,3 +1449,8 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   **SONUÇ (11 Ara 04:3x): GEÇEMEDİ, koda yazılmadı.** 129 videoda 77 kayma kararı; ≥ 0.70 ile düşecekler arasında açıkça kadın var (Princess Bride 67 öpüşme 0.71, City of God 41 plaj 0.80). Elliott'ın
   ~2.3 sn boşuna kararması kabul edildi. Yan soru: kayma görülen izlerin tümü kadın olabilir mi? 77 ize VLM: düz ≥ 0.60 ve maskeli ≥ 0.65 olan 19 iz gözle: yalnız 2 kadın (GoT 2421, 2536; 4 sn), kalanı
   cübbeli/peruklu erkek, çocuk, kukla. Kural çıkmaz.
+- Açılan BB sahneleri sansürlü render'da görüldü (11 Ara 04:4x, 112 sn, 60 kare): davet, bekleme odası, tedavi, Skyler masada; belirgin açık kadın yok.
+- [x] **ÖN KAYIT, KS_ERKEK_BAS (11 Ara):** E04 2:03 Walt yalnız 'yolo:nopan:0.72' ile işaretli, fg erkek; başı da kapanıyor. Kural: sebepleri yalnız çıplaklık etiketi, fg erkek, ≥ 3 yüz örneği ve yüz
+  oyu erkek → erkek_bas (beden kapalı, baş açık). Sınav: korpus + GoT + Boys'ta kurala giren her iz gözle. Kabul: aralarında kadın 0.
+  **SONUÇ (11 Ara 04:5x): GEÇTİ, KS_ERKEK_BAS=1.** 134 videoda kurala giren 7 iz, 7'si erkek, kadın 0 (BB 2, Clockwork 1, City of God 1, Code 3 ×2, Cool Hand Luke 1). E04 2:02 kısa render'da
+  baş açık, beden kapalı. Kozmetik kusur: başın çevresinde ince siyah kontur (siluet genişletmesi). Örnek az; kural yalnız baş bölgesini açar.
