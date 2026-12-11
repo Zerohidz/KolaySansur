@@ -1507,5 +1507,9 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Kalanlar: 11:14 (1.4 sn, vlm_opus 0.79), 18:16 ve 18:24-19:14 (arabaya yaslanan kadın; freepik/rating güçlü). E03 render'a hazır; açık küçük kusur 17:59-18:13 aynadaki kol.
 - **Elle kapatma kutuları (11 Ara), `kolaysansur/elle.py`, WORK/elle_kapat.json:** gözle görülmüş kaçağa zamanlı kutu; yalnız siyah ekler, işaretsiz fg erkeğin pikseli hariç, parça önbelleği anahtarında. Repo kopyası
   `research/gercek/elle_kapat_bb.json`. İlk kullanım E03 17:56-18:02 ve 18:11-18:14 yan aynadaki kol.
-- [ ] **ÖN KAYIT, yuzlu sorusu beden ≤ 0.012 (11 Ara):** BB E03 18:11 Walt Jr. (iz 833) kararıyor: genderage kadın 0.67-0.71, beden +0.001; "yuzlu" VLM sorusu yalnız beden < 0'a soruluyor. Genişletme: 0 ≤ ortanca beden ≤ 0.012.
+- [x] **ÖN KAYIT, yuzlu sorusu beden ≤ 0.012 (11 Ara):** BB E03 18:11 Walt Jr. (iz 833) kararıyor: genderage kadın 0.67-0.71, beden +0.001; "yuzlu" VLM sorusu yalnız beden < 0'a soruluyor. Genişletme: 0 ≤ ortanca beden ≤ 0.012.
   Karar kuralı aynı (≥ 3 kırpım, ≥ %75'i ≤ 0.25 → erkek). Sınav: 134 video. Kabul: 833 erkeğe döner; erkeğe dönen izlerin HEPSİNE bakılır, kadın/kız 0; en az 10 iz döner (yoksa kanıt az, kapalı kalır).
+  **SONUÇ (11 Ara 10:xx): GEÇEMEDİ, kod değişmedi.** 833'ün cevabı 0.37-0.66, erkeğe dönmüyor (şart 1). Öteki şartlar tuttu: 134 videoda 772 soru, 11 iz erkeğe döndü, bakıldı, kadın görülmedi
+  (dördü GoT Viserys; BB E05 2033, E01 724). Getirisi küçük (11/772). Yeniden denenecekse yeni veriyle ve şart 1 olmadan ayrı ön kayıt gerekir; bu 11 iz kanıt sayılmaz.
+- [ ] Kusur: BB E03 18:11-18:14 Walt Jr. karanlık profilde kadın sanılıyor (iz 833), başı dahil kararıyor. Aday: elle_kapat'ın benzeri, gözle onaylı "bu kişi erkek" kaydı (zaman + nokta ile, iz numarasıyla değil).
+- Ayna kutusu doğrulandı: istisna fg erkeğe daraltıldıktan sonra 18:11'in ilk karelerinde de kapalı.
