@@ -1544,3 +1544,11 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - **E03 maske düşmesi taraması, bütün bölüm (11 Ara):** atlanmayan işaretli çekimlerde 4 karede bir (4057 kare) yalnız maskeden aday: 24 çekim (out/gercek/nokta/aday.py, ~18 dk CPU). Aday parçaların hepsi (78 sn) güncel kodla
   sansürlü render edilip `--bosluk --adim 2` ile tarandı: 8 bulgu, hepsi arka plan/ayakkabı/önlük kolu, kaçak 0. Yani ham maskedeki kısa düşüşleri yayma dolgusu kapatıyor. Kapsam dışı: ±30 sn'de yüz rengi bulunamayan ~26 iz
   ("UYARI-RENK"), 3 kareden kısa açılmalar, hiç maskelenmemiş uzuvlar/saç (E05 437 türü).
+- [x] **ÖN KAYIT, kardeş çekim oyu (11 Ara):** iz X: işaretsiz, fg None, yüz örneği 0, maske yüksekliği ≥ 0.5 kadraj, sol ya da sağ kenara değiyor. ±60 sn'de başka çekimde işaretli, yüzsüz, aynı kenardaki Y: maskeler IoU ≥ 0.5 ve iki karenin maskeler
+  dışındaki kısmı aynı kadraj (96x54 gri, normalize korelasyon ≥ 0.6) → X işaretlenir. Önce yalnız sayım + göz (134 video). Kurala geçme şartı: BB E05 3155 bulunur; kadın payı ≥ %80, açıkça erkek ≤ 1; toplam ≥ 8 iz (azsa elle kutu yeter, kural yazılmaz).
+  **SONUÇ kardeş çekim oyu (11 Ara): GEÇEMEDİ, kural yazılmadı.** 134 videoda 2628 iz, 75 eş; BB E05 3155 bulunmadı (maske IoU 0.97 ama arka plan korelasyonu 0.08). Bakılan 48 eşte çoğu erkek omzu: kural erkekleri karartırdı.
+- **Yüzsüz işaretli erkekler, gözle (11 Ara):** yukarıdaki sayım tersini gösterdi: BB'de sırtından görünen erkek kadın sanılıp kararıyor. E03+E04'ün atlanmayan, ≥ 18 kare, alanı ≥ %6 yüzsüz işaretli 85 izinin hepsine bakıldı (tek ızgara,
+  out/gercek/nokta/yuzsuz_isaretli.py): 18 erkek → elle_erkek (E03 4, E04 14: Walt bahçede 5 ve mutfakta 6 çekim, masadaki erkek çocuk 3). Ayrıca E01 2, E02 1. Karar farkı: yalnız bu 21 iz açıldı, yeni kapanan 0, sahneler aynı;
+  16 kısa render'da kadınlar kapalı. E01, E02, E05 için aynı ızgara SIRADA.
+- E04 6:42-6:43 Marie kareye girerken kolu/eteği (maske geç başlıyor) elle kutuyla kapandı.
+- tools/odak.py: --tmp'deki parça koddan/elle kayıttan/listeden eskiyse yeniden render edilir (eski parça "doğrulama" diye izlendi).

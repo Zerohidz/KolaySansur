@@ -117,12 +117,23 @@ def with_cards(part, rng, hit, fps, w, h, out):
         x.with_suffix(".txt").unlink(missing_ok=True)
 
 
+def taze(work) -> float:
+    """Parçanın geçerli sayılması için en eski zamanı: kod, elle kayıtlar ve liste bundan yeni olmamalı. --tmp yarıda kalan işi
+    sürdürmek için saklanıyor; kayıt değişince eski parça "doğrulama" diye izlendi (BB E04 6:43, 11 Ara 2026)."""
+    f = [*(Path(__file__).resolve().parents[1] / "kolaysansur").rglob("*.py"), *Path(work).glob("elle_*.json"),
+         *Path(work).glob("atlama_haric.json"), *Path(work).glob("vlm*.json"), *([Path(args.list)] if args.list else [])]
+    return max(x.stat().st_mtime for x in f)
+
+
 for work, items in by_work.items():
     a = cache[work][0]
     for n, rng, hit, fps in items:
         out = tmp / f"{n:02d}.mp4"
         if not out.exists() and not hit and args.reuse and (Path(args.reuse) / f"{n:02d}.mp4").exists():
             out.hardlink_to(Path(args.reuse) / f"{n:02d}.mp4")
+        if out.exists() and not args.reuse and out.stat().st_mtime < taze(work):
+            print(f"  {n:02d} eski (kod, kayıt ya da liste sonradan değişmiş), yeniden render", file=sys.stderr)
+            out.unlink()
         if not out.exists():
             part = tmp / f"{n:02d}.part.mp4"
             summ = render_video(work, args.level, part, only=[rng], quiet=True)
