@@ -1493,3 +1493,9 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - **Perçem kusurunun kaynağı (11 Ara), kural YOK:** BB E04/E05 odak render'larında 121 büyük kadın yüzü; ATR'ye göre 60'ında görünen saç ≥ %2. Payın %59'u "ATR saç diyor, yüz ayrıştırıcısı demiyor".
   En büyük 20'sine bakıldı: çoğunda ATR yanak gölgesini saç sanıyor (üçü de erkek). Yani ATR ile saç çıkarma yüzde delik açar; `acik_ten.py --sac` sayıları saç miktarı değil, yalnız bakılacak yer listesidir.
   Gerçek kalan: 6:12 karanlık yüz muafiyeti, hareketli profil (E04 17:38-17:44), şakakta küçük tutamlar. Önceki ölçümüm hatalıydı (görünürlük eşiği siyaha boyanmış koyu saçı görünür sayıyordu, 111/121); düzeltildi.
+- **Bitmiş videoda tam ten denetimi (11 Ara), `tools/tam_ten_denetim.py WORK IZGARA.jpg`:** render.mp4 ile kaynağı hizalar (E04: bulunan kayma 3260 = beklenen), 2 sn'de bir ATR teni arar; yeni render gerekmez.
+  E04 (10 Ara videosu): 1240 kare, 12 bulgu; kadına ait olanlar yüzüne götürdüğü el (6:10-6:44), 40:20 turuncu kumaş parçası. Kol/bacak kaçağı görülmedi. Pozitif kontrol E02 36:08 ve E03 18:13 ile yapılıyor.
+  Kontroller (11 Ara 08:3x): E03 (8 Ara videosu) 1305 kare/12 bulgu, kayma 1572 = beklenen, aynadaki kol bulundu (17:59, 18:01). E02 (3 Ara videosu) ilk koşuda hizalanamadı (sabit +4 parlaklık, ilk kayma 1657 > pencere);
+  düzeltildi, 1310 kare/3 bulgu: 15:02 laptop fotoğrafı (kişisiz ten kuralından önceki video), 36:09 ön kol. 7:00'daki ön kol eşik altında (1878 px < 2304), yani küçük parçayı görmez.
+- **ESKİ VİDEO KAÇAĞI, E03 15:38-15:40:** leopar elbiseli kadın 8 Ara videosunda tamamen sansürsüz. Güncel kod kapatıyor (iz 720/722 yuzsuz 0.96/0.88; kısa render'da görüldü). E03'ün yeniden render'ı gerekir.
+- [ ] Sıradaki: eski videolarda, BUGÜN işaretli kadının maskesinin ne kadarı görünüyor? (render.mp4 + güncel karar, tools/tam_ten_denetim.py hizalaması). E01-E03'te ten göstermeyen giyinik kaçakları da bulur.
