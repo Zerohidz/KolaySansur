@@ -1503,3 +1503,5 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   E01 6/217, E02 7/182, E03 5/156, E04 4/155 iz; hepsine bakıldı. Gerçek büyük kaçak: E03 15:36-15:40 (718/720/722) ve E01 6:35 (iz 208, omuz üstü bulanık kadın, 1 sn). E02/E04'ün büyükleri açık yüz.
   Kalanı kalabalıkta küçük başlar (E01 12:22, 12:33, 12:52, 38:35; E02 37:47; E03 42:29, 42:46), kısmen yalnız yüz. E01 6:35 güncel kodla render edilip doğrulanmadı.
   Sınırları: yalnız sistemin BUGÜN işaretlediği kadını ölçer; koyu giysi ve karenin %0.4'ünden küçük iz sayılmaz; E01'de karelerin %17'si hizalanamadı; ortanca < 0.5 olan kısmi kaçak listelenmez.
+- **E03 atlama listesi gözden geçirildi (11 Ara):** 4 blok, 63 → 54 sn. 6:31-6:41 (bathtub 0.54: çocuk havuzu; Walt/Jesse) `atlama_haric` ile açıldı, sansürlü kısa render temiz, kadın yok.
+  Kalanlar: 11:14 (1.4 sn, vlm_opus 0.79), 18:16 ve 18:24-19:14 (arabaya yaslanan kadın; freepik/rating güçlü). E03 render'a hazır; açık küçük kusur 17:59-18:13 aynadaki kol.
