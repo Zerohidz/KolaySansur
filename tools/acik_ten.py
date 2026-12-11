@@ -2,6 +2,7 @@
 
 tools/odak.py'nin --list ve --tmp'si ile çalışır; s<NN>.mp4 parçasını kaynağın aynı karesiyle karşılaştırır.
 Kullanım: PYTHONPATH=. python tools/acik_ten.py --list X.json --tmp DIR -o IZGARA.jpg [--adim 12] [--sac]
+--sac bakılacak yer listesidir, saç miktarı değil: ATR yüzdeki gölgeyi de saç sanıyor (BB E05 Skyler, 11 Ara 2026).
 Çıkış: her bulgu bir satır + asıl/sansürlü tam boy kırpım çiftleri. "kare" sayısı 0 ise sonuç geçersizdir.
 """
 import argparse
