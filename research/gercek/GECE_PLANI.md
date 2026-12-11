@@ -1441,3 +1441,8 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   EK (11 Ara 03:4x): ic_seksi de istisna kapsamında (yalnız gözle onaylı aralıkta). E01 1:15, 46:57, 50:07 ve E02 1:02 (Walt, erkek) açıldı; sansürlü kısa render'da 47 kare görüldü, göbek-diz kapalı.
   E02 5:52 (Walt yerde tamamen çıplak) bilerek atlanıyor: render'da 6 karede kapalıydı ama her kare denetlenmedi. E01'in tam render'ından sonra avret denetimi bu aralıklarda koşulmalı.
 - [ ] BB E05 bahçe daveti (atlama kalkınca göründü): Elliott (kahverengi kazak) 5:31 ve 6:31 çevresinde kadın diye kararıyor; iz ve VLM cevabı bakılacak.
+- [x] **ERKEK_EN_COK 80 → 600 (11 Ara):** sınır CPU VLM döneminden; BB E05'te 78, E01'de 20 yüzsüz iz sorulmadan kalıyordu. Soruldu: E05 açılan 0 (hepsi kadın), E01 açılan 2 (1356 ekose gömlekli erkek,
+  2878 perde; gözle). Atlama aynı. Elliott'ın 5:31 kararması bundan değil, kimlik_kaymasi'ndan.
+- [ ] **ÖN KAYIT, kimlik kaymasına kıyafet rengi şartı (11 Ara 04:4x).** BB'de 7 kayma kararının 1'i doğru (E04 19:24). Maskeli LAB histogram kesişimi (6x12x12), kayma karesi ile izin kaymamış en yakın
+  karesi: doğru 0.57; yanlış 6'sı 0.77-0.93. Kural: ±30 kare içindeki en yakın 3 kaymamış karenin EN YÜKSEK kesişimi ≥ 0.70 → kıyafet değişmemiş, kayma sayılmaz. Yakın kare yoksa kayma kalır.
+  Sınav: korpus + GoT + Boys'taki bütün kayma kararları gözle etiketlenir. Kabul: düşen kararlarda açıkta kalan kadın 0 ve sınavda en az 5 GERÇEK kayma bulunması (yoksa kanıt yetersiz, kural kapalı).

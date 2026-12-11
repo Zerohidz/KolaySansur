@@ -163,7 +163,7 @@ def iz_adaylari(analysis: dict) -> list[str]:
     return out
 
 
-ERKEK_EN_COK = 80   # ters yön adayı üst sınırı (GoT'ta 552 aday; CPU VLM ~3 sn/kırpım)
+ERKEK_EN_COK = 600  # ters yön adayı üst sınırı (GoT'ta 552 aday). 80 iken (CPU VLM dönemi) BB E05 davetinde 78, E01'de 20 iz sorulmadan kalıyordu
 KADIN_SORU = "Is the person in the center of this image a woman or a girl? Answer Yes or No."
 
 
@@ -354,7 +354,7 @@ def iz_puanla(work: str | Path, gpu: bool = False) -> Path:
     if "iki" not in out:            # eski düz biçim {iz: [...]}: çift puanları
         out = {"iki": {k: v for k, v in out.items() if not k.startswith("_")}, "kadin": {}}
     out.setdefault("kadin", {})
-    if out.get("_bitti", 0) >= 10:         # 10 (11 Ara; 9 BB E01'de sorulmadan yazılmıştı): bölünen izler de yuzlu/erkek adayı.  1: iki+kadin (eski), 2: + erkek (ters yön), 3: + kafali, 4: + kisa, 5: kırpım onarımı,
+    if out.get("_bitti", 0) >= 11:         # 11: ERKEK_EN_COK 600; 10 (11 Ara; 9 BB E01'de sorulmadan yazılmıştı): bölünen izler de yuzlu/erkek adayı.  1: iki+kadin (eski), 2: + erkek (ters yön), 3: + kafali, 4: + kisa, 5: kırpım onarımı,
         return out_p                    # 6: KADIN_ADAY_YUZ −0.9 (yeni kadın adayları; eksikler sorulur), 7: + kafasiz
     if out.get("_bitti") == 4:
         # 5: eksik kırpımlı (< 3) puanlar düzeltilmiş kırpım seçimiyle yeniden sorulur
@@ -381,7 +381,7 @@ def iz_puanla(work: str | Path, gpu: bool = False) -> Path:
     out.setdefault("yuzlu", {})          # 8: yüzle kadın, beden erkek tarafı (karanlık yüz genderage hatası)
     _iz_sor(work, a, out, out_p, [("yuzlu", t, KADIN_SORU, 5, 0.15) for t in yuzlu_adaylari(work)
                                   if t not in out["yuzlu"]], gpu)
-    out["_bitti"] = 10
+    out["_bitti"] = 11
     out_p.write_text(json.dumps(out))
     return out_p
 
