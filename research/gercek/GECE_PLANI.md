@@ -1498,4 +1498,8 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Kontroller (11 Ara 08:3x): E03 (8 Ara videosu) 1305 kare/12 bulgu, kayma 1572 = beklenen, aynadaki kol bulundu (17:59, 18:01). E02 (3 Ara videosu) ilk koşuda hizalanamadı (sabit +4 parlaklık, ilk kayma 1657 > pencere);
   düzeltildi, 1310 kare/3 bulgu: 15:02 laptop fotoğrafı (kişisiz ten kuralından önceki video), 36:09 ön kol. 7:00'daki ön kol eşik altında (1878 px < 2304), yani küçük parçayı görmez.
 - **ESKİ VİDEO KAÇAĞI, E03 15:38-15:40:** leopar elbiseli kadın 8 Ara videosunda tamamen sansürsüz. Güncel kod kapatıyor (iz 720/722 yuzsuz 0.96/0.88; kısa render'da görüldü). E03'ün yeniden render'ı gerekir.
-- [ ] Sıradaki: eski videolarda, BUGÜN işaretli kadının maskesinin ne kadarı görünüyor? (render.mp4 + güncel karar, tools/tam_ten_denetim.py hizalaması). E01-E03'te ten göstermeyen giyinik kaçakları da bulur.
+- [x] Sıradaki: eski videolarda, BUGÜN işaretli kadının maskesinin ne kadarı görünüyor? (render.mp4 + güncel karar, tools/tam_ten_denetim.py hizalaması). E01-E03'te ten göstermeyen giyinik kaçakları da bulur.
+  **SONUÇ (11 Ara 09:xx), `tam_ten_denetim.py WORK X.jpg 24 maske`:** saniyede bir, güncel kararda işaretli izin videoda görünen payı (ortanca ≥ 0.5). Pozitif kontrol E03 720/722 bulundu.
+  E01 6/217, E02 7/182, E03 5/156, E04 4/155 iz; hepsine bakıldı. Gerçek büyük kaçak: E03 15:36-15:40 (718/720/722) ve E01 6:35 (iz 208, omuz üstü bulanık kadın, 1 sn). E02/E04'ün büyükleri açık yüz.
+  Kalanı kalabalıkta küçük başlar (E01 12:22, 12:33, 12:52, 38:35; E02 37:47; E03 42:29, 42:46), kısmen yalnız yüz. E01 6:35 güncel kodla render edilip doğrulanmadı.
+  Sınırları: yalnız sistemin BUGÜN işaretlediği kadını ölçer; koyu giysi ve karenin %0.4'ünden küçük iz sayılmaz; E01'de karelerin %17'si hizalanamadı; ortanca < 0.5 olan kısmi kaçak listelenmez.
