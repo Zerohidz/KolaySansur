@@ -1083,7 +1083,7 @@ olduğuna göre: bikini gibi göğüs/kalça yarı açıksa atla; atlet + dize k
 - [x] H v13 6:47 (7:27.3, çekim 98, iz 586 kadin 0.62): erkek öğrenci kız sanılıp karartılmış.
   KAPANDI (11 Ara), düzeltilmedi: iz 586'nın maskesi iki kişi (solda bulanık uzun saçlı öğrenci + at kuyruklu kız). Maskeyi açmak kızı açar; sahne 1 sn. Aynı çekimdeki 585/614 kısa saçlı erkek, VLM 'kadın' 0.73-0.87 diyor ama karar doğru (işaretsiz).
 Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect".
-- [ ] I Görüntü #9 = v13 12:15.2 (kaynak 13:03.4, çekim 176 parti): arkadaki sarışın kadın 1387 işaretsiz (yüzü adamın
+- [x] (11 Ara elle kutuyla kapandı, 3 çekim) I Görüntü #9 = v13 12:15.2 (kaynak 13:03.4, çekim 176 parti): arkadaki sarışın kadın 1387 işaretsiz (yüzü adamın
       arkasında, yalnız saç; kadin_skor −0.03, long_hair 0); sağ alttaki kadının (1384) bacağı sahipsiz bölgede açık.
 - [x] J v13 17:49 (kaynak 21:17.1-21:21.5) atlandı: VideoSkip "sex 2" = Walt oto yıkamada istifa ederken kasığını tutma
       hareketi (21:19). Kullanıcı "atlanmamalıydı belki de" → KARAR SORULDU (kaba el hareketi atlansın mı).
@@ -1391,7 +1391,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   ayarlı hâli) + BBoxMaskPose v2 (2601.15200). Bizde poz zaten var; denenecek yer: yalnız iki kişinin maskesi birbirine değen çekimler. Önce açık ağırlık +
   lisans + VRAM (~6 GB altı) doğrulanacak; bulunamadı, kontrol edilmeli. İz kayması için DAM4SAM (2411.17576, eğitimsiz bellek kuralı) ikinci aday. AĞIRLIK DOĞRULANDI (11 Ara): vrg-prague/BBoxMaskPose, SAM-pose2seg_hiera_b+ 358 MB, GPL-3.0
   (kod ve ağırlık; dağıtılacaksa lisans kararı kullanıcının). VRAM ölçülmedi, denenmedi.
-- [ ] BB E05 32:09 (çekim 444): Walt'ın çekiminde sol kenarda Skyler'in saçından ince şerit; kişi maskesi yok (etiket 0), kural göremiyor. Komşu çekimin kenar rengiyle bulunabilir. Ölçüldü (11 Ara): sol %8 şeridin renk kesişimi 3164'ün saçıyla 0.81, 438-449'un kalanında ≤ 0.64; netlik ayırmıyor. TEK pozitif, kural yazılmadı; ikinci örnek çıkarsa dönülür.
+- [x] (11 Ara elle kutuyla kapandı; 443'teki yüz yanı şeridi AYRI kaçaktı) BB E05 32:09 (çekim 444): Walt'ın çekiminde sol kenarda Skyler'in saçından ince şerit; kişi maskesi yok (etiket 0), kural göremiyor. Komşu çekimin kenar rengiyle bulunabilir. Ölçüldü (11 Ara): sol %8 şeridin renk kesişimi 3164'ün saçıyla 0.81, 438-449'un kalanında ≤ 0.64; netlik ayırmıyor. TEK pozitif, kural yazılmadı; ikinci örnek çıkarsa dönülür.
   SONUÇ 3 (omuz + VLM, yayımlanan kodla 134 video baştan, 11 Ara 00:16): BB dışında 7 iz, atlama farkı 0. Gözle: açıkça erkek 0, ama GoT 7998 (59:52, 1.5 sn)
   siluete göre büyük ihtimal erkek; Alien 15 ve Boss Level 25 karanlık, kesin değil. Kabul ölçütü (kadın ≥ %60) BB'nin 4 iziyle birlikte sağlanıyor. Şart (çekimde kadın
   yüzü yok) ve renk bağı E01/E05'e bakılarak sonradan gevşetildi.
@@ -1466,7 +1466,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   **SONUÇ (11 Ara 06:0x): GEÇEMEDİ, koda yazılmadı.** Kontrol 1/5 (şart 3). 23 bulgunun (1592 kare) en çok ~10'u kadın teni; kalanı sandalye topuzu, kâğıt, Walt'ın eli. 11'i kısa render edildi: E02 33:39 karın ve
   E03 14:59 bacak zaten kapanıyor. Render'da açık kalan gerçek parçalar: E02 6:41/7:00 bardağın ardında ön kol, E02 36:08/36:19 ön kol şeridi, E03 18:13 yan aynada kol yansıması.
   E02 36:13-36:32 istisnası bu yüzden GERİ ALINDI (önceki "temiz" notu yanlıştı, 290 px'lik karede şerit görünmemişti). Ders: açılan sahne denetiminde kare küçültülmeden, maske kenarındaki tene bakılmalı.
-- [ ] Kusur: yukarıdaki üç yerde ön kol parçası (E02 6:41-7:01, E02 36:08, E03 18:13); atlanmıyor, mevcut videolarda da var.
+- [x] (11 Ara elle kutularla kapandı) Kusur: yukarıdaki üç yerde ön kol parçası (E02 6:41-7:01, E02 36:08, E03 18:13); atlanmıyor, mevcut videolarda da var.
 - **Açılan sahnelerin ikinci denetimi (11 Ara 06:2x), `tools/acik_ten.py`:** sansürlü odak render'da görünen, işaretsiz kişiye ait olmayan kol/bacak teni. Pozitif kontrol 4/4. Açılan 11 sahnede 222 kare, 46 bulgu:
   kırpımlarda kadın teni görülmedi (Walt, erkek elleri, yüz, nesne). Araç yalnız ten arar, saç aramaz.
 - [x] **ÖN KAYIT, erkek yüzü kadının saçını açıyor (11 Ara):** E05 5:43 (kare 8223): sarılan kadının saçı arkasındaki Walt'ın yüz ovali kadının maskesine taşıyor (oval payı kadın 0.60, Walt 0.38) → saç görünüyor.
@@ -1538,3 +1538,6 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Yanlış alarm: 1102 karede 16, üç kümede (sandalye topuzu, perde, çarşaf). Yalnız CPU, ~1000 kare birkaç dakika. Çekimde kafa kutusu yoksa renk ±30 sn'deki işaretli yüzlerden; o da yoksa "UYARI-RENK" yazar.
   E04 açılan yerlerin kalanı (1:30-1:33, 1:41-2:38, 17:52-17:56, 18:00-18:21; 1024 kare) tarandı: 1 bulgu, arka plan; 37 seyrek kareye gözle de bakıldı, temiz. Kalan: 18:00-18:21 uzak duvardaki minik fotoğraflar açık.
   İki kipin de göremediği: hiç maskelenmemiş + ATR'nin ten saymadığı uzuv. Tam render'dan sonra --bosluk bütün bölüme uygulanmalı (açılmayan yerler bu kiple hiç taranmadı).
+- **E05 kamera önü saç (11 Ara):** 32:09 (444) sol kenar ve **31:44-31:48 (437) 4 sn boyunca tamamen açık** saç, elle kutuyla kapandı, kısa render doğru. 439/442/446 zaten kapalıydı.
+  437 nedeni: iz 3155 yalnız 1907.2'den sonra var, "yuzsuz" 0.33-0.76 (ortanca 0.61 < YUZSUZ_SOR 0.65 → maskeli soru hiç sorulmadı). Aday kural: aynı kadrajı paylaşan kardeş çekimde (439/442/446) aynı yerdeki
+  kenar izi işaretliyse kararsız izi de işaretle. Önce sayım: korpusta böyle kaç kararsız iz var, kaçı kadın (tek pozitifle yazılmaz).
