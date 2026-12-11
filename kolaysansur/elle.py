@@ -1,7 +1,8 @@
 """WORK/elle_kapat.json: gözle görülmüş, otomatik yakalanamayan kaçaklar için elle kapatma kutuları (yalnız siyah EKLER).
 
-[[bas_sn, son_sn, [x0, y0, x1, y1], [x0, y0, x1, y1], "neden"], ...]; koordinatlar kareye oran (0-1). İlk kutu başlangıçta, ikincisi
-sonda geçerli, arası doğrusal. Kutular çekime özgüdür. Erkek olduğu bilinen işaretsiz kişilerin pikselleri kutuda da açık kalır.
+[[bas_sn, son_sn, [x0, y0, x1, y1], [x0, y0, x1, y1], "neden", "hepsi"?], ...]; koordinatlar kareye oran (0-1). İlk kutu başlangıçta, ikincisi
+sonda geçerli, arası doğrusal. Kutular çekime özgüdür. Erkek olduğu bilinen işaretsiz kişilerin pikselleri kutuda da açık kalır;
+"hepsi" yazılı kutuda istisna yok (maske kadının uzvunu arkadaki erkeğe yapıştırmışsa, BB E01 12:53 ve 13:03).
 """
 from __future__ import annotations
 
@@ -19,22 +20,22 @@ def oku(work: str | Path) -> list[tuple]:
     if not p.exists():
         return []
     out = []
-    for b, e, k0, k1, *_ in json.loads(p.read_text()):
+    for b, e, k0, k1, *ek in json.loads(p.read_text()):
         b, e = float(b), float(e)
         if not 0 < e - b <= EN_UZUN:
             raise ValueError(f"{AD}: süre geçersiz {b}-{e}")
         for k in (k0, k1):
             if len(k) != 4 or not (0 <= k[0] < k[2] <= 1 and 0 <= k[1] < k[3] <= 1):
                 raise ValueError(f"{AD}: kutu geçersiz {k}")
-        out.append((b, e, np.asarray(k0, float), np.asarray(k1, float)))
+        out.append((b, e, np.asarray(k0, float), np.asarray(k1, float), "hepsi" in ek[1:]))
     return out
 
 
-def maske(kayitlar: list[tuple], t: float, w: int, h: int) -> np.ndarray | None:
-    """t saniyesindeki kutuların (h, w) bool maskesi, yoksa None."""
+def maske(kayitlar: list[tuple], t: float, w: int, h: int, hepsi: bool = False) -> np.ndarray | None:
+    """t saniyesindeki kutuların (h, w) bool maskesi, yoksa None. hepsi: yalnız istisnasız kutular / yalnız ötekiler."""
     m = None
-    for b, e, k0, k1 in kayitlar:
-        if b <= t <= e:
+    for b, e, k0, k1, z in kayitlar:
+        if z == hepsi and b <= t <= e:
             x0, y0, x1, y1 = k0 + (k1 - k0) * ((t - b) / (e - b))
             m = np.zeros((h, w), bool) if m is None else m
             m[int(y0 * h):int(np.ceil(y1 * h)), int(x0 * w):int(np.ceil(x1 * w))] = True

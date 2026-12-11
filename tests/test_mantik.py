@@ -307,6 +307,10 @@ def test_elle_kapat():
         assert elle.maske(k, 9.9, 100, 50) is None and elle.maske(k, 12.1, 100, 50) is None
         a, b = elle.maske(k, 10, 100, 50), elle.maske(k, 11, 100, 50)
         assert a.shape == (50, 100) and a[5, 5] and not a[25, 50] and b[25, 50] and not b[5, 5]
+        p.write_text(json.dumps([[10, 12, [0, 0, .2, .2], [0, 0, .2, .2], "kol", "hepsi"], [10, 12, [.8, .8, 1, 1], [.8, .8, 1, 1], "hepsi"]]))
+        k = elle.oku(d)
+        a, b = elle.maske(k, 11, 100, 50), elle.maske(k, 11, 100, 50, True)
+        assert a[45, 90] and not a[5, 5] and b[5, 5] and not b[45, 90]      # neden alanındaki "hepsi" seçenek sayılmaz
         for kotu in ([[10, 60, [0, 0, 1, 1], [0, 0, 1, 1]]], [[1, 2, [.5, 0, .2, 1], [0, 0, 1, 1]]]):
             p.write_text(json.dumps(kotu))
             try:

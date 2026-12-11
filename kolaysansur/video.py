@@ -3867,6 +3867,8 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
             ser_ = [q + 1 for q, c in enumerate(frames_[dup_src].get("chars", [])) if str(c["track"]) not in flagged
                     and analysis.get("_fg", {}).get(str(c["track"])) == "male"]
             el_ &= ~cv2.resize(np.isin(lab_el, ser_).astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool)
+        if elle_ and (eh_ := _elle.maske(elle_, idx / analysis["fps"], w, h, True)) is not None:
+            el_ = eh_ if el_ is None else el_ | eh_
         if small.any() or ek_ is not None or kt_ is not None or el_ is not None:
             region = body_mask(cv2.resize(small.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool), [])
             if ek_ is not None:
