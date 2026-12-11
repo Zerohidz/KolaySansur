@@ -1541,3 +1541,6 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - **E05 kamera önü saç (11 Ara):** 32:09 (444) sol kenar ve **31:44-31:48 (437) 4 sn boyunca tamamen açık** saç, elle kutuyla kapandı, kısa render doğru. 439/442/446 zaten kapalıydı.
   437 nedeni: iz 3155 yalnız 1907.2'den sonra var, "yuzsuz" 0.33-0.76 (ortanca 0.61 < YUZSUZ_SOR 0.65 → maskeli soru hiç sorulmadı). Aday kural: aynı kadrajı paylaşan kardeş çekimde (439/442/446) aynı yerdeki
   kenar izi işaretliyse kararsız izi de işaretle. Önce sayım: korpusta böyle kaç kararsız iz var, kaçı kadın (tek pozitifle yazılmaz).
+- **E03 maske düşmesi taraması, bütün bölüm (11 Ara):** atlanmayan işaretli çekimlerde 4 karede bir (4057 kare) yalnız maskeden aday: 24 çekim (out/gercek/nokta/aday.py, ~18 dk CPU). Aday parçaların hepsi (78 sn) güncel kodla
+  sansürlü render edilip `--bosluk --adim 2` ile tarandı: 8 bulgu, hepsi arka plan/ayakkabı/önlük kolu, kaçak 0. Yani ham maskedeki kısa düşüşleri yayma dolgusu kapatıyor. Kapsam dışı: ±30 sn'de yüz rengi bulunamayan ~26 iz
+  ("UYARI-RENK"), 3 kareden kısa açılmalar, hiç maskelenmemiş uzuvlar/saç (E05 437 türü).
