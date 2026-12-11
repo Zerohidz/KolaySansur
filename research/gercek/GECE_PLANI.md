@@ -1526,3 +1526,11 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   kadının saçı açılıyordu). Kısa render'larda kapandı. Kalan: 17:50 ve 18:23 perçem/şakak saçı.
 - [ ] **acik_ten.py kör noktası:** 18:22.5 masadaki el (kadrajın ~%12 genişliği) açıktı, 6 karede bir taramada bulgu olarak ÇIKMADI (gözle büyütürken görüldü). Yani "E04 açılan yerler denetlendi" kaydı eksiksiz sayılmaz.
   Sırada: aracın bu kareyi neden elediğini bul (ATR sınıfı mı, alan/parlaklık eşiği mi, "işaretsiz kişiye ait" sayılması mı), düzelt, bu kare pozitif kontrol olsun, sonra açılan yerleri yeniden tara.
+  NEDEN (11 Ara): ATR gövdeden uzak eli hiç ten saymıyor (0 px); maske de titriyor: el 18:22.0'da Skyler'ın izinde, 18:22.3-22.7'de yok, 18:23.0'da yine var.
+- [x] **ÖN KAYIT, iz bazında görüntü şartlı köprü (11 Ara):** işaretli izin maskesinde aynı çekimde hem ≤ 24 kare önce (a) hem ≤ 24 kare sonra (b) bulunan, i karesinde hiçbir izin maskesinde olmayan piksel, görüntüsü (bulanık, 640x360) hem a hem
+  b'ye < 12 fark ise ve yüz kutusunda değilse eklenir; parça ≥ kadrajın %0.06'sı. Eski BRIDGE'den farkı: iz bazında + görüntü aynı kalmalı (yürüyenin izi kalmaz). Ön ölçüm: BB E01-E05, atlanmayan işaretli çekimler, 12 karede bir, ham maske
+  (yayma dolgusu hariç, o yüzden getiri üst sınırdır). Geçiş şartı: E04 18:22.5 eli bulunur (pozitif kontrol); rastgele 40 parçanın ≥ %80'i işaretli kadının bedeni/saçı/kıyafeti, erkek teni/yüzü 0.
+  Geçerse render'a KS_IZ_KOPRU ile bağlanır ve asıl karar varsayılan render çıktısındaki farkla verilir; geçmezse yalnız denetim listesi olur.
+  **SONUÇ (11 Ara): GEÇEMEDİ, render'a bağlanmadı, kod değişmedi.** Pozitif kontrol bulundu (18:22 eli), ama E01-E05'te 8819 karede 1775 parça çıktı; rastgele 40'ın çoğu minder, masa, koltuk, karanlık zemin, kadına ait olan
+  %80'in çok altında. Neden: maske komşu karelerde zaten taşmış oluyor, hareketsiz arka plan da "görüntü aynı" şartını geçiyor. Görüntü şartı yürüyenin izini önler, taşmış maskeyi önlemez.
+  Sıradaki aday (yalnız denetim listesi, render kuralı değil): acik_ten'e aynı köprü + ten rengi süzgeci; E04 18:22 eli pozitif kontrol, bilinen yanlışlar (ahşap, minder) negatif.
