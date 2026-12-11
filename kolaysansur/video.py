@@ -1147,16 +1147,27 @@ def erkek_bas_izleri(analysis: dict, flagged: dict) -> list[str]:
 # Gözle onaylı istisna bile bunları düşüremez: yalnız etiket gürültüsünden (nude, nipples, nudenet, bathtub...) ve ona bağlı kayıtlar düşer.
 HARIC_ZAYIF = re.compile(r"^(sahipsiz:)?(ic_seksi:[a-z_]+|nude|nipples|topless|bottomless|kare_nude|underwear_only|bathtub|nudenet(_x\d+)?):|^(komsu|devam)_|^(sekans|karma):")
 
+HARIC_EK = {"vlm_yatak", "freepik_x1"}
+
 
 def atlama_haric(scenes: list, work: str | Path) -> list:
     """WORK/atlama_haric.json [[bas_sn, son_sn, "neden"], ...]: kareleri gözle görülüp onaylanmış gereksiz atlamalar. Tümüyle aralıkta kalan
-    ve bütün sebepleri HARIC_ZAYIF olan atlama düşer; güçlü sebepli (freepik, kiss, vlm_*, disref, sozlu...) kayıt her zaman kalır."""
+    ve bütün sebepleri HARIC_ZAYIF olan atlama düşer; güçlü sebepli (freepik, kiss, vlm_*, disref, sozlu...) kayıt kalır;
+    tek istisna, aralığın dördüncü alanında adı yazılan HARIC_EK sebepleri."""
     p = Path(work) / "atlama_haric.json"
     if not p.exists():
         return scenes
-    ar = [(float(x[0]), float(x[1])) for x in json.loads(p.read_text())]
+    ham = json.loads(p.read_text())
+    ar = [(float(x[0]), float(x[1])) for x in ham]
+    # Dördüncü alan: yalnız o aralıkta düşebilecek ek sebepler, tek tek adıyla (BB E02 36:13 muayene odası konuşması: "vlm_yatak" 0.27).
+    # Öpüşme, sözlü, dış liste ve derecelendirme adıyla yazılsa bile düşmez.
+    ek = [(float(x[0]), float(x[1]), {e for e in x[3] if e in HARIC_EK}) for x in ham if len(x) > 3]
+    ekli = lambda s: any(a <= s["start"] and s["end"] <= b and all(HARIC_ZAYIF.match(r) or r.split(":")[0] in e for r in s["reasons"])  # noqa: E731
+                         for a, b, e in ek)
     out = []
     for s in scenes:
+        if s["action"] == "skip" and s["reasons"] and ekli(s):
+            continue
         if s["action"] != "skip" or not s["reasons"] or not all(HARIC_ZAYIF.match(r) for r in s["reasons"]):
             out.append(s)
         elif any(a <= s["start"] and s["end"] <= b for a, b in ar):

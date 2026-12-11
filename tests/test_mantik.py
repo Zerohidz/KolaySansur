@@ -278,6 +278,11 @@ def test_atlama_haric():
         assert atlama_haric(sc, d) == sc
         (Path(d) / "atlama_haric.json").write_text(json.dumps([[9, 21, "davet"]]))
         assert atlama_haric(sc, d) == sc[1:]
+        y = [k(10, 12, "vlm_yatak:0.22"), k(13, 14, "vlm_yatak:0.30", "kiss:0.70"), k(15, 16, "kiss:0.70")]
+        assert atlama_haric(y, d) == y
+        (Path(d) / "atlama_haric.json").write_text(json.dumps([[9, 21, "ultrason", ["vlm_yatak", "kiss"]]]))
+        assert atlama_haric(y, d) == y[1:]
+        (Path(d) / "atlama_haric.json").write_text(json.dumps([[9, 21, "davet"]]))
         kop = {**k(0, 20, "karma:0-30sn"), "shot": None, "start_frame": 0, "end_frame": 480}
         (r,) = atlama_haric([kop], d)
         assert (r["start"], r["end"], r["end_frame"]) == (0, 9, 216)

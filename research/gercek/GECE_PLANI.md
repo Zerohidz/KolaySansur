@@ -1454,3 +1454,6 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   oyu erkek → erkek_bas (beden kapalı, baş açık). Sınav: korpus + GoT + Boys'ta kurala giren her iz gözle. Kabul: aralarında kadın 0.
   **SONUÇ (11 Ara 04:5x): GEÇTİ, KS_ERKEK_BAS=1.** 134 videoda kurala giren 7 iz, 7'si erkek, kadın 0 (BB 2, Clockwork 1, City of God 1, Code 3 ×2, Cool Hand Luke 1). E04 2:02 kısa render'da
   baş açık, beden kapalı. Kozmetik kusur: başın çevresinde ince siyah kontur (siluet genişletmesi). Örnek az; kural yalnız baş bölgesini açar.
+- **atlama_haric dördüncü alan (11 Ara 05:2x):** aralığa adıyla yazılan `vlm_yatak` / `freepik_x1` da düşebilir (HARIC_EK); öpüşme, sözlü, dış liste düşmez. Sansürlü kısa render'da temiz: E02 36:13-36:32, E05 15:25-15:31.
+  Ultrason E02 33:43-34:30 GERİ ALINDI, atlanmaya devam: 33:58-34:12'de Skyler'ın açık karnı karartılmıyor. E04 6:52 (opus 0.72, giyinik) ve E02 38:44 (TV, opus 0.94) öpüşme sebepli, açılmadı.
+- [ ] **Kusur: E02 33:58-34:12 hamile karnı maskesiz** (sedyede ön planda ten, kadının maskesinden kopuk). Atlama gizliyor; benzer karın/uzuv kopukluğu atlanmayan sahnede de olabilir.
