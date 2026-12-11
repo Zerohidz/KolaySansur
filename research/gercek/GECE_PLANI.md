@@ -1586,3 +1586,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   7:47.5–7:48.1 Walt'ın başı ayrı parça olup kadın sayılıyordu → elle_erkek. 47:11 uzaktaki kızın açık olması kural gereği (child 0.9). E01 taraması koşuyor (aday1.log).
 - **E01 tüm bölüm maske düşmesi taraması (11 Ara):** 5531 kare, 24 aday çekimin hepsine + rengi bulunamayan 18 ize bakıldı (8'i küçük, bakılmadı). Gerçek kaçak 1: 16:22–16:24 araba yıkamada buharın içindeki kadının kolu/elbise kenarı → elle kutu. 4:15 Skyler, 10:55 kalabalık, 38:48 kapalı.
   28:07 Walt ve 34:31 Jesse'nin sırtı kadın sayılıyordu → açıldı. E05 aynı tarama koşuyor (aday5.log, render değil).
+- **İşaretsiz kişilerde kaçan kadın denetimi, E03 ve E04 (11 Ara):** `out/gercek/nokta/isaretsiz.py`: kapatılmamış, yüzü bulunmamış, ≥12 kare, alan ≥ %2, atlanmayan 539 iz ızgarada gözle; 25'i büyütüldü. GERÇEK kaçak 2 (ikisi E03): 14:59–15:01 Marie'nin ön kolu (ayrı iz, işaretsiz), 15:18–15:21 yürüyen bacakları
+  (maske eksik; bu izi ızgara değil yanındaki render gösterdi) → elle kutular, kısa render'da kapalı. E04'te kaçak yok (4:36 Marie başka izle kapalı).
+  Belirsiz, açık bırakıldı: E03 15:54–16:10 alışveriş arabalı, kır saçlı, pazen gömlekli kişi (yüzü hiç görünmüyor); E04 23:13/23:27 bulanık ak saçlı kişi; E03 sınıfındaki ekose gömlekli öğrenci.
+- [ ] Aynı denetim: E01, E02, E05; ve E03/E04'te yüzü bulunup erkek sayılan 958 iz (yüz kararının güveni düşük olanlar).
