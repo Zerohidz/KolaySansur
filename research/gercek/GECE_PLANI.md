@@ -1080,7 +1080,8 @@ olduğuna göre: bikini gibi göğüs/kalça yarı açıksa atla; atlet + dize k
 - [x] E v13 3:34 (4:14.3, çekim 47, iz 136 İŞARETSİZ): yatakta kadın tamamen karartmasız. "İyiydik bu konuda?" → regresyon mu?
 - [x] F v13 4:34 / 4:37 (5:14-5:17, çekim 60, iz 155-157 işaretsiz): kadın kolu, saçı açık.
 - [x] G v13 4:41 (5:21.3, çekim 62, iz 165 kadin 0.89): ızgara (kafes) arkasındaki kadın sansürsüz. KULLANICI: "büyük sorun, yoğunlaş".
-- [ ] H v13 6:47 (7:27.3, çekim 98, iz 586 kadin 0.62): erkek öğrenci kız sanılıp karartılmış.
+- [x] H v13 6:47 (7:27.3, çekim 98, iz 586 kadin 0.62): erkek öğrenci kız sanılıp karartılmış.
+  KAPANDI (11 Ara), düzeltilmedi: iz 586'nın maskesi iki kişi (solda bulanık uzun saçlı öğrenci + at kuyruklu kız). Maskeyi açmak kızı açar; sahne 1 sn. Aynı çekimdeki 585/614 kısa saçlı erkek, VLM 'kadın' 0.73-0.87 diyor ama karar doğru (işaretsiz).
 Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect".
 - [ ] I Görüntü #9 = v13 12:15.2 (kaynak 13:03.4, çekim 176 parti): arkadaki sarışın kadın 1387 işaretsiz (yüzü adamın
       arkasında, yalnız saç; kadin_skor −0.03, long_hair 0); sağ alttaki kadının (1384) bacağı sahipsiz bölgede açık.
@@ -1419,7 +1420,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Yeni filmlerde yuzlu zaten sorulduğu için bu boşluk BUGÜNKÜ kodda var. Çözülmeden cevaplar korpusa işlenmez.
   DÜZELTME (11 Ara 02:3x): VideoSkip'in iki listesi de (vs_384, vs_5791) 55:47-56:51'i atlamıyor, "nudity" tam 56:51'de başlıyor; o andan sonrası bizde de atlanıyor. Bakılan 33 karede
   çıplaklık yok, Daenerys giyinik. Yani "açılmamalı" kesin değil: kullanıcı kararı (çıplaklık öncesi gergin soyunma girişi atlansın mı). Karar gelene kadar güvenli taraf: cevaplar işlenmez.
-- [ ] **Zayıf çıplaklık atlaması için VLM vetosu (11 Ara 02:4x).** BB E01-E05'te gözle bakılan gereksiz atlamalar: E05 4:22-6:21 giyinik bahçe daveti (nude 0.49-0.59), E05 15:00-15:31, E05 42:47
+- [x] **Zayıf çıplaklık atlaması için VLM vetosu (11 Ara 02:4x).** BB E01-E05'te gözle bakılan gereksiz atlamalar: E05 4:22-6:21 giyinik bahçe daveti (nude 0.49-0.59), E05 15:00-15:31, E05 42:47
   gömleksiz Walt, E04 1:30-2:38 polis toplantısı + gömleksiz Walt + jenerik, E04 17:38-18:24 kazaklı Skyler (nudenet 0.66), E02 42:05 banyoda giyinik Jesse (bathtub). ciplak sorusu daha önce
   atlama EKLEMEK için denenip reddedildi (AUC 0.666); veto olarak denenmedi.
   **ÖN KAYIT:** Aday çekim: atlama sebepleri yalnız JoyTag/NudeNet/banyo etiketi (nude, nipples, topless, bottomless, kare_nude, nudenet, sahipsiz:<çıplaklık>, bathtub) ve hepsi < 0.75;
@@ -1431,7 +1432,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   72 veto / 543 sn; 24'ü VideoSkip süresiyle çakışıyor. Gerçek kaçak: Annihilation 1139/4 (yatakta çıplak omuz, sorular 0.034), City of God 1983/34 bikini (S1 bikiniyi sormuyor), Clockwork Orange
   2354 müstehcen sanat, BR2049 çıplak heykeller. Kalanı çoğunlukla Flash Gordon "immodesty" (açık kostüm). DİKKAT: ilk karşılaştırma "çakışma 0" demişti, çünkü sonuc.json yanlış klasörde aranmıştı
   (doğrusu out/ab/gen/<son>/<slug>). GoT ve Boys'un referansı hâlâ OKUNMADI (betik hatası), v2'den önce düzeltilmeli.
-- [ ] **ÖN KAYIT v2 (aynı veto, iki ek şart; eşik 0.10 aynı):** (a) çekimin ±60 sn'sinde güçlü atlama (freepik, rating, kiss, vlm_*, disref) yok; (b) S3: "bikini, açık kıyafet ya da çok çıplak ten gösteren
+- [x] **ÖN KAYIT v2 (aynı veto, iki ek şart; eşik 0.10 aynı):** (a) çekimin ±60 sn'sinde güçlü atlama (freepik, rating, kiss, vlm_*, disref) yok; (b) S3: "bikini, açık kıyafet ya da çok çıplak ten gösteren
   kadın var mı", S4: "cinsel içerikli/çıplak resim ya da heykel, ya da yatakta/küvette samimi iki kişi var mı", ikisi de ≤ 0.10. Önce BB'de: giyinik davet hâlâ düşüyor mu. Film seti artık GÖRÜLMÜŞ veri;
   geçse bile açmadan önce hiç bakılmamış en az 10 aday daha gerekir (BB E06+ ya da yeni klip). Kabul v1 ile aynı: VideoSkip çakışması 0 sn, gözle çıplak/yarı çıplak kadın 0.
   **SONUÇ v2 (11 Ara 03:2x): GEÇEMEDİ.** 86 v1 vetosundan 25'i geçti (BB 12, film 13); VideoSkip çakışması 42.5 sn, ikisi gerçek (Clockwork heykeli, BR2049 çıplak heykeller: S4 0.001-0.002).
@@ -1440,10 +1441,11 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   BB aralıkları: research/gercek/atlama_haric_bb.json (2-2.4 sn'de bir kare, 160+ kare görüldü). Yeni bölümde akış: zayif → veto_sor → gözle → dosya.
   EK (11 Ara 03:4x): ic_seksi de istisna kapsamında (yalnız gözle onaylı aralıkta). E01 1:15, 46:57, 50:07 ve E02 1:02 (Walt, erkek) açıldı; sansürlü kısa render'da 47 kare görüldü, göbek-diz kapalı.
   E02 5:52 (Walt yerde tamamen çıplak) bilerek atlanıyor: render'da 6 karede kapalıydı ama her kare denetlenmedi. E01'in tam render'ından sonra avret denetimi bu aralıklarda koşulmalı.
-- [ ] BB E05 bahçe daveti (atlama kalkınca göründü): Elliott (kahverengi kazak) 5:31 ve 6:31 çevresinde kadın diye kararıyor; iz ve VLM cevabı bakılacak.
+- [x] BB E05 bahçe daveti (atlama kalkınca göründü): Elliott (kahverengi kazak) 5:31 ve 6:31 çevresinde kadın diye kararıyor; iz ve VLM cevabı bakılacak.
+  KAPANDI: neden kimlik kayması kuralı; renk şartı sınavda kaldı, ~2.3 sn boşuna kararma kabul edildi (yukarıdaki SONUÇ).
 - [x] **ERKEK_EN_COK 80 → 600 (11 Ara):** sınır CPU VLM döneminden; BB E05'te 78, E01'de 20 yüzsüz iz sorulmadan kalıyordu. Soruldu: E05 açılan 0 (hepsi kadın), E01 açılan 2 (1356 ekose gömlekli erkek,
   2878 perde; gözle). Atlama aynı. Elliott'ın 5:31 kararması bundan değil, kimlik_kaymasi'ndan.
-- [ ] **ÖN KAYIT, kimlik kaymasına kıyafet rengi şartı (11 Ara 04:4x).** BB'de 7 kayma kararının 1'i doğru (E04 19:24). Maskeli LAB histogram kesişimi (6x12x12), kayma karesi ile izin kaymamış en yakın
+- [x] **ÖN KAYIT, kimlik kaymasına kıyafet rengi şartı (11 Ara 04:4x).** BB'de 7 kayma kararının 1'i doğru (E04 19:24). Maskeli LAB histogram kesişimi (6x12x12), kayma karesi ile izin kaymamış en yakın
   karesi: doğru 0.57; yanlış 6'sı 0.77-0.93. Kural: ±30 kare içindeki en yakın 3 kaymamış karenin EN YÜKSEK kesişimi ≥ 0.70 → kıyafet değişmemiş, kayma sayılmaz. Yakın kare yoksa kayma kalır.
   Sınav: korpus + GoT + Boys'taki bütün kayma kararları gözle etiketlenir. Kabul: düşen kararlarda açıkta kalan kadın 0 ve sınavda en az 5 GERÇEK kayma bulunması (yoksa kanıt yetersiz, kural kapalı).
   **SONUÇ (11 Ara 04:3x): GEÇEMEDİ, koda yazılmadı.** 129 videoda 77 kayma kararı; ≥ 0.70 ile düşecekler arasında açıkça kadın var (Princess Bride 67 öpüşme 0.71, City of God 41 plaj 0.80). Elliott'ın
