@@ -1505,3 +1505,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Sınırları: yalnız sistemin BUGÜN işaretlediği kadını ölçer; koyu giysi ve karenin %0.4'ünden küçük iz sayılmaz; E01'de karelerin %17'si hizalanamadı; ortanca < 0.5 olan kısmi kaçak listelenmez.
 - **E03 atlama listesi gözden geçirildi (11 Ara):** 4 blok, 63 → 54 sn. 6:31-6:41 (bathtub 0.54: çocuk havuzu; Walt/Jesse) `atlama_haric` ile açıldı, sansürlü kısa render temiz, kadın yok.
   Kalanlar: 11:14 (1.4 sn, vlm_opus 0.79), 18:16 ve 18:24-19:14 (arabaya yaslanan kadın; freepik/rating güçlü). E03 render'a hazır; açık küçük kusur 17:59-18:13 aynadaki kol.
+- **Elle kapatma kutuları (11 Ara), `kolaysansur/elle.py`, WORK/elle_kapat.json:** gözle görülmüş kaçağa zamanlı kutu; yalnız siyah ekler, işaretsiz fg erkeğin pikseli hariç, parça önbelleği anahtarında. Repo kopyası
+  `research/gercek/elle_kapat_bb.json`. İlk kullanım E03 17:56-18:02 ve 18:11-18:14 yan aynadaki kol.
+- [ ] **ÖN KAYIT, yuzlu sorusu beden ≤ 0.012 (11 Ara):** BB E03 18:11 Walt Jr. (iz 833) kararıyor: genderage kadın 0.67-0.71, beden +0.001; "yuzlu" VLM sorusu yalnız beden < 0'a soruluyor. Genişletme: 0 ≤ ortanca beden ≤ 0.012.
+  Karar kuralı aynı (≥ 3 kırpım, ≥ %75'i ≤ 0.25 → erkek). Sınav: 134 video. Kabul: 833 erkeğe döner; erkeğe dönen izlerin HEPSİNE bakılır, kadın/kız 0; en az 10 iz döner (yoksa kanıt az, kapalı kalır).

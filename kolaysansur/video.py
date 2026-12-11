@@ -3415,7 +3415,7 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
                    hashlib.sha1(json.dumps(decision, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest(),
                    # Karar dışındaki girdiler: yazı kartları (metin + yer), atlama haritası, render'da okunan VLM cevapları
                    hashlib.sha1(json.dumps(kart_metin, ensure_ascii=False).encode() + kart_.tobytes() + skip.tobytes()).hexdigest(),
-                   [[p_.name, hashlib.sha1(p_.read_bytes()).hexdigest()] for p_ in sorted(work.glob("vlm*.json"))],
+                   [[p_.name, hashlib.sha1(p_.read_bytes()).hexdigest()] for p_ in sorted([*work.glob("vlm*.json"), *work.glob("elle_kapat.json")])],
                    (work / "analysis.json").stat().st_mtime,
                    max(p_.stat().st_mtime for p_ in Path(__file__).parent.rglob("*.py")),
                    sorted((k_, v_) for k_, v_ in _os.environ.items() if k_.startswith("KS_"))]
@@ -3769,6 +3769,8 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
     if avret:
         from .gercek import avret as _avret
         serit = _avret.Serit(analysis, _avret.hazirla(work, analysis, only, quiet), masks, _avret.vlm_oku(work))
+    from . import elle as _elle
+    elle_ = _elle.oku(work)
     # Kişisiz ten (gercek/kisisiz.py): kişi maskesi olmayan çıplak bacak derisi (laptop ekranındaki fotoğraf, BB E02 15:03)
     kisisiz = None
     if avret and KISISIZ:
@@ -3856,7 +3858,13 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
             small = small | band
         ek_ = sahipsiz_at(frames_[idx].get("dup", idx), img) if hijab and SAHIPSIZ else None
         kt_ = kisisiz.at(idx) if kisisiz is not None else None
-        if small.any() or ek_ is not None or kt_ is not None:
+        # Elle kapatma kutuları (kolaysansur/elle.py): işaretsiz erkeklerin pikselleri hariç (aynadaki yansıma da işaretsiz iz)
+        el_ = _elle.maske(elle_, idx / analysis["fps"], w, h) if elle_ else None
+        if el_ is not None and (lab_el := masks(dup_src)) is not None:
+            ser_ = [q + 1 for q, c in enumerate(frames_[dup_src].get("chars", [])) if str(c["track"]) not in flagged
+                    and analysis.get("_fg", {}).get(str(c["track"])) == "male"]
+            el_ &= ~cv2.resize(np.isin(lab_el, ser_).astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool)
+        if small.any() or ek_ is not None or kt_ is not None or el_ is not None:
             region = body_mask(cv2.resize(small.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool), [])
             if ek_ is not None:
                 region |= ek_
@@ -3973,6 +3981,8 @@ def render_video(work: str | Path, level_name: str, out: str | Path, crf: int = 
                             kadin_full = cv2.resize((small & ~bant_yalniz).astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST).astype(bool)
                             kadin_full = cv2.dilate(kadin_full.astype(np.uint8), k_).astype(bool)
                         region[y1_:y2_, x1_:x2_] &= ~(bant_full[y1_:y2_, x1_:x2_] & ~kadin_full[y1_:y2_, x1_:x2_])
+            if el_ is not None:
+                region = region | el_
             img = black_out(img, region)
         if blur[idx]:
             img = blur_frame(img)
