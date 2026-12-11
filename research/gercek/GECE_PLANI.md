@@ -1584,3 +1584,5 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   E04 24:44–24:49 GERÇEK kaçak: sağ ön planda annenin omzu bir an, saçı ~1 sn açık → iki elle kutu, kısa render kapalı. E03'te kaçak yok (22:09 Skyler, 40:27 iki yaşlı kadın kapalı); kadın sanılan 6 erkek parçası (1:12, 1:49, 2:28, 22:40, 24:56, 37:40) açıldı.
 - **E02 tüm bölüm maske düşmesi taraması (11 Ara):** 4127 kare, 25 aday çekim, 24'üne bakıldı + rengi bulunamayan 8 iz (1'i küçük, bakılmadı). Render'a alınan üç şüphelinin (7:48, 33:25–33:43 karın, 47:14 gaz maskeli kız) hiçbiri kaçak değil.
   7:47.5–7:48.1 Walt'ın başı ayrı parça olup kadın sayılıyordu → elle_erkek. 47:11 uzaktaki kızın açık olması kural gereği (child 0.9). E01 taraması koşuyor (aday1.log).
+- **E01 tüm bölüm maske düşmesi taraması (11 Ara):** 5531 kare, 24 aday çekimin hepsine + rengi bulunamayan 18 ize bakıldı (8'i küçük, bakılmadı). Gerçek kaçak 1: 16:22–16:24 araba yıkamada buharın içindeki kadının kolu/elbise kenarı → elle kutu. 4:15 Skyler, 10:55 kalabalık, 38:48 kapalı.
+  28:07 Walt ve 34:31 Jesse'nin sırtı kadın sayılıyordu → açıldı. E05 aynı tarama koşuyor (aday5.log, render değil).
