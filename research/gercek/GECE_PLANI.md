@@ -1559,4 +1559,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   (avret.Serit: bant yok). 47:02, 47:12, 48:18, 48:25'e yazıldı, kısa render doğru, Walt'ın bandı yerinde. Aynı kuralın başka giyinik erkeklere de bant verip vermediği sayılmadı (aday iş).
 - **Giyinik erkeğe verilen bant, E01–E05 sayımı (11 Ara):** atlanmayan, işaretsiz, ekranın ≥%5'i olan ve bandı maskesinin ≥%10'unu kapatan iz: E01 212, E02 3, E03 5, E04 25, E05 0. E03'ün iki kavga sahnesinde (10:58–11:06 banyo, 39:20–39:30 bodrum)
   bant alabilen 18 izin hepsi pantolonlu Walt/Jesse/Krazy-8 → "giyinik" yazıldı, kısa render'da iki sahne de tamamen açık. E02 ve E04 kapalı bırakıldı (iç çamaşırı/şort ya da pantolon çekme; E04 3:16 Hank şortlu olabilir).
-- [ ] BB E01'deki 212 bantlı iz: çoğu iç çamaşırlı Walt olabilir, bakılmadı. Giyinik olanları ayıkla (out/gercek/nokta/bantli.jpg 1–212).
+- [x] BB E01'deki 212 bantlı iz: çoğu iç çamaşırlı Walt olabilir, bakılmadı. Giyinik olanları ayıkla (out/gercek/nokta/bantli.jpg 1–212).
+  YAPILDI (11 Ara): 212 iz ızgarada, şüpheli 56'sı büyütülerek, ilgili sahnelerin 177 izi (kısa parçalar dahil) ayrıca bakıldı. Arabadaki Walt ve polisler, evdeki üç erkek, çöldeki ve karavandaki iki adam "giyinik"; jenerik (4:01, 4:04: duman kişi
+  sanılıp EKRANIN TAMAMI kararıyordu) da. Kontrol: iç çamaşırlı/üstü açık Walt ve Jesse'nin 30 izinin 30'unda bant yolu duruyor; atlamalar elle kayıtlı/kayıtsız aynı. Kısa render 8 yer doğru. Damdan inen Jesse (26:15–26:38) kapalı bırakıldı.
+- [ ] Aday: 1:49, 2:32, 3:13 gibi kişi olmayan yerlerde ekranı kaplayan bant E01'de başka var mı (bantli.jpg 19, 20 tam ekran kırmızı; jenerik dışında bakılmadı).
