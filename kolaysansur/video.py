@@ -1128,7 +1128,7 @@ def erkek_ic_sahibi(analysis: dict, s: dict) -> str | None:
 
 
 # Gözle onaylı istisna bile bunları düşüremez: yalnız etiket gürültüsünden (nude, nipples, nudenet, bathtub...) ve ona bağlı kayıtlar düşer.
-HARIC_ZAYIF = re.compile(r"^(sahipsiz:)?(nude|nipples|topless|bottomless|kare_nude|underwear_only|bathtub|nudenet(_x\d+)?):|^(komsu|devam)_|^(sekans|karma):")
+HARIC_ZAYIF = re.compile(r"^(sahipsiz:)?(ic_seksi:[a-z_]+|nude|nipples|topless|bottomless|kare_nude|underwear_only|bathtub|nudenet(_x\d+)?):|^(komsu|devam)_|^(sekans|karma):")
 
 
 def atlama_haric(scenes: list, work: str | Path) -> list:

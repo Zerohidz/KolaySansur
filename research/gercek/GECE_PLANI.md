@@ -1435,3 +1435,5 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Otomatik veto yok. v3 denenmeyecek; model müstehcen sanatı görmüyor.
 - [x] **Gözle onaylı istisna (atlama_haric.json):** VLM vetosu yalnız ÖNERİ; aralığın kareleri gözle görülünce WORK/atlama_haric.json'a yazılır, yalnız zayıf sebepli atlamaları düşürür (video.atlama_haric).
   BB aralıkları: research/gercek/atlama_haric_bb.json (2-2.4 sn'de bir kare, 160+ kare görüldü). Yeni bölümde akış: zayif → veto_sor → gözle → dosya.
+  EK (11 Ara 03:4x): ic_seksi de istisna kapsamında (yalnız gözle onaylı aralıkta). E01 1:15, 46:57, 50:07 ve E02 1:02 (Walt, erkek) açıldı; sansürlü kısa render'da 47 kare görüldü, göbek-diz kapalı.
+  E02 5:52 (Walt yerde tamamen çıplak) bilerek atlanıyor: render'da 6 karede kapalıydı ama her kare denetlenmedi. E01'in tam render'ından sonra avret denetimi bu aralıklarda koşulmalı.
