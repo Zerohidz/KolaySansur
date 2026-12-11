@@ -1589,4 +1589,11 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - **İşaretsiz kişilerde kaçan kadın denetimi, E03 ve E04 (11 Ara):** `out/gercek/nokta/isaretsiz.py`: kapatılmamış, yüzü bulunmamış, ≥12 kare, alan ≥ %2, atlanmayan 539 iz ızgarada gözle; 25'i büyütüldü. GERÇEK kaçak 2 (ikisi E03): 14:59–15:01 Marie'nin ön kolu (ayrı iz, işaretsiz), 15:18–15:21 yürüyen bacakları
   (maske eksik; bu izi ızgara değil yanındaki render gösterdi) → elle kutular, kısa render'da kapalı. E04'te kaçak yok (4:36 Marie başka izle kapalı).
   Belirsiz, açık bırakıldı: E03 15:54–16:10 alışveriş arabalı, kır saçlı, pazen gömlekli kişi (yüzü hiç görünmüyor); E04 23:13/23:27 bulanık ak saçlı kişi; E03 sınıfındaki ekose gömlekli öğrenci.
-- [ ] Aynı denetim: E01, E02, E05; ve E03/E04'te yüzü bulunup erkek sayılan 958 iz (yüz kararının güveni düşük olanlar).
+- [x] Aynı denetim E01, E02 ve E03/E04 yüzlü izler: aşağıda.
+- **E03/E04, yüzü bulunup erkek sayılan 958 iz (11 Ara):** `out/gercek/nokta/yuzlu.py` ile kadın etiketi en az bir karede ≥0.6, çocuk ≥0.5 ya da cinsiyet kararı "male" olmayan 61 iz büyütülüp bakıldı: kaçak 0. E03 42:27 uzun saçlı öğrenci (kadın skoru bazı karelerde 1.0) yakından erkek görünüyor, açık kaldı.
+  Kalan 897 izde karar ve etiketler tutarlı erkek; gözle bakılmadı.
+- **Aynı denetim E01 ve E02'de (11 Ara):** yüzsüz 748 iz ızgarada, 40'ı büyütülerek; yüzlü 1242 izden kadın/çocuk/kararsız belirtili 65'i büyütülerek bakıldı (yüzlülerde kaçak 0). GERÇEK kaçak 3 yer, elle kutulandı ve kısa render'da kapalı:
+  E01 12:42–12:45 Gomez'in arkasındaki sarışın kadının saçı; E02 14:29–14:49 Skyler'ın dizüstü başındaki elleri ve bacağı; E02 14:48.5–14:49.6 ekrandaki ikinci kadın resmi ve çizim (atlamadan hemen önce).
+  Belirsiz, açık: E01 7:14 mor çantalı, yüzü görünmeyen öğrenci (0.7 sn). Alanı %2'nin altındaki izlere (E01 599, E02 172, E03 223, E04 281) bakılmadı.
+- ARAÇ TUZAĞI: `odak.py` atlamaya değen kısa aralığı genişletir; klibin ilk karesi range[0] olmayabilir. Çıktıdan zaman okurken önce `out/gercek/nokta/hiza.py` ile hizala (73. listede 1.4 sn kayma kutu çalışmıyor sandırdı).
+- [ ] Aynı denetim: E05 (yalnız tarama).
