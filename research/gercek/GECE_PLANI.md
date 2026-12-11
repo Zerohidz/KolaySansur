@@ -1471,6 +1471,10 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Kural: yüz maskesinde fg erkek işaretsiz iz payı ≥ 0.25 ve 5 anahtar noktanın ≥ 2'si o izde → maskenin işaretli izlere düşen kısmı açılmaz. Sınav: BB E01-E05, atlanmayan karelerden 24'te bir, işaretli payı ≥ 0.05 olanlar.
   Kabul: E05 8223 yakalanır; kuralın girdiği yüzlerin ≥ %90'ı gerçekten erkek yüzü; kadının kendi yüzünün kapandığı durum ≤ 2. Değilse kapalı.
   **SONUÇ (11 Ara 07:xx): GEÇEMEDİ.** 8223 yakalanmadı (5 noktanın 1'i erkek izinde); 191 yüzden bakılan 144'ünde en az 26'sı kısmen örtülü kadının KENDİ yüzü. Kusur ise yaygın: erkek ovali kadın saçına taşıyor (E05 9:22, 10:15-10:41...).
-- [ ] **ÖN KAYIT v2, kafa kutusuyla sahiplik (11 Ara):** yüz kutusunun işaretsiz fg erkek kafasıyla IoU'su E, işaretli iz kafasıyla K. E ≥ 0.40 ve E > K → yüz maskesinin işaretli izlere düşen kısmı açılmaz. Eşik BB'de seçildi
+- [x] **ÖN KAYIT v2, kafa kutusuyla sahiplik (11 Ara):** yüz kutusunun işaretsiz fg erkek kafasıyla IoU'su E, işaretli iz kafasıyla K. E ≥ 0.40 ve E > K → yüz maskesinin işaretli izlere düşen kısmı açılmaz. Eşik BB'de seçildi
   (26 kadın yüzünde en yüksek E 0.34; BB'de 67/191 yüz girer), BB sınav sayılmaz. Sınav: GoT S01E01 + korpustan BB/GoT dışı 40 klip, 24 karede bir. Kabul: ≥ 30 örnek, erkek yüzü ≥ %95, kadının kendi yüzü kapanan ≤ 1.
   Kapsamadığı: E05 8223 (iki kafa kutusu da yok, E=K=0); o kaçak ayrıca açık kalır.
+  **SONUÇ (11 Ara 08:xx): sınavı geçti (39 yüz, erkek 39, kapanan kadın yüzü 0) ama GEREKSİZ, kod geri alındı.** Aynı işi yapan `KS_YUZ_SAHIP` (30 Kas, yüz piksellerinin çoğunluk sahibi) zaten açık. Yeni kuralı aynı adla
+  yazınca deneme render'ları eskiyi kapattı ve "taşan saçın %62-100'ü görünüyor" ölçümü çıktı; varsayılan ayarla aynı yerlerde %3-28 (kenar). v1'in "yaygın kusur" yorumu yanlıştı: ham yüz maskesine bakılmıştı, render'a değil.
+  Gerçek kalan: E05 8223 (5:43), ovalin çoğunluğu (%60) kadının izinde olduğu için mevcut kural da açıyor; kısa süreli, açık kusur.
+  Ders: yeni sabit/ortam değişkeninden önce adı grep'le; kusuru önce varsayılan render çıktısında ölç, sonra kural yaz.
