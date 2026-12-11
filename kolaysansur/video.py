@@ -1159,7 +1159,7 @@ def atlama_haric(scenes: list, work: str | Path) -> list:
         return scenes
     ham = json.loads(p.read_text())
     ar = [(float(x[0]), float(x[1])) for x in ham]
-    # Dördüncü alan: yalnız o aralıkta düşebilecek ek sebepler, tek tek adıyla (BB E02 36:13 muayene odası konuşması: "vlm_yatak" 0.27).
+    # Dördüncü alan: yalnız o aralıkta düşebilecek ek sebepler, tek tek adıyla (BB E05 15:25 davet çıkışı: "freepik_x1").
     # Öpüşme, sözlü, dış liste ve derecelendirme adıyla yazılsa bile düşmez.
     ek = [(float(x[0]), float(x[1]), {e for e in x[3] if e in HARIC_EK}) for x in ham if len(x) > 3]
     ekli = lambda s: any(a <= s["start"] and s["end"] <= b and all(HARIC_ZAYIF.match(r) or r.split(":")[0] in e for r in s["reasons"])  # noqa: E731

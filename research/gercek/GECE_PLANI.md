@@ -1457,3 +1457,11 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - **atlama_haric dördüncü alan (11 Ara 05:2x):** aralığa adıyla yazılan `vlm_yatak` / `freepik_x1` da düşebilir (HARIC_EK); öpüşme, sözlü, dış liste düşmez. Sansürlü kısa render'da temiz: E02 36:13-36:32, E05 15:25-15:31.
   Ultrason E02 33:43-34:30 GERİ ALINDI, atlanmaya devam: 33:58-34:12'de Skyler'ın açık karnı karartılmıyor. E04 6:52 (opus 0.72, giyinik) ve E02 38:44 (TV, opus 0.94) öpüşme sebepli, açılmadı.
 - [ ] **Kusur: E02 33:58-34:12 hamile karnı maskesiz** (sedyede ön planda ten, kadının maskesinden kopuk). Atlama gizliyor; benzer karın/uzuv kopukluğu atlanmayan sahnede de olabilir.
+  İnceleme (11 Ara 05:4x): karın pikselleri kimsenin maskesinde değil. NudeNet BELLY_EXPOSED tam karede E02'de 0 kutu (pozitif kontrol kaldı, elendi). ATR `parcali` karnı 5 karenin 4'ünde ten görüyor (pay 0.61-0.94);
+  kisisiz.py eliyor, çünkü bileşen kişi maskesine değiyor ve SigLIP ≤ 0.021.
+- [x] **ÖN KAYIT, bitişik sahipsiz ten (11 Ara):** ATR teni ∩ maske 0, kısa kenarın %1'i yarıçapla açma sonrası alan ≥ 0.004 kare; %1.5 genişletmede işaretli kadına teması işaretsiz kişilere temasından büyük → o bileşen kapatılır.
+  Sınav: BB E01-E05, atlanmayan çekimlerin 1/3 ve 2/3 kareleri + kontrol 5 kare. Kabul: kontrolün ≥ 3/5'i bulunur; bulunanların gözle ≥ %70'i gerçekten kadın teni; erkek yüzü/başı 0. Değilse kapalı kalır.
+  **SONUÇ (11 Ara 06:0x): GEÇEMEDİ, koda yazılmadı.** Kontrol 1/5 (şart 3). 23 bulgunun (1592 kare) en çok ~10'u kadın teni; kalanı sandalye topuzu, kâğıt, Walt'ın eli. 11'i kısa render edildi: E02 33:39 karın ve
+  E03 14:59 bacak zaten kapanıyor. Render'da açık kalan gerçek parçalar: E02 6:41/7:00 bardağın ardında ön kol, E02 36:08/36:19 ön kol şeridi, E03 18:13 yan aynada kol yansıması.
+  E02 36:13-36:32 istisnası bu yüzden GERİ ALINDI (önceki "temiz" notu yanlıştı, 290 px'lik karede şerit görünmemişti). Ders: açılan sahne denetiminde kare küçültülmeden, maske kenarındaki tene bakılmalı.
+- [ ] Kusur: yukarıdaki üç yerde ön kol parçası (E02 6:41-7:01, E02 36:08, E03 18:13); atlanmıyor, mevcut videolarda da var.
