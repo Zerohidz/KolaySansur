@@ -335,6 +335,17 @@ def test_elle_erkek():
             pass
 
 
+def test_elle_yasla():
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("elle_yaz", Path(__file__).resolve().parents[1] / "tools/elle_yaz.py")
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    shots, f = [[0, 99], [100, 199], [200, 299]], 24.0
+    b, e = m.yasla(shots, f, 101 / f, 198 / f)
+    assert 99 / f < b < 100 / f and 199 / f < e < 200 / f       # ilk ve son kare içeride, komşu çekim dışarıda
+    assert m.yasla(shots, f, 120 / f, 150 / f) == (round(120 / f, 4), round(150 / f, 4))
+
+
 if __name__ == "__main__":
     n = 0
     for ad, f in sorted(globals().items()):

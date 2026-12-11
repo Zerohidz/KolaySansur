@@ -1515,3 +1515,6 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - Ayna kutusu doğrulandı: istisna fg erkeğe daraltıldıktan sonra 18:11'in ilk karelerinde de kapalı.
   ÇÖZÜLDÜ (11 Ara): WORK/elle_erkek.json [[saniye, x, y, neden]] → noktadaki iz fg erkek (elle.erkek_izleri, prep). Noktada kişi yoksa hata verir. E03'te yalnız 833 açıldı, yeni kapanan ve sahne farkı yok; kısa render doğru.
   Repo kopyası `research/gercek/elle_erkek_bb.json`. Yalnız gözle erkek olduğu kesin kişiye yazılır (saçı açar); iz başına bir kayıt, çekim değişince yenisi gerekir.
+- **Elle kutular E02 ve E05 (11 Ara):** Skyler'ın bardak arkasındaki ön kolu E02'de 5 çekimde (84, 86, 90, 93, 103; önce yalnız 86 ve 93 biliniyordu, gerisini acik_ten + çekim listesi buldu) ve 36:04-36:10 ultrason; E05 5:42.9 sarılan
+  kadının saçı (yüz açıklığı, 3 kare) ve 32:08.7 saç şeridi (çekim 443; 444 değil). Kısa render'larda kapandı. Kalan küçük: E02 6:53 yüz açıklığında parmak ucu.
+  Ders: kutu sınırı yuvarlanmış saniyeyle yazılınca çekimin son karesi açıkta kaldı (7:02.9) → canlı kopyayı `tools/elle_yaz.py` yazar, çekim kenarına yaslar. Arka plan korelasyonuyla aynı kadrajı arama bilinen 93'ü kaçırdı, kullanma.
