@@ -1485,3 +1485,6 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   **SONUÇ (11 Ara): GEÇEMEDİ, eşik 30 kaldı.** 6:12'de görünen saç 63005 → 38796 px (−%38, şart −%50). Bölüm taraması 320 sn sınırında kesildi: yalnız E01-E02 (102 yüz, 4'ünün maskesi ≥ %3 değişiyor);
   E03-E05 ve titreme ölçülmedi. Kalan saçın nedeni ayrılmadı (olası: 12 karelik muafiyet tutma, ayrıştırıcının perçemi eksik bulması).
 - [ ] Kusur: Skyler'ın perçemi yüz açıklığında (E05 4:50, 5:42, 5:58, 6:12); yüz açıklığı genel mekanizması olduğu için atlanmayan başka sahnelerde de beklenir, ölçülmedi.
+- [x] **E04 açılan yerlerin tamamı denetlendi (11 Ara):** 1:30-1:33, 1:41-2:38, 17:38-18:23 (106 sn) varsayılan ayarla sansürlü render, 12 karede bir `acik_ten.py` ten 31 + saç 57 bulgu, hepsine bakıldı.
+  Çoğu Walt, jenerik dumanı, sandalye. Kadına ait kalanlar küçük: 17:47.8 Skyler'ın eli (kısa), 17:57 sandalye çubukları arasından mavi kıyafeti, 17:50 ve 18:23 perçem/şakak saçı, birkaç ince tel. Çıplaklık yok.
+  Toplantı (1:30-2:02) bulgu 0. Araç kıyafet aramaz; 12 kareden kısa kaçakları görmeyebilir. E04 uzun render'ı kullanıcı onayı bekliyor.
