@@ -1568,3 +1568,5 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   kutu ≥ karenin %6'sı, bandın payı >0.9; iz başına ≥6 kare; atlanmayan): E01 8, E02 2, E03 0, E04 1, E05 0 iz. Yalnız yüz/omuz görünen 4'ü (iz 76, 80, 3248, 3436) açıldı, kısa render temiz. Kalanlarda bacak/iç çamaşırı kadraja giriyor ya da görüntü karanlık: kapalı.
   Sınır: hiç kafa kutusu almamış iz bu taramada görünmez.
 - [ ] Kozmetik: E01 3:13.4 Walt'ın gömleğinde küçük siyah kare (küçük parça izi).
+- **Bant testi referansı (11 Ara):** e54fe29 bant testi 15/16 iken push'landı (commit koşulu yalnız nokta testine bakıyordu). Bozulan 30.70 sn, kaçak değil: referans boş yolcu koltuğunu ve gaz tüpünü de kapalı istiyordu. O karenin referansında yalnız sürücünün bölgesi bırakıldı, sürücü Walt'ın bölgesi aynen duruyor.
+  Bundan sonra commit koşulu iki testin çıkış kodunu da denetler.
