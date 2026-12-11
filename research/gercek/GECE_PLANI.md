@@ -1524,7 +1524,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Kutuya "hepsi" seçeneği (neden'den sonra): o kutuda erkek istisnası yok. 12:53 ve 13:03'te maske, kadının bacağını/kolunu arkadaki kot gömlekli erkeğe (fg male) yapıştırdığı için istisna uzvu açık bırakıyordu.
 - **E04 17:38-18:33 elle kutular (11 Ara):** Skyler'ın eli 17:47-17:49 (kalkarken) ve 18:21-18:24 (masada), sandalye çubukları arasındaki kıyafet (3 çekim), 18:28-18:33 duvardaki fotoğraflar (Walt önüne geçince iz kopuyor, uzun saçlı
   kadının saçı açılıyordu). Kısa render'larda kapandı. Kalan: 17:50 ve 18:23 perçem/şakak saçı.
-- [ ] **acik_ten.py kör noktası:** 18:22.5 masadaki el (kadrajın ~%12 genişliği) açıktı, 6 karede bir taramada bulgu olarak ÇIKMADI (gözle büyütürken görüldü). Yani "E04 açılan yerler denetlendi" kaydı eksiksiz sayılmaz.
+- [x] **acik_ten.py kör noktası:** 18:22.5 masadaki el (kadrajın ~%12 genişliği) açıktı, 6 karede bir taramada bulgu olarak ÇIKMADI (gözle büyütürken görüldü). Yani "E04 açılan yerler denetlendi" kaydı eksiksiz sayılmaz.
   Sırada: aracın bu kareyi neden elediğini bul (ATR sınıfı mı, alan/parlaklık eşiği mi, "işaretsiz kişiye ait" sayılması mı), düzelt, bu kare pozitif kontrol olsun, sonra açılan yerleri yeniden tara.
   NEDEN (11 Ara): ATR gövdeden uzak eli hiç ten saymıyor (0 px); maske de titriyor: el 18:22.0'da Skyler'ın izinde, 18:22.3-22.7'de yok, 18:23.0'da yine var.
 - [x] **ÖN KAYIT, iz bazında görüntü şartlı köprü (11 Ara):** işaretli izin maskesinde aynı çekimde hem ≤ 24 kare önce (a) hem ≤ 24 kare sonra (b) bulunan, i karesinde hiçbir izin maskesinde olmayan piksel, görüntüsü (bulanık, 640x360) hem a hem
@@ -1534,3 +1534,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   **SONUÇ (11 Ara): GEÇEMEDİ, render'a bağlanmadı, kod değişmedi.** Pozitif kontrol bulundu (18:22 eli), ama E01-E05'te 8819 karede 1775 parça çıktı; rastgele 40'ın çoğu minder, masa, koltuk, karanlık zemin, kadına ait olan
   %80'in çok altında. Neden: maske komşu karelerde zaten taşmış oluyor, hareketsiz arka plan da "görüntü aynı" şartını geçiyor. Görüntü şartı yürüyenin izini önler, taşmış maskeyi önlemez.
   Sıradaki aday (yalnız denetim listesi, render kuralı değil): acik_ten'e aynı köprü + ten rengi süzgeci; E04 18:22 eli pozitif kontrol, bilinen yanlışlar (ahşap, minder) negatif.
+- **acik_ten --bosluk (11 Ara):** maskesi ≤ 24 kare düşen, çıktıda görünen, o izin yüz tenine yakın (Lab a/b < 7) yerler. Pozitif kontrol E04 18:22.5 (ve 18:23.3) bulundu; açıklık yalnız birkaç kare sürdüğü için --adim 2 şart (8'de bulgu 0).
+  Yanlış alarm: 1102 karede 16, üç kümede (sandalye topuzu, perde, çarşaf). Yalnız CPU, ~1000 kare birkaç dakika. Çekimde kafa kutusu yoksa renk ±30 sn'deki işaretli yüzlerden; o da yoksa "UYARI-RENK" yazar.
+  E04 açılan yerlerin kalanı (1:30-1:33, 1:41-2:38, 17:52-17:56, 18:00-18:21; 1024 kare) tarandı: 1 bulgu, arka plan; 37 seyrek kareye gözle de bakıldı, temiz. Kalan: 18:00-18:21 uzak duvardaki minik fotoğraflar açık.
+  İki kipin de göremediği: hiç maskelenmemiş + ATR'nin ten saymadığı uzuv. Tam render'dan sonra --bosluk bütün bölüme uygulanmalı (açılmayan yerler bu kiple hiç taranmadı).
