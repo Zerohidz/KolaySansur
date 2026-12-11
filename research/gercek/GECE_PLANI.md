@@ -1446,3 +1446,6 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - [ ] **ÖN KAYIT, kimlik kaymasına kıyafet rengi şartı (11 Ara 04:4x).** BB'de 7 kayma kararının 1'i doğru (E04 19:24). Maskeli LAB histogram kesişimi (6x12x12), kayma karesi ile izin kaymamış en yakın
   karesi: doğru 0.57; yanlış 6'sı 0.77-0.93. Kural: ±30 kare içindeki en yakın 3 kaymamış karenin EN YÜKSEK kesişimi ≥ 0.70 → kıyafet değişmemiş, kayma sayılmaz. Yakın kare yoksa kayma kalır.
   Sınav: korpus + GoT + Boys'taki bütün kayma kararları gözle etiketlenir. Kabul: düşen kararlarda açıkta kalan kadın 0 ve sınavda en az 5 GERÇEK kayma bulunması (yoksa kanıt yetersiz, kural kapalı).
+  **SONUÇ (11 Ara 04:3x): GEÇEMEDİ, koda yazılmadı.** 129 videoda 77 kayma kararı; ≥ 0.70 ile düşecekler arasında açıkça kadın var (Princess Bride 67 öpüşme 0.71, City of God 41 plaj 0.80). Elliott'ın
+  ~2.3 sn boşuna kararması kabul edildi. Yan soru: kayma görülen izlerin tümü kadın olabilir mi? 77 ize VLM: düz ≥ 0.60 ve maskeli ≥ 0.65 olan 19 iz gözle: yalnız 2 kadın (GoT 2421, 2536; 4 sn), kalanı
+  cübbeli/peruklu erkek, çocuk, kukla. Kural çıkmaz.
