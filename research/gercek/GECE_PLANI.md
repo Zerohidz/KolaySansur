@@ -1383,7 +1383,10 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   SONUÇ (kopuk parça v1): GEÇEMEDİ, 62 klip / 34 sn; 2 erkek yüzü (Cinema Paradiso 2720, Black Bag). v2 şartı: izin kafası karede başka yerde bulunmuş
   ya da parça kadın başının altında. v2 sınavı: GoT + The Boys (kopuk kuralı orada hiç bakılmadı). Kabul aynı.
   SONUÇ 2 (kopuk parça v2): GEÇTİ, KS_KOPUK=1. GoT + Boys 38 sn, en büyük 17 yer: erkek yüzü 0, erkeğe ait açıkça 2 (4, 8), belirsiz 3; gerisi kadın/eşya.
-- [ ] **Araştırma (10 Ara 23:35), sarılan/üst üste kişilerin maskesi:** SAM-pose2seg (arXiv 2601.08982, SAM 2.1'in poz noktasıyla yönlendirilen, kalabalık için ince
+- [x] **Araştırma (10 Ara 23:35), sarılan/üst üste kişilerin maskesi:** KAPANDI (11 Ara 04:1x), yöntem denenmedi, ihtiyaç ölçüldü: BB E01-E05'te kadın ve erkek maskesinin değdiği
+  1892 örnek karede (12'de 1) RTMO eklemleri: kadın eklemi erkek maskesinde 509 kare / 102 çekim. En güçlü 32 çekim gözle: gerçek maske karışması 1 (E04 19:26 sarılma, giyinik kol, bilinen);
+  gerisi örtülen eklemin tahmini ya da poz eşleme hatası. Kalan 70 çekime bakılmadı. Eklem-maske uyuşmazlığı bu yüzden kaçak dedektörü olarak da kullanılamaz. Yeni kanıt çıkarsa hafif yol:
+  onnx-community/sam2.1-hiera-small-ONNX (Apache-2.0, 183 MB, torch gerekmez). Özgün not: SAM-pose2seg (arXiv 2601.08982, SAM 2.1'in poz noktasıyla yönlendirilen, kalabalık için ince
   ayarlı hâli) + BBoxMaskPose v2 (2601.15200). Bizde poz zaten var; denenecek yer: yalnız iki kişinin maskesi birbirine değen çekimler. Önce açık ağırlık +
   lisans + VRAM (~6 GB altı) doğrulanacak; bulunamadı, kontrol edilmeli. İz kayması için DAM4SAM (2411.17576, eğitimsiz bellek kuralı) ikinci aday. AĞIRLIK DOĞRULANDI (11 Ara): vrg-prague/BBoxMaskPose, SAM-pose2seg_hiera_b+ 358 MB, GPL-3.0
   (kod ve ağırlık; dağıtılacaksa lisans kararı kullanıcının). VRAM ölçülmedi, denenmedi.
@@ -1437,3 +1440,4 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   BB aralıkları: research/gercek/atlama_haric_bb.json (2-2.4 sn'de bir kare, 160+ kare görüldü). Yeni bölümde akış: zayif → veto_sor → gözle → dosya.
   EK (11 Ara 03:4x): ic_seksi de istisna kapsamında (yalnız gözle onaylı aralıkta). E01 1:15, 46:57, 50:07 ve E02 1:02 (Walt, erkek) açıldı; sansürlü kısa render'da 47 kare görüldü, göbek-diz kapalı.
   E02 5:52 (Walt yerde tamamen çıplak) bilerek atlanıyor: render'da 6 karede kapalıydı ama her kare denetlenmedi. E01'in tam render'ından sonra avret denetimi bu aralıklarda koşulmalı.
+- [ ] BB E05 bahçe daveti (atlama kalkınca göründü): Elliott (kahverengi kazak) 5:31 ve 6:31 çevresinde kadın diye kararıyor; iz ve VLM cevabı bakılacak.
