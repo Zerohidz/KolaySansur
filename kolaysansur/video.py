@@ -1261,6 +1261,7 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
         if work is not None:
             from .elle import erkek_izleri
             analysis["_elle_erkek"] = sorted(erkek_izleri(analysis, masks_ or _Masks(Path(work)), work))
+            analysis["_elle_giyinik"] = sorted(erkek_izleri(analysis, masks_ or _Masks(Path(work)), work, giyinik=True))
         prep_tesettur(analysis, masks_, ccip, gomme)
         level = _replace(level, min_char_height=min(level.min_char_height, MIN_CHAR_H))
 

@@ -1554,4 +1554,6 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - tools/odak.py: --tmp'deki parça koddan/elle kayıttan/listeden eskiyse yeniden render edilir (eski parça "doğrulama" diye izlendi).
 - **Yüzsüz işaretli erkekler E01, E02, E05 (11 Ara):** 182 iz ızgarada, şüpheli 54'ü maskesi vurgulu büyütüldü; kesin 25 erkek elle_erkek'e (E01 7, E02 11, E05 7: Walt, Jesse, Hank, çöldeki silahlı adam). Karar farkı: yalnız bunlar açıldı,
   sahneler aynı; 13 kısa render'da kadınlar kapalı. Emin olunmayanlar kapalı bırakıldı (kıvırcık saçlı öğrenci 8:06/8:32, E01 44:18 beyaz kumaş, 41:25-41:39 bulanık gövde, E05 26:47 turuncu eldiven, 21:51 örgü bereli, 42:46 beyaz ceketli).
-- [ ] BB E01 48:18 silahlı adam: iz 3215/3220 artık işaretsiz ama gövdesi hâlâ siyah blok. Nereden geldiğini bul (avret bandı mı, komşu iz mi).
+- [x] BB E01 48:18 silahlı adam: iz 3215/3220 artık işaretsiz ama gövdesi hâlâ siyah blok. Nereden geldiğini bul (avret bandı mı, komşu iz mi).
+  ÇÖZÜLDÜ (11 Ara): KIYAFET sahnesi kuralı (Walt iç çamaşırlı) yelek/kot imzası olmayan HERKESE bel altı kapatma veriyor, pozsuz yakın planda bütün gövde oluyor. Genel kural gevşetilmedi; elle_erkek kaydına "giyinik" seçeneği
+  (avret.Serit: bant yok). 47:02, 47:12, 48:18, 48:25'e yazıldı, kısa render doğru, Walt'ın bandı yerinde. Aynı kuralın başka giyinik erkeklere de bant verip vermediği sayılmadı (aday iş).

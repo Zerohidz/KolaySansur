@@ -942,6 +942,12 @@ class Serit:
                     self.veto_delen |= {(t, sh) for sh in delen}
                     for x in self.iz.get(t, []):
                         iz_acik[(t, x[3])] = x[3] in delen
+        for t in analysis.get("_elle_giyinik", ()):      # gözle onaylı giyinik (kolaysansur/elle.py): hiç bant yok
+            for k_ in (self.tam, self.tam_yedek, self.vlm_ac, self._ten, self.genis, self.ic_sahne):
+                k_.discard(t)
+            self.giyinik.add(t)
+            for x in self.iz.get(t, []):
+                iz_acik[(t, x[3])] = False
         cekim: dict[int, list] = {}
         for (t, sh), v in iz_acik.items():
             cekim.setdefault(sh, []).append(v)

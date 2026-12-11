@@ -46,15 +46,19 @@ def maske(kayitlar: list[tuple], t: float, w: int, h: int, hepsi: bool = False) 
 AD_ERKEK = "elle_erkek.json"
 
 
-def erkek_izleri(analysis: dict, masks, work: str | Path) -> set[str]:
-    """WORK/elle_erkek.json: [[saniye, x, y, "neden"], ...] (x, y kareye oran) → o pikseldeki iz numaraları. Numara yerine nokta
+def erkek_izleri(analysis: dict, masks, work: str | Path, giyinik: bool = False) -> set[str]:
+    """WORK/elle_erkek.json: [[saniye, x, y, "neden", "giyinik"?], ...] (x, y kareye oran) → o pikseldeki iz numaraları. Numara yerine nokta
     yazılır, yeniden analizde numaralar değişir. Noktada kimse yoksa hata: kayıt eskimiş demektir, sessizce geçilirse
-    başka birinin saçı açılabilir ya da düzeltme kaybolur. Aynı kişi için her çekime ayrı kayıt gerekir."""
+    başka birinin saçı açılabilir ya da düzeltme kaybolur. Aynı kişi için her çekime ayrı kayıt gerekir.
+    giyinik=True: yalnız "giyinik" yazılı kayıtlar (avret bandı almaz: iç çamaşırlı Walt'ın sahnesindeki ceketli adam tümden
+    kararıyordu, BB E01 48:18). Yalnız bel-diz arası görünmeyen ya da pantolonlu olduğu gözle görülen kişiye yazılır."""
     p = Path(work) / AD_ERKEK
     if not p.exists():
         return set()
     out = set()
-    for t, x, y, *_ in json.loads(p.read_text()):
+    for t, x, y, *ek in json.loads(p.read_text()):
+        if giyinik and "giyinik" not in ek[1:]:
+            continue
         i = int(round(float(t) * analysis["fps"]))
         i = analysis["frames"][i].get("dup", i)
         lab = masks(i)

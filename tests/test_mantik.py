@@ -330,7 +330,9 @@ def test_elle_erkek():
         assert elle.erkek_izleri(an, lambda i: lab, d) == set()
         p = Path(d) / "elle_erkek.json"
         p.write_text(json.dumps([[0.1, .7, .5, "Walt Jr."]]))
-        assert elle.erkek_izleri(an, lambda i: lab, d) == {"33"}
+        assert elle.erkek_izleri(an, lambda i: lab, d) == {"33"} and elle.erkek_izleri(an, lambda i: lab, d, giyinik=True) == set()
+        p.write_text(json.dumps([[0.1, .7, .5, "ceketli", "giyinik"]]))
+        assert elle.erkek_izleri(an, lambda i: lab, d, giyinik=True) == {"33"}
         p.write_text(json.dumps([[0.0, .1, .1, "boş yer"]]))
         try:
             elle.erkek_izleri(an, lambda i: lab, d)
