@@ -1582,3 +1582,5 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - E02 6:53 parmak ucu ve E04 17:50/18:23 bir iki karelik saç: önemsiz, kapatıldı. E05 6:12 kâkül yukarıdaki değişiklikle çözüldü.
 - **Rengi bulunamayan izler (11 Ara), E03 ve E04:** --bosluk taramasının atladığı E04 49, E03 26 izde maske alanının komşu karelere göre ani düşüşü arandı (out/gercek/nokta/renksiz.py; alanı karenin < %0.8'i olan E04 12, E03 4 iz bakılmadı).
   E04 24:44–24:49 GERÇEK kaçak: sağ ön planda annenin omzu bir an, saçı ~1 sn açık → iki elle kutu, kısa render kapalı. E03'te kaçak yok (22:09 Skyler, 40:27 iki yaşlı kadın kapalı); kadın sanılan 6 erkek parçası (1:12, 1:49, 2:28, 22:40, 24:56, 37:40) açıldı.
+- **E02 tüm bölüm maske düşmesi taraması (11 Ara):** 4127 kare, 25 aday çekim, 24'üne bakıldı + rengi bulunamayan 8 iz (1'i küçük, bakılmadı). Render'a alınan üç şüphelinin (7:48, 33:25–33:43 karın, 47:14 gaz maskeli kız) hiçbiri kaçak değil.
+  7:47.5–7:48.1 Walt'ın başı ayrı parça olup kadın sayılıyordu → elle_erkek. 47:11 uzaktaki kızın açık olması kural gereği (child 0.9). E01 taraması koşuyor (aday1.log).
