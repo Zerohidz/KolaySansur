@@ -1580,3 +1580,5 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   Göz/burun/ağız hiçbirinde kapanmadı; #19'da bir karede alında küçük leke. KS_SAC_PARLAK kodu silindi (gereksiz kaldı).
 - **E04 tüm bölüm maske düşmesi taraması (11 Ara):** 6553 kare, 50 aday çekim, en büyük 24'üne bakıldı (49 iz yüz rengi bulunamadığından taranmadı). Çoğu saç kenarı; render'a bakılan 3 şüpheliden biri gerçek: 2:55.7–2:56.1 Marie'nin üst kolu → elle kutu, kısa render'da kapalı.
 - E02 6:53 parmak ucu ve E04 17:50/18:23 bir iki karelik saç: önemsiz, kapatıldı. E05 6:12 kâkül yukarıdaki değişiklikle çözüldü.
+- **Rengi bulunamayan izler (11 Ara), E03 ve E04:** --bosluk taramasının atladığı E04 49, E03 26 izde maske alanının komşu karelere göre ani düşüşü arandı (out/gercek/nokta/renksiz.py; alanı karenin < %0.8'i olan E04 12, E03 4 iz bakılmadı).
+  E04 24:44–24:49 GERÇEK kaçak: sağ ön planda annenin omzu bir an, saçı ~1 sn açık → iki elle kutu, kısa render kapalı. E03'te kaçak yok (22:09 Skyler, 40:27 iki yaşlı kadın kapalı); kadın sanılan 6 erkek parçası (1:12, 1:49, 2:28, 22:40, 24:56, 37:40) açıldı.
