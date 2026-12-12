@@ -582,6 +582,10 @@ def prep_tesettur(analysis: dict, masks_=None, ccip=None, gomme: dict | None = N
             child = len(cb) >= COCUK_BEDEN_MIN and float(np.median(cb)) >= COCUK_BEDEN_ESIK
         if tid in analysis.get("_elle_kadin", ()):
             fg, bodyg, child = "female", "female", False    # gözle onaylı (kolaysansur/elle.py)
+            # Boy süzgecinden de muaf: onaylıların çoğu kare boyunun %10'undan küçük figür, kişi sayılmayıp açık kalıyordu
+            # (BB E01/E04/E05 12 Ara: 25 onaylı iz, h 0.03-0.10)
+            for s in tr["samples"]:
+                s["h"] = max(s.get("h", 1.0), MIN_CHAR_H)
         analysis.setdefault("_fg", {})[tid] = fg      # decide: yüzle kesin kadın iz kalabalık kırpım filtresinden muaf
         for s in tr["samples"]:
             # Ham kare cinsiyeti: aşağıda iz geneli yüz kararı her örneğe yazılıyor; kimlik kayması (video._kimlik_kaymasi)

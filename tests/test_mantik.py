@@ -355,6 +355,23 @@ def test_elle_yasla():
     assert m.yasla(shots, f, 120 / f, 150 / f) == (round(120 / f, 4), round(150 / f, 4))
 
 
+def test_kacan_kadin_adaylari():
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("kacan_kadin", Path(__file__).resolve().parents[1] / "tools/kacan_kadin.py")
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+
+    def iz(g, h=.2):
+        return {"samples": [{"h": h, "tags": {"1girl": v}} for v in g]}
+    ham = {"1": iz([.4, .4, .4]), "2": iz([.1, .1, .7]), "3": iz([.1, .1, .1]), "4": iz([.9, .9, .9], .8),
+           "5": iz([.9, .9, .9]), "6": iz([.9, .9, .9]), "7": iz([.9, .9, .9])}
+    # render verisinde karar her örneğe yazılmıştır (0.2): araç buna değil ham kanıta bakmalı
+    tr = {u: {"first": 24 * int(u), "last": 24 * int(u) + 10, "samples": iz([.2] * 3)["samples"]} for u in ham}
+    an = {"fps": 24.0, "tracks": tr, "_elle_erkek": {"6"}}
+    k = {"flagged_tracks": {"5": []}, "scenes": [{"start": 6.9, "end": 8.0, "action": "skip"}]}
+    assert [z[0] for z in m.adaylar(ham, k, an, .3, .3, .6)] == ["1", "2"]
+
+
 if __name__ == "__main__":
     n = 0
     for ad, f in sorted(globals().items()):

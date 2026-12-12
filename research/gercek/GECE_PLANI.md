@@ -1606,3 +1606,18 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - [ ] `ezik.py` eşiğini düşür (ortanca ≥0.3 ya da tepe ≥0.6): 1703'ü de yakalayan ikinci tarama.
 - **E05 maske düşüşü taraması bitti (11 Ara, yalnız tarama):** 8025 kare, 71 çekim. En büyük 24 aday ve renksiz izler bakıldı; kadına ait olabilecek 4 yer (24:11, 24:36, 40:46, 40:58) kısa render'da kapalı, kaçak yok. Kalan 47 küçük adaya bakılmadı.
 - **E02 10:34** uzun saçlı erkek öğrenci açıldı. **E05 40:51–41:02** sarılan oğlanın başı kararıyordu: kadının baş çevresi payı (BAS_PAY) ona taşıyordu. Pay artık elle erkek onaylı kişinin maskesine taşmaz (video.py); başka kimseyi etkilemez. Arkasında küçük bir siyah hale kaldı.
+
+## 12 Ara — Cyberpunk Edgerunners S02E05–E10: atlama kartı + kullanıcı bildirdiği yanlış atlamalar
+- `izle/` çıktılarına atlama kartı sonradan eklendi (yeniden sansür render'ı yok): kesik noktasına `anlatim.kart_gorsel` kartı,
+  sessiz ses, altyazılar kart süresi kadar kaydırıldı. Metinler elle (kareler + aralıktaki altyazı); kaybolan konuşma kartta tırnakla.
+  İLK METİNLER KÜÇÜK KAREDEN YAZILDI, YANLIŞ ÇIKTI (E08 "çıplak kız ve öpüşme" yoktu) → kart metni büyük kareye bakmadan yazılmaz.
+- Yanlış atlamalar (kareler gözle):
+  - E08 274–350 (75 sn): **karma köprüsü** iki yanlış uçtan kuruldu: 0.6 sn pembe hologram `kare_nude 0.90` + Roman'ın D'ye
+    sarılması `kiss 0.96`. Arası kavga/sokak. → atlama_haric, 68 sn geri geldi.
+  - E09 968–1021 (52 sn): tek çekim, `topless 0.97`, görünen D'nin (erkek, giyinik) yüz yakın çekimi. Bütün konuşma kayıptı → atlama_haric.
+  - E05 902 `sahipsiz:tank_top` erkeklerde; E08 376 `etek_odak` Roman'ın şortu: güçlü sebep, atlama_haric düşüremiyor, açık.
+- [ ] karma/sekans köprüsü: tek kısa çekimlik (<1 sn) `kare_nude` ucu köprü kurmasın (A/B, atlama-ab-yontemi).
+- [ ] anime `topless`/`kare_nude` tek çekim 50 sn: erkek yüz yakın çekimi; kişi izi erkekken kare etiketi tek başına atlatmasın mı? A/B.
+- [ ] `etek_odak` erkek şortu, `sahipsiz:tank_top` erkek: kişi izi erkekse düşmeli.
+- Yeniden kurma yöntemi: istisna → eski/yeni atlama maskesi (decide, istisna geçici kaldırılarak) → `render_video(only=[aralık])`
+  → kartsız çıktıya kare sınırından ekle (eski maske kare sayısı çıktıyla birebir: 37803) → altyazı kaynaktan (SRT) yeniden zamanla → kart.
