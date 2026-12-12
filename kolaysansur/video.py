@@ -2907,10 +2907,19 @@ def _kulup_sahneleri(analysis: dict, tohum: list[int]) -> list[tuple[int, int, i
     return out
 
 
+# Kısa kare tohumu: KISA_TOHUM sn'den kısa ve yalnız kare sınıflandırıcısına (kare_nude/nude/nipples/topless...) dayanan atlama
+# köprü ucu olamaz. Cyberpunk Edgerunners S02E08 4:34: 0.6 sn pembe hologram (kare_nude 0.90) + sarılma (kiss) arasında 73 sn
+# kavga/sokak karma köprüsüyle atlanıyordu (kullanıcı bildirdi, 12 Ara). 0: kapalı.
+KISA_TOHUM = float(__import__("os").environ.get("KS_KISA_TOHUM", "1.0"))   # A/B 37 film: kaçan/fazla değişmedi
+_KARE_SEBEP = __import__("re").compile(r"^(sahipsiz:)?(kare_nude|nude|nipples|topless|bottomless|completely_nude|nudenet(_x\d+)?):")
+
+
 def _zayif_tohum(s: dict) -> bool:
     """Köprü (sekans/karma) ucu olamayacak atlama: dayanağı yalnız tek karelik freepik isabeti, sınıflandırıcı puanı
     ya da komşu çekim. Clockwork Orange Ludovico dayak görüntüleri (kan → rating explicit, freepik_x1) 47 sn köprü
     kuruyordu (2026-11-30)."""
+    if KISA_TOHUM > 0 and s["end"] - s["start"] < KISA_TOHUM and s["reasons"] and all(_KARE_SEBEP.match(r) for r in s["reasons"]):
+        return True
     return SEKANS_GUCLU and all(_ZAYIF.match(r) for r in s["reasons"])
 
 

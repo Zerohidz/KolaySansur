@@ -1603,7 +1603,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   (`ezik.py`, `ezik_goster.py`; 102'si kare alanının %0.4'ünden küçük, bakılmadı). 300'ünden 9 kişi açıkta kalmış kadın/kız: E02 9:12 portre, 10:34 öğrenci; E04 0:37 toplantı; E05 4:34, 5:13, 9:09, 9:14–9:25, 12:32 (iki kişi).
   Pozitif kontrol 1703 (8:43) tepe 0.71 ile bu eşiğin ALTINDA kalıyor: tarama eksiksiz değil.
 - **Yeni: `elle_kadin.json`** (`research/gercek/elle_kadin_bb.json`, `tools/elle_yaz.py`): noktadaki iz baştan sona kadın sayılır. Kutu, erkek sayılan izin piksellerini koruduğu için bu kişileri kapatamıyordu. Karar farkı: yalnız 9 iz eklendi, atlama süresi değişmedi.
-- [ ] `ezik.py` eşiğini düşür (ortanca ≥0.3 ya da tepe ≥0.6): 1703'ü de yakalayan ikinci tarama.
+- [x] `ezik.py` eşiğini düşür: yapıldı (12 Ara), `tools/kacan_kadin.py` ham kanıtla, pozitif kontrol 19/20; E01 11, E04 7, E05 9 yeni onaylı kadın (1d1f7d0).
 - **E05 maske düşüşü taraması bitti (11 Ara, yalnız tarama):** 8025 kare, 71 çekim. En büyük 24 aday ve renksiz izler bakıldı; kadına ait olabilecek 4 yer (24:11, 24:36, 40:46, 40:58) kısa render'da kapalı, kaçak yok. Kalan 47 küçük adaya bakılmadı.
 - **E02 10:34** uzun saçlı erkek öğrenci açıldı. **E05 40:51–41:02** sarılan oğlanın başı kararıyordu: kadının baş çevresi payı (BAS_PAY) ona taşıyordu. Pay artık elle erkek onaylı kişinin maskesine taşmaz (video.py); başka kimseyi etkilemez. Arkasında küçük bir siyah hale kaldı.
 
@@ -1616,8 +1616,8 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
     sarılması `kiss 0.96`. Arası kavga/sokak. → atlama_haric, 68 sn geri geldi.
   - E09 968–1021 (52 sn): tek çekim, `topless 0.97`, görünen D'nin (erkek, giyinik) yüz yakın çekimi. Bütün konuşma kayıptı → atlama_haric.
   - E05 902 `sahipsiz:tank_top` erkeklerde; E08 376 `etek_odak` Roman'ın şortu: güçlü sebep, atlama_haric düşüremiyor, açık.
-- [ ] karma/sekans köprüsü: tek kısa çekimlik (<1 sn) `kare_nude` ucu köprü kurmasın (A/B, atlama-ab-yontemi).
-- [ ] anime `topless`/`kare_nude` tek çekim 50 sn: erkek yüz yakın çekimi; kişi izi erkekken kare etiketi tek başına atlatmasın mı? A/B.
+- [x] karma/sekans köprüsü: <1 sn yalnız kare sebepli atlama köprü ucu olamaz (KS_KISA_TOHUM=1.0, varsayılan). A/B 37 film: kaçan 1889→1889, fazla 4168→4168 (tarafsız); Cyberpunk E08 73 sn köprüsü düşüyor. KABUL.
+- [ ] E09 kök neden: `topless 0.97` D'den değil, karanlık geniş planda kapıdan giren küçük figürün TEK örneğinden (iz 448, 1 örnek, 1girl 0.98). Kesme dedektörü karanlık geniş plan + 50 sn yüz yakın çekimini tek çekim (299) saymış; atlama çekim bazlı → 52 sn. Çözüm adayları: tek örnekli iz kanıtında atlama izin kendi süresi(+pay) ile sınırlı; ya da karanlık geçişte kesme duyarlılığı. A/B.
 - [ ] `etek_odak` erkek şortu, `sahipsiz:tank_top` erkek: kişi izi erkekse düşmeli.
 - Yeniden kurma yöntemi: istisna → eski/yeni atlama maskesi (decide, istisna geçici kaldırılarak) → `render_video(only=[aralık])`
   → kartsız çıktıya kare sınırından ekle (eski maske kare sayısı çıktıyla birebir: 37803) → altyazı kaynaktan (SRT) yeniden zamanla → kart.
