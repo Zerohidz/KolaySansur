@@ -166,6 +166,10 @@ TARA_NN, TARA_NN_K = 0.6, 2       # NudeNet açık bölge güveni; çekimde en a
 # dedektörü aynı paletli çekimleri birleştiriyor (The Boys 43:26-43:53 toplantı, 55 örnekte 2 isabet → 27 sn fazla).
 # Oran şartı denendi: GoT kaçanı 15 → 41 sn (reddedildi).
 TARA_LONG, TARA_SPAN_PAD = 10.0, 3.0
+# Uzun çekimde çıplaklık atlaması kanıtlı izlerin kendi süresine (±TARA_SPAN_PAD) kırpılır. Cyberpunk S02E09 16:08: karanlık
+# geniş planda kapıdan giren figürün TEK örneği (iz 448, topless 0.97) kesme dedektörünün tek çekim saydığı 52 sn'lik yüz
+# yakın çekimini atlatıyordu (D-Avida konuşması kayboldu, 12 Ara). 0: kapalı.
+CIPLAK_KIRP = __import__("os").environ.get("KS_CIPLAK_KIRP", "1") == "1"   # A/B 37 film: kaçan 1889→1889, fazla 4168→4159
 # Uzun çekimde isabet aralığı, SigLIP2 gömmesi isabet ortalamasına ≥ TARA_SPAN_SIM benzeyen bitişik örneklere uzar.
 # Pratikte: görüntüce tutarlı tek çekimde kırpma geri alınır, kırpma yalnız kesme dedektörünün birleştirdiği (içerik
 # değişen) çekimde kalır. 4 bölüm toplamı +44 sn olay içi, +25 sn olay dışı (HotD 23:21-24:02 41 sn'lik çekim).
@@ -1420,6 +1424,7 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
     gate_on = bool(nn_shot)
     nud: dict[int, list] = defaultdict(list)          # çekim → [(skor, sebep)] çıplak örnekler
     nsamples: dict[int, int] = defaultdict(int)       # çekim → karakter örneği sayısı
+    nud_span: dict[int, tuple] = {}                   # çekim → çıplaklık kanıtlı izlerin (ilk, son) karesi
     for tid, tr in analysis["tracks"].items():
         for smp in tr["samples"]:
             shot_no = bisect_right(starts, smp["frame"]) - 1
@@ -1444,6 +1449,9 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
                 r = [x for x in r if float(x.rsplit(":", 1)[1]) >= NUD_SMALL_MIN]
             if r:
                 nud[shot_no].append((max(float(x.rsplit(":", 1)[1]) for x in r), r))
+                fs_ = [x["frame"] for x in tr["samples"]]
+                o_ = nud_span.get(shot_no, (min(fs_), max(fs_)))
+                nud_span[shot_no] = (min(o_[0], min(fs_)), max(o_[1], max(fs_)))
     for s in analysis["scene_samples"]:
         v = max(s["tags"].get("nude", 0), s["tags"].get("completely_nude", 0))
         if (gate_on and nn_shot.get(s["shot"], 0.0) < JOY_MALE_NN
@@ -1453,6 +1461,8 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
             continue        # kare bütünü 'nude' ama karede kadın yok ve NudeNet açıklık görmüyor
         if v >= SCENE_NUDITY and shot_people[s["shot"]] and joy_gate(s["frame"], ["kare_nude:0"]):
             nud[s["shot"]].append((v, [f"kare_nude:{v:.2f}"]))
+            o_ = nud_span.get(s["shot"], (s["frame"], s["frame"]))
+            nud_span[s["shot"]] = (min(o_[0], s["frame"]), max(o_[1], s["frame"]))
             nsamples[s["shot"]] += 1
     for shot_no, hits in nud.items():
         if lone_in_male_shot(shot_no, [v for v, _ in hits], nsamples[shot_no]):
@@ -1508,6 +1518,10 @@ def _decide(analysis: dict, level_name: str, ccip: np.ndarray | None = None, wor
                 and all(c == "ciplaklik" and x.split("_x")[0] in ("nudenet", "freepik") for c, x in cats)):
             pad_ = int(TARA_SPAN_PAD * fps)
             a, b = max(a, tara_span[shot_no][0] - pad_), min(b, tara_span[shot_no][1] + pad_)
+        elif (CIPLAK_KIRP and shot_no in nud_span and (b + 1 - a) / fps > TARA_LONG
+                and all(c == "ciplaklik" and not x.split("_x")[0].startswith(("nudenet", "freepik")) for c, x in cats)):
+            pad_ = int(TARA_SPAN_PAD * fps)
+            a, b = max(a, nud_span[shot_no][0] - pad_), min(b, nud_span[shot_no][1] + pad_)
         scenes.append({
             "shot": shot_no, "start_frame": a, "end_frame": b,
             "start": round(max(0.0, a / fps - SCENE_PAD), 3), "end": round((b + 1) / fps + SCENE_PAD, 3),
