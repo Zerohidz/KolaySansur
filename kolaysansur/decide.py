@@ -201,6 +201,10 @@ def pair_signal(tags: dict[str, float]) -> bool:
 ETEK_KADIN = float(__import__("os").environ.get("KS_ETEK_KADIN", "0"))   # çekim örneklerinde en az bu oranda kadın; 0: kapalı
 
 
+BANYO_DESTEK = float(__import__("os").environ.get("KS_BANYO_DESTEK", "0.3"))   # 0: kapalı. A/B 37 film: kaçan 1889→1889, fazla 4159→4138
+BANYO_YALNIZ = 0.85   # bu skorun üstündeki küvet etiketi desteksiz de sayılır
+
+
 def scene_reasons(rating: dict[str, float], scene_tags: dict[str, float], level: Level,
                   genders: list[str] | None = None, pair: bool | None = None) -> list[tuple[str, str]]:
     """[(kategori, sebep)]; boşsa sahne temiz.
@@ -230,6 +234,14 @@ def scene_reasons(rating: dict[str, float], scene_tags: dict[str, float], level:
     # Banyo da öyle: tek başına giyinik erkek lavabo başında 'bathtub' alıyor (CG R2E03 876. sn).
     if not female_present:
         out = [(c, r) for c, r in out if c != "banyo"]
+    # Yalnız eşya: banyo sebebi yalnız 'bathtub'/'bath' ise ve yıkanma/su/çıplaklık desteği yoksa küvet eşyadır
+    # (Cyberpunk S02E10 10:27: odadaki boş küvet 'bathtub 0.65', bathing/water ≤ 0.17, 3 sn atlanıyordu, 12 Ara).
+    if BANYO_DESTEK and any(c == "banyo" for c, _ in out):
+        destek_ = max(scene_tags.get(k, 0) for k in ("bathing", "water", "wet", "partially_submerged", "steam",
+                                                      "nude", "completely_nude", "showering", "bubble_bath", "soap_bubbles"))
+        if (all(r.split(":")[0] in ("bathtub", "bath") for c, r in out if c == "banyo") and destek_ < BANYO_DESTEK
+                and max(scene_tags.get("bathtub", 0), scene_tags.get("bath", 0)) < BANYO_YALNIZ):
+            out = [(c, r) for c, r in out if c != "banyo"]
     # Yakınlaşma için sahnede iki kişi gerekir: ya iki ayrı karakter ya da iki kişiyi birden
     # gösteren tek kırpım (pair_signal). Tek yüze, kayalığa 'kiss' dendi (MHA S3E02).
     # pair: bu koşul sağlandı mı (None: bilinmiyor, eleme yok).

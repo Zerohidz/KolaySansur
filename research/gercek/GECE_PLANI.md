@@ -1622,3 +1622,6 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - RED (12 Ara): `sahipsiz:<giysi>` erkek sahibi kapısı (aynı karede erkek izinin kırpımında aynı etiket ≥0.5 → sahipsiz değil). E05 15:02 düzeliyordu ama E08 340-345'te askılı bluzlu kadın (iz 374, çoğunlukla 'male' etiketli, işaretsiz, h 0.15) açıkta kalırdı; sahipsiz kuralı orada asıl korumaydı. Kaçan riski → denenmedi.
 - Yeniden kurma yöntemi: istisna → eski/yeni atlama maskesi (decide, istisna geçici kaldırılarak) → `render_video(only=[aralık])`
   → kartsız çıktıya kare sınırından ekle (eski maske kare sayısı çıktıyla birebir: 37803) → altyazı kaynaktan (SRT) yeniden zamanla → kart.
+- [x] Eşya küvet (15 Ara): banyo sebebi yalnız bathtub/bath ise ve bathing/water/wet/steam/nude… desteği < 0.3 ve küvet < 0.85 ise
+  düşer (KS_BANYO_DESTEK=0.3, varsayılan). Cyberpunk E10 10:27 boş küvet + E07 4:53 pembe sisli hatıra sahnesi (gözle: hücre, banyo yok)
+  düştü. A/B 37 film: kaçan 1889→1889, fazla 4159→4138 (Crime 101 −21 sn). KABUL.
