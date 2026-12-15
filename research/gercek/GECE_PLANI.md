@@ -1625,3 +1625,6 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
 - [x] Eşya küvet (15 Ara): banyo sebebi yalnız bathtub/bath ise ve bathing/water/wet/steam/nude… desteği < 0.3 ve küvet < 0.85 ise
   düşer (KS_BANYO_DESTEK=0.3, varsayılan). Cyberpunk E10 10:27 boş küvet + E07 4:53 pembe sisli hatıra sahnesi (gözle: hücre, banyo yok)
   düştü. A/B 37 film: kaçan 1889→1889, fazla 4159→4138 (Crime 101 −21 sn). KABUL.
+- [ ] Cyberpunk E08 5:48 'kiss 0.70' (tek örnek, karanlık yakın plan) + komşu zayıf destek → 4 sn atlama; gözle (15 Ara): sarışın çocuk
+  adamın paltosuna sarılıyor, öpüşme yok. KISS_STRONG (0.85) altı, destek kuralıyla geçiyor. Tek vaka; genel kural yazılmadı
+  (karanlık kare + çocuk izi kapısı öpüşme kaçırabilir). atlama_haric öpüşmeyi düşüremez (bilerek). Bekliyor.
