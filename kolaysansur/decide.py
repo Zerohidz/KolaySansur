@@ -195,6 +195,12 @@ def pair_signal(tags: dict[str, float]) -> bool:
             or tags.get("multiple_girls", 0) >= 0.3 or tags.get("multiple_boys", 0) >= 0.3)
 
 
+# Varsayılan KAPALI: etek odağı çoğunlukla kadının başı kadraj dışındayken tetikleniyor, cinsiyet listesi ise yalnız başı görünenleri
+# sayıyor; kadının bacakları + erkeğin yüzü aynı çekimdeyse kapı gerçek atlamayı engelleyebilir. A/B 37 canlı çekim: tarafsız
+# (anime yok, risk ölçülemedi). Cyberpunk E08 6:17 bu yüzden atlama_haric ile değil elle bırakıldı (12 Ara).
+ETEK_KADIN = float(__import__("os").environ.get("KS_ETEK_KADIN", "0"))   # çekim örneklerinde en az bu oranda kadın; 0: kapalı
+
+
 def scene_reasons(rating: dict[str, float], scene_tags: dict[str, float], level: Level,
                   genders: list[str] | None = None, pair: bool | None = None) -> list[tuple[str, str]]:
     """[(kategori, sebep)]; boşsa sahne temiz.
@@ -210,8 +216,12 @@ def scene_reasons(rating: dict[str, float], scene_tags: dict[str, float], level:
         girl = max(scene_tags.get("1girl", 0), scene_tags.get("multiple_girls", 0))
         # Uzun etek/palto alttan çekimi değil (Haikyuu S4E9 3:39: Shimizu'nun uzun paltosu, long_skirt 0.75-0.83)
         long_ = max(scene_tags.get("long_skirt", 0), scene_tags.get("long_dress", 0))
+        # Kadın kapısı (KS_ETEK_KADIN): çekimde kadın karakter yoksa etek odağı sayılmaz. Cyberpunk S02E08 6:17: D'nin paltosu
+        # 'skirt 0.87, 1girl 0.69', ardından Roman'ın şortlu bacakları 4 sn atlanıyordu (çekimde yalnız iki erkek, 12 Ara).
+        # Kare başı cinsiyet gürültülü (iki erkek izinin 6 örneğinden biri 'female'), varlık değil oran bakılır.
+        kadin_ok = not ETEK_KADIN or not genders or genders.count("female") / len(genders) >= ETEK_KADIN
         if (sk >= SKIRT_FOCUS["skirt"] and low >= SKIRT_FOCUS["lower_body_or_headless"] and girl >= SKIRT_FOCUS["girl"]
-                and long_ < SKIRT_FOCUS["long_max"]):
+                and long_ < SKIRT_FOCUS["long_max"] and kadin_ok):
             out.append(("etek_odak", f"etek_odak:{sk:.2f}"))
     top = max(rating, key=rating.get) if rating else None
     # Rating ancak karede bir kadın karakter varsa sayılır: karakter yokken (yumurta, krema,

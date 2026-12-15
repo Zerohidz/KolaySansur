@@ -1618,6 +1618,7 @@ Kullanıcı: "onun dışında baya iyi", "bunları düzeltirsen nerdeyse perfect
   - E05 902 `sahipsiz:tank_top` erkeklerde; E08 376 `etek_odak` Roman'ın şortu: güçlü sebep, atlama_haric düşüremiyor, açık.
 - [x] karma/sekans köprüsü: <1 sn yalnız kare sebepli atlama köprü ucu olamaz (KS_KISA_TOHUM=1.0, varsayılan). A/B 37 film: kaçan 1889→1889, fazla 4168→4168 (tarafsız); Cyberpunk E08 73 sn köprüsü düşüyor. KABUL.
 - [ ] E09 kök neden: `topless 0.97` D'den değil, karanlık geniş planda kapıdan giren küçük figürün TEK örneğinden (iz 448, 1 örnek, 1girl 0.98). Kesme dedektörü karanlık geniş plan + 50 sn yüz yakın çekimini tek çekim (299) saymış; atlama çekim bazlı → 52 sn. Çözüm adayları: tek örnekli iz kanıtında atlama izin kendi süresi(+pay) ile sınırlı; ya da karanlık geçişte kesme duyarlılığı. A/B.
-- [ ] `etek_odak` erkek şortu, `sahipsiz:tank_top` erkek: kişi izi erkekse düşmeli.
+- [ ] `etek_odak` erkek şortu: oran kapısı KS_ETEK_KADIN=0.3 yazıldı, A/B 37 film tarafsız, ama VARSAYILAN KAPALI: kafasız kadın + erkek yüzlü alttan çekimde kaçan riski (cinsiyet listesi yalnız başı görünenleri sayar). Anime etiketli örnek seti olmadan açılmaz.
+- RED (12 Ara): `sahipsiz:<giysi>` erkek sahibi kapısı (aynı karede erkek izinin kırpımında aynı etiket ≥0.5 → sahipsiz değil). E05 15:02 düzeliyordu ama E08 340-345'te askılı bluzlu kadın (iz 374, çoğunlukla 'male' etiketli, işaretsiz, h 0.15) açıkta kalırdı; sahipsiz kuralı orada asıl korumaydı. Kaçan riski → denenmedi.
 - Yeniden kurma yöntemi: istisna → eski/yeni atlama maskesi (decide, istisna geçici kaldırılarak) → `render_video(only=[aralık])`
   → kartsız çıktıya kare sınırından ekle (eski maske kare sayısı çıktıyla birebir: 37803) → altyazı kaynaktan (SRT) yeniden zamanla → kart.
