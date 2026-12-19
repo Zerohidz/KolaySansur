@@ -6,6 +6,7 @@ data/
 out/
 *.mp4
 *.mkv
+!site/img/*.mp4
 
 # Geçmiş çalıştırma kayıtları (yerel yollar, kaynak dosya adları) ve paket artıkları repoya girmez
 runs/

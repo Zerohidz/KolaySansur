@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KolaySansur: filmi ve diziyi ailece izlenir hale getirir</title>
+<meta name="description" content="KolaySansur film, dizi ve animeyi bilgisayarınızda önceden tarar. Açık giyinen kişileri yüzleri dışında karartır, uygunsuz sahneleri keser, kesilen yere ne olduğunu anlatan bir kart koyar.">
+<meta name="theme-color" content="#efe9dd">
+<meta property="og:title" content="KolaySansur">
+<meta property="og:description" content="Kumandaya uzanmadan izleyin. Film, dizi ve anime için çevrimdışı sansür.">
+<meta property="og:image" content="img/bb-skyler-walter.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%274%27 fill=%27%2317140f%27/%3E%3Crect x=%276%27 y=%2713%27 width=%2720%27 height=%276%27 fill=%27%23efe9dd%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,750;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#efe9dd; --paper2:#e6dfd0; --ink:#17140f; --ink2:#4a443a; --rule:#cfc6b4;
+  --tc:#ffd400; --rec:#d6391c; --night:#0e0d0b; --night2:#1a1815; --nightink:#e9e4d8; --nightmute:#9a9386;
+  --serif:'Newsreader',Georgia,serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --w:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);scroll-behavior:smooth}
+body{font-family:var(--serif);color:var(--ink);background:var(--paper);font-size:19px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+::selection{background:var(--ink);color:var(--paper)}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.02em}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:14px;font-weight:500;
+  text-decoration:none;padding:13px 20px;border:1.5px solid var(--ink);border-radius:3px;transition:background .15s,color .15s}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:transparent;color:var(--ink)}
+.btn svg{width:18px;height:18px}
+
+/* -------- üst çubuk -------- */
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--paper) 92%,transparent);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:750;font-size:22px;letter-spacing:-.01em;text-decoration:none;display:flex;align-items:baseline}
+.logo b{background:var(--ink);color:var(--paper);padding:0 6px 2px;margin-left:1px;font-weight:750}
+.top nav{display:flex;gap:26px;align-items:center}
+.top nav a{font-family:var(--mono);font-size:13px;text-decoration:none;color:var(--ink2)}
+.top nav a:hover{color:var(--ink)}
+.top nav a.gh{color:var(--ink);border-bottom:1.5px solid var(--ink)}
+@media(max-width:720px){.top nav a:not(.gh){display:none}}
+
+/* -------- giriş -------- */
+.hero{padding:72px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:center}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:22px;display:flex;gap:10px;align-items:center}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--rec);display:inline-block;animation:blink 1.6s steps(1) infinite}
+@keyframes blink{50%{opacity:.15}}
+h1{font-size:clamp(44px,6.2vw,84px);line-height:.98;font-weight:750;letter-spacing:-.025em;margin-bottom:26px}
+h1 .bar{background:var(--ink);color:var(--paper);padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lead{font-size:clamp(19px,1.7vw,22px);color:var(--ink2);max-width:33ch;margin-bottom:32px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.monitor{background:var(--night);padding:10px;border-radius:6px;box-shadow:0 30px 60px -30px rgba(23,20,15,.55)}
+.screen{position:relative;overflow:hidden;border-radius:2px;aspect-ratio:16/9;background:#000}
+.screen video,.screen img{width:100%;height:100%;object-fit:cover}
+.tc{position:absolute;left:10px;top:8px;font-family:var(--mono);font-size:13px;color:var(--tc);text-shadow:0 1px 2px #000;pointer-events:none}
+.tc.r{left:auto;right:10px}
+.monitor figcaption{display:flex;justify-content:space-between;gap:16px;padding:10px 4px 2px;color:var(--nightmute);font-family:var(--mono);font-size:12px}
+.monitor figcaption b{color:var(--nightink);font-weight:500}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:40px}.hero{padding-top:44px}.lead{max-width:none}}
+
+/* -------- bölüm başlıkları -------- */
+section{padding:88px 0}
+.sh{display:grid;grid-template-columns:120px 1fr;gap:24px;margin-bottom:48px;align-items:start}
+.sh .n{font-family:var(--mono);font-size:13px;color:var(--ink2);padding-top:12px;border-top:1.5px solid var(--ink)}
+.sh h2{font-size:clamp(34px,4.2vw,54px);line-height:1.02;font-weight:750;letter-spacing:-.02em;max-width:18ch}
+.sh p{margin-top:16px;color:var(--ink2);max-width:58ch}
+@media(max-width:720px){.sh{grid-template-columns:1fr;gap:12px}.sh .n{width:60px}}
+
+/* -------- ne yapar -------- */
+.does{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--rule)}
+.does article{padding:34px 34px 38px 0;border-bottom:1px solid var(--rule)}
+.does article:nth-child(odd){border-right:1px solid var(--rule)}
+.does article:nth-child(even){padding-left:34px;padding-right:0}
+.does h3{font-size:30px;font-weight:750;letter-spacing:-.015em;margin-bottom:10px;display:flex;align-items:baseline;gap:14px}
+.does h3 span{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--ink2)}
+.does p{color:var(--ink2);max-width:46ch}
+.swatch{margin-top:22px;height:118px;border-radius:3px;overflow:hidden;position:relative;background:var(--night)}
+.swatch img{width:100%;height:100%;object-fit:cover}
+.card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;padding:0 18px;
+  background:radial-gradient(ellipse at 50% 40%,#2a2a27,#151513);font-family:'Noto Sans','Segoe UI',system-ui,sans-serif}
+.card small{font-size:10px;color:#9b9b95;margin-bottom:6px}
+.card span{font-size:13.5px;color:#f2f2ee;line-height:1.35;max-width:40ch}
+.swatch:has(.subs){height:auto;min-height:118px}
+.subs{display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:118px;padding:16px 22px;font-family:var(--mono);font-size:13px;color:#ddd}
+.subs s{color:#8f8a80}
+.subs em{font-style:normal;color:var(--tc)}
+@media(max-width:820px){.does{grid-template-columns:1fr}.does article,.does article:nth-child(even),.does article:nth-child(odd){padding:28px 0;border-right:0}}
+
+/* -------- sahneler (ışıklı masa) -------- */
+.dark{background:var(--night);color:var(--nightink)}
+.dark .sh .n{color:var(--nightmute);border-color:var(--nightink)}
+.dark .sh p{color:var(--nightmute)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:-16px 0 34px}
+.filters button{font-family:var(--mono);font-size:13px;background:transparent;color:var(--nightmute);border:1px solid #3a3731;border-radius:3px;padding:8px 14px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--nightink);color:var(--night);border-color:var(--nightink)}
+.filters button:hover{color:var(--nightink)}
+.sheet{display:grid;grid-template-columns:repeat(12,1fr);gap:22px 18px;grid-auto-flow:dense}
+.shot.lead2{grid-row:span 2}
+.shot{grid-column:span 4;cursor:zoom-in}
+.shot.wide{grid-column:span 8}
+.shot.half{grid-column:span 6}
+.shot[hidden]{display:none}
+.shot .screen{border-radius:2px;outline:1px solid #2a2824}
+.shot .screen img{transition:transform .5s ease}
+.shot:hover .screen img{transform:scale(1.02)}
+.shot figcaption{padding-top:12px}
+.shot .t{font-family:var(--mono);font-size:12px;color:var(--nightmute);letter-spacing:.03em}
+.shot .c{font-size:19px;font-weight:600;margin:2px 0 4px;line-height:1.25}
+.shot .w{font-size:16px;color:var(--nightmute);line-height:1.45}
+@media(max-width:900px){.shot,.shot.wide,.shot.half{grid-column:span 12}}
+@media(min-width:600px) and (max-width:900px){.shot{grid-column:span 6}.shot.wide{grid-column:span 12}}
+.note code{font-family:var(--mono);color:var(--nightink)}
+.note{margin-top:46px;font-family:var(--mono);font-size:12.5px;color:var(--nightmute);max-width:80ch;line-height:1.6}
+
+dialog{border:0;padding:0;background:transparent;max-width:min(1400px,94vw);margin:auto}
+dialog::backdrop{background:rgba(8,7,6,.92)}
+dialog img{max-height:82vh;width:auto;margin:0 auto}
+dialog p{color:var(--nightink);font-family:var(--mono);font-size:13px;text-align:center;padding:14px 0 0}
+dialog button{position:fixed;top:18px;right:22px;background:none;border:0;color:#fff;font:500 28px var(--mono);cursor:pointer}
+
+/* -------- seviyeler -------- */
+.levels{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--ink)}
+.levels>div{padding:26px 22px 30px;border-right:1px solid var(--rule)}
+.levels>div:last-child{border-right:0;background:var(--ink);color:var(--paper)}
+.levels code{font-family:var(--mono);font-size:13px;display:inline-block;margin-bottom:14px;padding:2px 7px;border:1px solid currentColor;border-radius:2px}
+.levels h4{font-size:24px;font-weight:750;margin-bottom:10px;letter-spacing:-.01em}
+.levels p{font-size:16.5px;line-height:1.5;color:var(--ink2)}
+.levels>div:last-child p{color:#cfc8ba}
+.meter{display:flex;gap:3px;margin-bottom:16px}
+.meter i{flex:1;height:6px;background:var(--rule)}
+.meter i.on{background:var(--ink)}
+.levels>div:last-child .meter i{background:#4a453c}.levels>div:last-child .meter i.on{background:var(--paper)}
+@media(max-width:900px){.levels{grid-template-columns:1fr 1fr}.levels>div:nth-child(2){border-right:0}.levels>div:nth-child(-n+2){border-bottom:1px solid var(--rule)}}
+@media(max-width:520px){.levels{grid-template-columns:1fr}.levels>div{border-right:0;border-bottom:1px solid var(--rule)}}
+
+/* -------- nasıl -------- */
+.strip{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--night);color:var(--nightink);padding:30px 0;border-radius:4px}
+.strip::before,.strip::after{content:"";position:absolute;left:12px;right:12px;height:10px;
+  background:repeating-linear-gradient(90deg,var(--paper) 0 14px,transparent 14px 30px);opacity:.9}
+.strip::before{top:10px}.strip::after{bottom:10px}
+.strip li{list-style:none;padding:22px 22px;border-right:1px dashed #3a3731}
+.strip li:last-child{border-right:0}
+.strip b{display:block;font-family:var(--mono);font-size:12px;color:var(--tc);margin-bottom:10px;font-weight:500}
+.strip h4{font-size:21px;font-weight:600;margin-bottom:8px;line-height:1.2}
+.strip p{font-size:15.5px;color:var(--nightmute);line-height:1.5}
+@media(max-width:980px){.strip{grid-template-columns:1fr 1fr}.strip li{border-right:0;border-bottom:1px dashed #3a3731}}
+@media(max-width:560px){.strip{grid-template-columns:1fr}}
+.local{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:40px}
+.local div{padding:24px 0 0;border-top:1.5px solid var(--ink)}
+.local h4{font-size:22px;font-weight:600;margin-bottom:8px}
+.local p{color:var(--ink2);font-size:17.5px}
+@media(max-width:760px){.local{grid-template-columns:1fr}}
+
+/* -------- kaçanlar -------- */
+.miss{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:start}
+.miss .screen{border-radius:3px}
+.ring{position:absolute;border:2px solid var(--rec);border-radius:50%;pointer-events:none}
+.miss figcaption{font-family:var(--mono);font-size:12.5px;color:var(--ink2);padding-top:10px}
+.miss ul{list-style:none}
+.miss li{padding:16px 0;border-bottom:1px solid var(--rule);color:var(--ink2);font-size:17.5px}
+.miss li:first-child{padding-top:0}
+.miss li strong{color:var(--ink);font-weight:600}
+@media(max-width:900px){.miss{grid-template-columns:1fr}}
+
+/* -------- kurulum -------- */
+.get{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:start}
+pre{background:var(--night);color:var(--nightink);font-family:var(--mono);font-size:14px;line-height:1.75;padding:24px 26px;border-radius:4px;overflow-x:auto}
+pre .k{color:var(--nightmute)}
+pre .p{color:var(--tc)}
+.req{margin:22px 0 28px;font-size:17.5px;color:var(--ink2)}
+.req li{margin:6px 0 6px 18px}
+@media(max-width:900px){.get{grid-template-columns:1fr;gap:32px}}
+
+footer{border-top:1px solid var(--rule);padding:30px 0 48px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;color:var(--ink2)}
+footer a{text-decoration:none;border-bottom:1px solid var(--rule)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#">Kolay<b>Sansur</b></a>
+    <nav>
+      <a href="#sahneler">Sahneler</a>
+      <a href="#seviyeler">Seviyeler</a>
+      <a href="#nasil">Nasıl çalışır</a>
+      <a class="gh" href="https://github.com/Zerohidz/KolaySansur">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow"><i></i>Film · dizi · anime</p>
+      <h1>Kumandaya <span class="bar">uzanmadan</span> izleyin.</h1>
+      <p class="lead">KolaySansur bir filmi ya da bölümü baştan sona tarar. Açık giyinen kişileri yüzleri dışında karartır, uygunsuz sahneleri keser, kesilen yere ne olduğunu anlatan kısa bir not koyar. Elinize yeni bir video dosyası geçer.</p>
+      <div class="ctas">
+        <a class="btn solid" href="https://github.com/Zerohidz/KolaySansur">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          Kaynak kodu
+        </a>
+        <a class="btn" href="#sahneler">Örnek kareler ↓</a>
+      </div>
+    </div>
+    <figure class="monitor">
+      <div class="screen">
+        <video id="hv" src="img/bb-dongu.mp4" poster="img/bb-skyler-walter.webp" autoplay muted loop playsinline preload="metadata" aria-label="Breaking Bad sahnesinin sansürlü hali: Skyler White'ın yalnız yüzü açık"></video>
+        <span class="tc" id="htc">S01E04 07:26:00</span>
+        <span class="tc r">SEVİYE: KADIN</span>
+      </div>
+      <figcaption><span><b>Breaking Bad</b> · 1. sezon 4. bölüm</span><span>Skyler White ve Walter White</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="ne" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="n">01 / Ne yapar</div>
+      <div>
+        <h2>Dört şey yapar, hepsi videonun içine yazılır.</h2>
+        <p>Oynatıcı eklentisi ya da uygulama gerekmez. Çıktı sıradan bir MP4; televizyonda, telefonda, nerede açarsanız orada sansürlü.</p>
+      </div>
+    </div>
+    <div class="does">
+      <article class="reveal">
+        <h3>Karartır <span>kişi</span></h3>
+        <p>Kadın karakterin yüzü açık kalır; saçı, boynu ve bedeni siyaha boyanır. Erkekte göbekle diz arası örtülür, o da yalnız açıksa: şort, mayo, çıplak gövde. Karar kişi başına verilir ve sahne boyunca o kişiyi izler.</p>
+        <div class="swatch"><img src="img/bb-hank-marie.webp" alt="" loading="lazy" style="object-position:50% 45%"></div>
+      </article>
+      <article class="reveal">
+        <h3>Atlar <span>sahne</span></h3>
+        <p>Öpüşme, yatak, çıplaklık ve banyo sahneleri görüntüsü ve sesiyle birlikte kesilir. Bölüm biraz kısalır, ama kimse kumandaya koşmaz.</p>
+        <div class="swatch"><div class="subs"><span class="mono" style="color:var(--nightmute)">Breaking Bad S01E04 · atlama listesinden</span><span class="mono">23:39 → 24:11 &nbsp; <em>atlandı</em> · 32 sn</span><span class="mono">17:38 → 18:24 &nbsp; <em>atlandı</em> · 46 sn</span><span class="mono">06:52 → 06:58 &nbsp; <em>atlandı</em> · 6 sn</span></div></div>
+      </article>
+      <article class="reveal">
+        <h3>Anlatır <span>kart</span></h3>
+        <p>Kesilen yerde birkaç saniyelik bir kart çıkar. Hikâyede neyin kaçtığını öğrenirsiniz, sahnenin kendisini görmeden.</p>
+        <div class="swatch"><div class="card"><small>Atlanan sahnede:</small><span>Ofisteki adam bir kadın hakkında kaba ve aşağılayıcı sözler söyler, ardından sahne bankaya geçer.</span></div></div>
+      </article>
+      <article class="reveal">
+        <h3>Susturur <span>söz</span></h3>
+        <p>Görüntüsü temiz ama konuşması uygunsuz kısımlar konuşma dökümünden bulunur ve atlanır. Ayrı altyazı dosyasında küfürler işaretlerle değişir.</p>
+        <div class="swatch"><div class="subs"><span class="mono" style="color:var(--nightmute)">örnek · .srt</span><span><s>— Bu ne lan böyle?</s></span><span>— Bu ne <em>#$@!</em> böyle?</span></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="sahneler" class="dark">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="n">02 / Sahneler</div>
+      <div>
+        <h2>Programın kendi çıktısından kareler.</h2>
+        <p>Hiçbiri elle düzeltilmedi. Köşedeki sarı zaman kodu, geliştirirken her bölümü denetlediğimiz kontak sayfalarındaki gibi duruyor. Büyütmek için kareye tıklayın.</p>
+      </div>
+    </div>
+    <div class="filters" role="toolbar" aria-label="Kareleri süz">
+      <button aria-pressed="true" data-f="*">Tümü</button>
+      <button aria-pressed="false" data-f="dizi">Dizi</button>
+      <button aria-pressed="false" data-f="film">Film</button>
+      <button aria-pressed="false" data-f="anime">Anime</button>
+    </div>
+    <div class="sheet" id="sheet">
+      <figure class="shot wide lead2 reveal" data-k="dizi">
+        <div class="screen"><img src="img/bb-skyler-walter.webp" alt="Breaking Bad: Skyler White karartılmış, yalnız yüzü açık; yanında Walter White" loading="lazy"><span class="tc">S01E04 07:30</span></div>
+        <figcaption><div class="t">BREAKING BAD · S01E04</div><div class="c">Skyler White ve Walter White</div><div class="w">Skyler'ın yalnız yüzü açık. Walter'a dokunulmadı.</div></figcaption>
+      </figure>
+      <figure class="shot reveal" data-k="dizi">
+        <div class="screen"><img src="img/bb-skyler-bahce.webp" alt="Breaking Bad: Skyler White arka bahçede, yüzü dışında karartılmış" loading="lazy"><span class="tc">S01E04 06:28</span></div>
+        <figcaption><div class="t">BREAKING BAD · S01E04</div><div class="c">Skyler White</div><div class="w">Arka bahçede, ayakta. Saç ve boyun da örtülü.</div></figcaption>
+      </figure>
+      <figure class="shot half reveal" data-k="dizi">
+        <div class="screen"><img src="img/bb-hank-marie.webp" alt="Breaking Bad: Hank Schrader'ın şortlu bacakları bantlanmış, Marie Schrader yüzü dışında karartılmış" loading="lazy"><span class="tc">S01E04 07:20</span></div>
+        <figcaption><div class="t">BREAKING BAD · S01E04</div><div class="c">Hank Schrader ve Marie Schrader</div><div class="w">Hank şortlu: göbekle diz arası bantlandı, tişörtlü üst bedeni açık. Marie tamamen örtülü.</div></figcaption>
+      </figure>
+      <figure class="shot reveal" data-k="dizi">
+        <div class="screen"><img src="img/bb-banka.webp" alt="Breaking Bad: banka kuyruğunda sırtı dönük kadınlar da karartılmış" loading="lazy"><span class="tc">S01E04 21:41</span></div>
+        <figcaption><div class="t">BREAKING BAD · S01E04</div><div class="c">Banka kuyruğu</div><div class="w">Sırtı dönük, yüzü görünmeyen kadınlar da bulundu. Yüz görünmeyince baş da örtülür.</div></figcaption>
+      </figure>
+      <figure class="shot half reveal" data-k="film">
+        <div class="screen"><img src="img/bttf-lorraine.webp" alt="Geleceğe Dönüş: Lorraine Baines yüzü dışında karartılmış, yanında Marty McFly" loading="lazy"><span class="tc">BTTF 1985</span></div>
+        <figcaption><div class="t">GELECEĞE DÖNÜŞ · 1985</div><div class="c">Lorraine Baines ve Marty McFly</div><div class="w">1955'teki akşam yemeği. Masadaki çocuk ve Marty olduğu gibi kaldı.</div></figcaption>
+      </figure>
+      <figure class="shot half reveal" data-k="film">
+        <div class="screen"><img src="img/allied-marianne.webp" alt="Müttefik: Marianne Beauséjour profilden, yüzü dışında karartılmış; yanında Max Vatan" loading="lazy"><span class="tc">ALLIED 2016</span></div>
+        <figcaption><div class="t">MÜTTEFİK · 2016</div><div class="c">Marianne Beauséjour ve Max Vatan</div><div class="w">Profilden yakın plan. Yüz maskesi baş döndükçe yüzle birlikte döner.</div></figcaption>
+      </figure>
+      <figure class="shot half reveal" data-k="dizi">
+        <div class="screen"><img src="img/bb-atlanan-kart.webp" alt="Atlanan sahne kartı: Ofisteki adam bir kadın hakkında kaba ve aşağılayıcı sözler söyler, ardından sahne bankaya geçer" loading="lazy"><span class="tc">S01E04 21:48</span></div>
+        <figcaption><div class="t">BREAKING BAD · S01E04</div><div class="c">Atlanan sahne kartı</div><div class="w">Görüntüde bir sorun yoktu; konuşma uygunsuzdu. 32 saniye kesildi, yerine bu kart çıktı.</div></figcaption>
+      </figure>
+      <figure class="shot reveal" data-k="film">
+        <div class="screen"><img src="img/amadeus-saray.webp" alt="Amadeus: peruklu saray kalabalığında yalnız kadınlar karartılmış" loading="lazy"><span class="tc">AMADEUS 1984</span></div>
+        <figcaption><div class="t">AMADEUS · 1984</div><div class="c">Saray kalabalığı</div><div class="w">Peruk ve dantel yakalar erkekleri karıştırmadı; yalnız kadınlar örtüldü.</div></figcaption>
+      </figure>
+      <figure class="shot reveal" data-k="film">
+        <div class="screen"><img src="img/prensesgelin-meydan.webp" alt="Prenses Gelin: meydan kalabalığında küçük kadın figürleri karartılmış" loading="lazy"><span class="tc">PRINCESS BRIDE 1987</span></div>
+        <figcaption><div class="t">PRENSES GELİN · 1987</div><div class="c">Meydan kalabalığı</div><div class="w">Yüzlerce küçük figür. Ayırt edilebilen kadınlar tek tek örtüldü.</div></figcaption>
+      </figure>
+      <figure class="shot reveal" data-k="film">
+        <div class="screen"><img src="img/flashgordon-ekran.webp" alt="Flash Gordon: ekranlarda görünen kadınlar da karartılmış" loading="lazy"><span class="tc">FLASH GORDON 1980</span></div>
+        <figcaption><div class="t">FLASH GORDON · 1980</div><div class="c">Ekrandaki ekran</div><div class="w">Dürbün ekranlarında görünen kişiler de kişi sayılır.</div></figcaption>
+      </figure>
+      <figure class="shot half reveal" data-k="anime">
+        <div class="screen"><img src="img/mha-mina.webp" alt="My Hero Academia: Mina Ashido yüzü dışında karartılmış, yanında Denki Kaminari" loading="lazy"><span class="tc">S03E02 09:35</span></div>
+        <figcaption><div class="t">MY HERO ACADEMIA · S03E02</div><div class="c">Mina Ashido ve Denki Kaminari</div><div class="w">Anime için ayrı modeller çalışır, kurallar aynıdır. Animede baş saçıyla açık kalır; yalnız yüzü açan tesettür maskesi canlı çekim modunda.</div></figcaption>
+      </figure>
+      <figure class="shot half reveal" data-k="anime">
+        <div class="screen"><img src="img/haikyu-salon.webp" alt="Haikyu: spor salonunda koşan oyuncular açık, kenardaki seyirciler karartılmış" loading="lazy"><span class="tc">S04E09 16:51</span></div>
+        <figcaption><div class="t">HAIKYU!! · S04E09</div><div class="c">Spor salonu</div><div class="w">Koşan oyuncular olduğu gibi, kenardaki seyirciler örtülü.</div></figcaption>
+      </figure>
+    </div>
+    <p class="note">Bütün kareler <code>kadin</code> seviyesinde işlenmiş çıktılardan alındı. Film kareleri, kuralları ayarlamak için kullandığımız 30 kliplik denetim setinden. Görseller yalnız aracın ne yaptığını göstermek için burada; dizi ve filmlerin hakları sahiplerine aittir.</p>
+  </div>
+</section>
+
+<section id="seviyeler">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="n">03 / Seviyeler</div>
+      <div>
+        <h2>Ne kadar örtüleceğini siz seçersiniz.</h2>
+        <p>Seviyeler birikir: her biri bir öncekinin her şeyini yapar, üstüne biraz daha ekler. Analiz bir kez yapılır; seviye değiştirmek için modeller yeniden çalışmaz, yalnız video yeniden yazılır.</p>
+      </div>
+    </div>
+    <div class="levels reveal">
+      <div><div class="meter"><i class="on"></i><i></i><i></i><i></i></div><code>hafif</code><h4>Açık olan</h4><p>Çıplaklık, iç çamaşırı, mayo, derin dekolte, kısa etek, şort, göbek. Öpüşme, yatak ve banyo sahneleri atlanır.</p></div>
+      <div><div class="meter"><i class="on"></i><i class="on"></i><i></i><i></i></div><code>orta</code><h4>Dar ve kolsuz</h4><p>Üstüne açık omuz, kolsuz üst, açık bacak, vücuda oturan kıyafet. Erkekte mayo ve şort. Yanaktan öpme de atlanır.</p></div>
+      <div><div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><code>kati</code><h4>Kol ve köprücük</h4><p>Kısa kol, açık kol, köprücük kemiği. Erkekte üstsüzlük. Sarılma ve çift sahneleri bulanıklaştırılır.</p></div>
+      <div><div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><code>kadin</code><h4>Tesettür</h4><p>Çocuk olmayan bütün kadınlar, giyimine bakılmaksızın yüz hariç örtülür. Sayfadaki kareler bu seviyede.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="nasil" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="n">04 / Nasıl çalışır</div>
+      <div>
+        <h2>Önce izler, sonra keser.</h2>
+        <p>Oynatırken anlık tahmin yürütmez. Bütün bölümü önceden işler, böylece büyük ve yavaş ama daha isabetli modeller kullanabilir. Canlı oynatma üzerinde ayrıca deneme sürüyor.</p>
+      </div>
+    </div>
+    <ol class="strip reveal">
+      <li><b>1 · KESME</b><h4>Çekimlere böler</h4><p>Video, kamera açısının değiştiği yerlerden parçalara ayrılır.</p></li>
+      <li><b>2 · KİŞİ</b><h4>Kişileri ayırır</h4><p>Her karede kişi maskesi, baş ve yüz bulunur. Aynı kişi çekim boyunca izlenir.</p></li>
+      <li><b>3 · OKUMA</b><h4>Kıyafete bakar</h4><p>Etiketleyici kıyafeti, dedektör açık bölgeyi, küçük bir görüntü-dil modeli giyinik öpüşmeyi sorar.</p></li>
+      <li><b>4 · KARAR</b><h4>Kaçırmaz</h4><p>Kişi bir örnekte bile uygunsuzsa, çekim boyunca karartılır. Kaçırmak, fazla örtmekten kötüdür.</p></li>
+      <li><b>5 · YAZIM</b><h4>Yeni video</h4><p>Maskeler kareye boyanır, atlamalar kesilir, kartlar eklenir. Yarıda kalan iş kaldığı yerden sürer.</p></li>
+    </ol>
+    <div class="local">
+      <div class="reveal"><h4>Görüntü bilgisayarınızdan çıkmaz.</h4><p>Bütün görsel modeller kendi ekran kartınızda çalışır. İlk çalıştırmada indirilirler, sonra internet gerekmez.</p></div>
+      <div class="reveal"><h4>Kart ve söz süzgeci isteğe bağlı.</h4><p>Bu ikisi için yalnız konuşma metni, kendi kurduğunuz yapay zekâ aracına (Claude Code, opencode) gider. Kurulu değilse sahneler yine atlanır, sadece kart çıkmaz.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="sinirlar" style="background:var(--paper2)">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="n">05 / Kaçanlar</div>
+      <div>
+        <h2>Her şeyi yakalamıyor.</h2>
+        <p>Bunu baştan söylemek gerekiyor. Program izlemeden önce çıktıya bir göz atılsın diye her bölüm için denetim sayfaları üretir. Hâlâ kaçan durumlar var.</p>
+      </div>
+    </div>
+    <div class="miss">
+      <figure class="reveal">
+        <div class="screen"><img src="img/annihilation-ekip.webp" alt="Yok Oluş: dört kadın karartılmış, öndeki sırt çantalı kişi kaçmış" loading="lazy"><span class="tc">ANNIHILATION 2018</span><span class="ring" style="left:6.5%;top:28%;width:12%;height:48%"></span></div>
+        <figcaption>Yok Oluş (2018), keşif ekibi. Arkadaki dört kişi örtüldü; öndeki sırt çantalı kişi uzak ve sırtı dönük olduğu için kaçtı.</figcaption>
+      </figure>
+      <ul class="reveal">
+        <li><strong>Uzak ve küçük figürler.</strong> Kadrajda birkaç piksel kalan, sırtı dönük kişiler kaçabiliyor.</li>
+        <li><strong>Ters yönde hatalar da var.</strong> Arkadan çekilmiş uzun saçlı bir erkek ara sıra kadın sanılıp örtülüyor. Karanlıkta aşağı bakan küçük yüzler de kararabiliyor.</li>
+        <li><strong>Yavaş.</strong> 46 dakikalık bir Breaking Bad bölümünün analizi dizüstü bir RTX 4070'te 1 saat 35 dakika sürdü; video yazımı bunun üstüne geliyor. 24 dakikalık bir anime bölümü kabaca bir saat.</li>
+        <li><strong>NVIDIA ekran kartı gerekiyor.</strong> İşlemciyle de çalışır ama pratik değil.</li>
+        <li><strong>Eşikler hâlâ ayarlanıyor.</strong> Her yeni bölüm denetimi kurallara bir düzeltme olarak geri dönüyor.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="kur">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="n">06 / Kendi bilgisayarınızda</div>
+      <div>
+        <h2>Kaynak kodu GitHub'da.</h2>
+      </div>
+    </div>
+    <div class="get">
+      <div class="reveal">
+        <p style="color:var(--ink2)">Şimdilik komut satırından kullanılıyor. Argümansız çalıştırırsanız adım adım soran bir menü açılır.</p>
+        <ul class="req">
+          <li>Python 3.10–3.13 (Linux'ta denendi)</li>
+          <li>ffmpeg</li>
+          <li>NVIDIA ekran kartı (CUDA kütüphaneleri pip ile gelir)</li>
+          <li>Modeller için ~2,5 GB disk</li>
+        </ul>
+        <a class="btn solid" href="https://github.com/Zerohidz/KolaySansur">github.com/Zerohidz/KolaySansur ↗</a>
+      </div>
+      <pre class="reveal"><span class="k"># kurulum</span>
+<span class="p">$</span> git clone https://github.com/Zerohidz/KolaySansur
+<span class="p">$</span> cd KolaySansur
+<span class="p">$</span> uv venv --python 3.12 .venv && source .venv/bin/activate
+<span class="p">$</span> uv pip install -e .
+
+<span class="k"># film ya da dizi: önce analiz (yavaş, bir kez)</span>
+<span class="p">$</span> kolaysansur analyze bolum.mkv -w is/bolum --mod gercek
+
+<span class="k"># sonra istediğiniz seviyede yazım (hızlı)</span>
+<span class="p">$</span> kolaysansur render is/bolum -l kadin -o bolum_sansurlu.mp4
+
+<span class="k"># anime için --mod yazmayın</span>
+<span class="p">$</span> kolaysansur analyze bolum01.mkv -w is/bolum01</pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>KolaySansur · kişisel, çevrimdışı kullanım için</span>
+    <span><a href="https://zerohidz.com">zerohidz.com</a> · <a href="https://github.com/Zerohidz/KolaySansur">GitHub</a></span>
+  </div>
+</footer>
+
+<dialog id="lb"><button aria-label="Kapat">×</button><p></p></dialog>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+// giriş videosu: zaman kodu, kaynak bölümdeki gerçek konuma göre akar
+const v = $('#hv'), tc = $('#htc'), BAS = 446, FPS = 24;
+const p2 = n => String(n).padStart(2, '0');
+function tick() {
+  const t = BAS + (v.currentTime || 0), f = Math.floor((t % 1) * FPS);
+  tc.textContent = `S01E04 ${p2(Math.floor(t / 60))}:${p2(Math.floor(t % 60))}:${p2(f)}`;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) v.removeAttribute('autoplay'), v.pause();
+
+// süzgeç
+$$('.filters button').forEach(b => b.onclick = () => {
+  $$('.filters button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $$('.shot').forEach(s => s.hidden = !(b.dataset.f === '*' || s.dataset.k === b.dataset.f));
+});
+
+// büyütme
+const lb = $('#lb');
+$$('.shot').forEach(s => s.onclick = () => {
+  const i = $('img', s);
+  $('img', lb)?.remove();
+  const big = Object.assign(new Image(), { src: i.src, alt: i.alt }); lb.insertBefore(big, $('p', lb));
+  $('p', lb).textContent = `${$('.t', s).textContent} — ${$('.c', s).textContent}`;
+  lb.showModal();
+});
+lb.onclick = e => { if (e.target !== $('img', lb)) lb.close(); };
+
+const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .1 });
+$$('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

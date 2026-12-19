@@ -1,7 +1,7 @@
 [project]
 name = "kolaysansur"
 version = "0.1.0"
-description = "Anime bölümlerinde İslami hassasiyete göre sakıncalı karakter ve sahneleri otomatik sansürler"
+description = "Film, dizi ve animede İslami hassasiyete göre sakıncalı kişi ve sahneleri çevrimdışı sansürler"
 requires-python = ">=3.10,<3.14"
 dependencies = [
     "dghs-imgutils",
